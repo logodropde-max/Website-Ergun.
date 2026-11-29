@@ -25,7 +25,7 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
   '<form class="kt-karte" data-w="nachricht" novalidate hidden>'+felder+'<label><span>Was haben Sie vor? (optional)</span><textarea name="text" rows="3"></textarea></label>'+ok+'<button type="submit" class="kt-senden">Nachricht senden '+pfeil()+'</button></form></div>';
  wirt.insertBefore(g,fuss);wirt.insertBefore(k,fuss);
  k.querySelectorAll(".kt-weg").forEach(function(b){b.addEventListener("click",function(){var w=b.dataset.w;k.querySelectorAll(".kt-weg").forEach(function(x){x.classList.toggle("an",x===b)});
-  k.querySelectorAll(".kt-karte").forEach(function(f){f.hidden=f.dataset.w!==w});var f=k.querySelector('.kt-karte[data-w="'+w+'"]');setTimeout(function(){f.scrollIntoView({behavior:"smooth",block:"center"})},60)})});
+  k.querySelectorAll(".kt-karte").forEach(function(f){f.hidden=f.dataset.w!==w});var f=k.querySelector('.kt-karte[data-w="'+w+'"]');setTimeout(function(){if(!document.documentElement.classList.contains("kt-offen"))f.scrollIntoView({behavior:"smooth",block:"center"})},60)})});
  var wahl={tag:null,zeit:null};
  k.querySelectorAll(".kt-tag").forEach(function(b){b.addEventListener("click",function(){wahl.tag=b.dataset.lang;k.querySelectorAll(".kt-tag").forEach(function(x){x.classList.toggle("an",x===b)})})});
  k.querySelectorAll(".kt-zeit").forEach(function(b){b.addEventListener("click",function(){wahl.zeit=b.dataset.z;k.querySelectorAll(".kt-zeit").forEach(function(x){x.classList.toggle("an",x===b)})})});
@@ -45,8 +45,17 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
  (function lauf(){requestAnimationFrame(lauf);var r=g.getBoundingClientRect(),vh=innerHeight,weg=r.height-vh;if(r.bottom<0||r.top>vh)return;
   var p=Math.min(1,Math.max(0,-r.top/Math.max(1,weg))),max=Math.max(0,reihe.scrollWidth-innerWidth+innerWidth*.08);
   reihe.style.transform="translate3d("+(-max*p).toFixed(1)+"px,0,0)"})();
- /* Kopf-Link „Kontakt“ springt hierher */
- document.querySelectorAll('a[href="#kontakt"]').forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();k.scrollIntoView({behavior:"smooth"})},true)});
+ /* v49z: Kontakt sitzt direkt bei der Erde – zwei Pfeil-Knöpfe unter „Ihre Website. Wie Sie sie wollen.“, das Formular öffnet sich darüber als Fenster */
+ var zu=document.createElement("button");zu.type="button";zu.className="kt-zu";zu.setAttribute("aria-label","Schließen");zu.innerHTML="Schließen ✕";k.insertBefore(zu,k.firstChild);
+ function auf(w){document.documentElement.classList.add("kt-offen");k.scrollTop=0;var b=k.querySelector('.kt-weg[data-w="'+(w||"termin")+'"]');if(b)b.click();addEventListener("keydown",esc)}
+ function schliess(){document.documentElement.classList.remove("kt-offen");removeEventListener("keydown",esc)}
+ function esc(e){if(e.key==="Escape")schliess()}
+ zu.addEventListener("click",schliess);k.addEventListener("click",function(e){if(e.target===k)schliess()});
+ var ew=document.createElement("div");ew.className="erde-wege";ew.innerHTML='<button type="button" class="kt-weg" data-w="termin"><span>Termin vereinbaren</span>'+pfeil()+'</button><button type="button" class="kt-weg kt-weg2" data-w="nachricht"><span>Nachricht schreiben</span>'+pfeil()+'</button>';
+ ew.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){auf(b.dataset.w)})});
+ (function setz(){var h=document.querySelector("section.ic-hero .ic-dark:not(.ic-inv)");if(!h){setTimeout(setz,300);return}h.appendChild(ew)})();
+ window.__ktAuf=auf;
+ document.querySelectorAll('a[href="#kontakt"]').forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();auf("termin")},true)});
  return true}
 (function warte(){if(!bau())setTimeout(warte,400)})();
 })();

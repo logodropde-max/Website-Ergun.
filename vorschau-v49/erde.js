@@ -3,7 +3,7 @@
    Ohne Leuchten außen. Beim Aufgehen löst sich das Innere weich von der Mitte aus auf. Sitzt genau auf der Kugel des Kontakts. */
 (function(){
 var hero,ball,wrap,karte,schatten,inv=null,orig=null,altC="",t0=performance.now(),handy=matchMedia("(pointer: coarse), (max-width: 820px)").matches,gross=false,altR=0,altM="";
-var Q2="bilder/berg/erde-tag-2k.webp",Q4="bilder/berg/erde-tag-4k.webp";
+var Q2="bilder/berg/erde-vorlage.jpg",Q4=Q2;/* v49z: genau das Bild der Vorlage (Wolken, natürliche Farben) */
 function bau(){hero=document.querySelector("section.ic-hero");ball=hero&&hero.querySelector(".ic-ball");if(!ball)return false;
  wrap=document.createElement("div");wrap.className="erde-gl";wrap.innerHTML='<i class="erde-gl-karte"></i><i class="erde-gl-schatten"></i>';
  ball.parentNode.insertBefore(wrap,ball.nextSibling);karte=wrap.firstChild;schatten=wrap.lastChild;karte.style.backgroundImage="url("+Q2+")";
@@ -30,11 +30,11 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  var D=2*R;wrap.style.width=wrap.style.height=D.toFixed(1)+"px";wrap.style.transform="translate3d("+(cx-R).toFixed(1)+"px,"+(cy-R).toFixed(1)+"px,0)";
  /* Drehung wie Vorlage: eine Runde in 30 s, Karte ist doppelt so breit wie der Kreis */
  /* Drehung: langsam von selbst und deutlich mit dem Scrollen – so ändert sich der Blick auf die Erde */
- var bw=2*D,x=(((z-t0)/30000+scrollY/(innerHeight*2.2))%1)*bw-.6*D;karte.style.backgroundSize=bw.toFixed(1)+"px "+D.toFixed(1)+"px";karte.style.backgroundPosition=x.toFixed(1)+"px 0";
- if(gross&&D>1100&&karte.dataset.q!=="4"){karte.dataset.q="4";karte.style.backgroundImage="url("+Q4+")"}
+ var bw=D*500/313,x=(((z-t0)/30000+scrollY/(innerHeight*2.2))%1)*bw-.6*D;karte.style.backgroundSize=bw.toFixed(1)+"px "+D.toFixed(1)+"px";karte.style.backgroundPosition=x.toFixed(1)+"px 0";
+ 
  /* Innenschatten der Vorlage gelten für 250 px – mitskaliert */
- if(Math.abs(R-altR)>.5){altR=R;schatten.style.transform="translate(-50%,-50%) scale("+(D/250).toFixed(4)+")"}
+ if(Math.abs(R-altR)>.5){altR=R;schatten.style.transform="translate(-50%,-50%) scale("+(D/250).toFixed(4)+")";wrap.style.boxShadow="0 0 "+(20*D/250).toFixed(1)+"px rgba(255,255,255,.2)"}
  /* Auflösen von innen */
- var m;if(lo>0){var L=Math.min(97,lo*130),a=Math.max(0,lo*130-30);m=lo*130>=127?"linear-gradient(transparent,transparent)":"radial-gradient(circle closest-side,transparent "+a.toFixed(1)+"%,#000 "+L.toFixed(1)+"%,#000 96%,transparent 100%)"}else m="radial-gradient(circle closest-side,#000 99.2%,transparent 100%)";
+ var m;if(lo>0){var L=Math.min(97,lo*130),a=Math.max(0,lo*130-30);m=lo*130>=127?"linear-gradient(transparent,transparent)":"radial-gradient(circle closest-side,transparent "+a.toFixed(1)+"%,#000 "+L.toFixed(1)+"%,#000 96%,transparent 100%)"}else m="none";
  if(m!==altM){altM=m;wrap.style.webkitMaskImage=m;wrap.style.maskImage=m}}
 requestAnimationFrame(lauf)})();
