@@ -1,4 +1,6 @@
-/* v49o: Galerie wie Vorlage „3D Orbit Gallery“ (21st): goldene Teilchen-Kugel (1500 Punkte, Radius 9), die Projekte als Bilder im Ring
+/* v49t: Galerie in zwei Stufen. Abschnitt: Korridor nach Vorlage „Endless“ (21st) – Projekte fliegen links/rechts schräg auf einen zu.
+   Antippen öffnet die 3D-Welt nach Vorlage „3D Orbit Gallery“: dort begrenzt umschauen (ziehen: drehen/neigen, Rad/zwei Finger: etwas zoomen), Projekt antippen öffnet es.
+   (ursprünglich v49o) Galerie wie Vorlage „3D Orbit Gallery“ (21st): goldene Teilchen-Kugel (1500 Punkte, Radius 9), die Projekte als Bilder im Ring
    außen herum, nach außen gerichtet, Kamera wie in der Vorlage (-10, 1.5, 10), langsame Drehung – hier zusätzlich mit dem Scrollen.
    Eigenes WebGL statt three.js. Antippen öffnet ein Projekt: es wächst auf Vollbild, kurze Ladeanimation, dann kann man darin scrollen.
    Noch 10 Platzhalter – Emres 21st-Vorlagen kommen später (PROJEKTE: titel, url, bild). */
@@ -20,10 +22,11 @@ function platzBild(i){var c=document.createElement("canvas");c.width=c.height=51
 var sec,cv,gl,pT,pB,bufT,bufB,texs=[],vb,winkel=0,altW=0,altH=0,dpr=1,VP=null,quads=[],start=performance.now();
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o}
 function prog(v,f){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p}
-function bau(){sec=document.querySelector("section.gal");if(!sec)return false;var b=sec.querySelector(".gal-buehne");
- b.querySelectorAll(".gal-reihe,.gal-hinweis").forEach(function(e){e.remove()});
- cv=document.createElement("canvas");cv.className="gal-cv";b.appendChild(cv);
- var hin=document.createElement("p");hin.className="gal-hinweis";hin.textContent="Projekt antippen zum Öffnen";b.appendChild(hin);
+var welt=null,offen=false,yaw=0,pitch=.08,dist=14.2,ziehen=null,bewegt=0;
+function bau(){if(gl)return true;welt=document.createElement("div");welt.className="welt";welt.setAttribute("role","dialog");welt.setAttribute("aria-label","Unsere Arbeiten in 3D");
+ welt.innerHTML='<p class="welt-kopf">Unsere Arbeiten</p><p class="welt-hinweis">Ziehen zum Umschauen · Projekt antippen</p><button type="button" class="welt-zu">Zurück ✕</button>';
+ cv=document.createElement("canvas");cv.className="welt-cv";welt.insertBefore(cv,welt.firstChild);document.body.appendChild(welt);
+ welt.querySelector(".welt-zu").addEventListener("click",schliesseWelt);
  gl=cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return true;
  /* Teilchen auf der Kugel (Fibonacci wie in der Vorlage), warm golden */
  var d=[];for(var i=0;i<N_TEIL;i++){var ph=Math.acos(-1+2*i/N_TEIL),th=Math.sqrt(N_TEIL*Math.PI)*ph,rv=R+(Math.random()-.5)*4,c=hsl(Math.random()*.1+.05,.8,.6+Math.random()*.3);
@@ -43,19 +46,21 @@ function bau(){sec=document.querySelector("section.gal");if(!sec)return false;va
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);texs.push(t);
   if(pr.bild){var im=new Image();im.onload=function(){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)};im.src=pr.bild}});
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
- cv.addEventListener("pointermove",function(e){hover=treffer(e.clientX,e.clientY);cv.style.cursor=hover>=0?"pointer":""});
+ cv.addEventListener("pointerdown",function(e){ziehen={x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch};bewegt=0;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointermove",function(e){if(ziehen){var dx=e.clientX-ziehen.x,dy=e.clientY-ziehen.y;bewegt=Math.max(bewegt,Math.hypot(dx,dy));
+   yaw=ziehen.yaw+dx*.005;pitch=Math.max(-.22,Math.min(.38,ziehen.pitch+dy*.003))}
+  hover=treffer(e.clientX,e.clientY);cv.style.cursor=ziehen&&bewegt>6?"grabbing":hover>=0?"pointer":"grab"});
+ cv.addEventListener("pointerup",function(e){var war=ziehen;ziehen=null;if(war&&bewegt<7){var i=treffer(e.clientX,e.clientY);if(i>=0)oeffne(i,e.clientX,e.clientY)}});
  cv.addEventListener("pointerleave",function(){hover=-1});
- cv.addEventListener("click",function(e){var i=treffer(e.clientX,e.clientY);if(i>=0)oeffne(i,e.clientX,e.clientY)});
+ cv.addEventListener("wheel",function(e){e.preventDefault();dist=Math.max(11,Math.min(18,dist+e.deltaY*.01))},{passive:false});
  return true}
 var hover=-1,sichtQ=[];
 function treffer(x,y){var r=cv.getBoundingClientRect(),px=x-r.left,py=y-r.top,best=-1,bz=1e9;
  sichtQ.forEach(function(q,i){if(!q)return;var c=q.s,inn=true;for(var k=0;k<4;k++){var a=c[k],b=c[(k+1)%4];if(((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))*q.dir<0){inn=false;break}}if(inn&&q.z<bz){bz=q.z;best=i}});return best}
-function zeichne(now){requestAnimationFrame(zeichne);if(!gl&&!bau())return;if(!gl)return;
- var r=sec.getBoundingClientRect(),vh=innerHeight;if(r.bottom<0||r.top>vh)return;
+function zeichne(now){requestAnimationFrame(zeichne);if(!offen||!gl)return;
  if(cv.clientWidth!==altW||cv.clientHeight!==altH){altW=cv.clientWidth;altH=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=altW*dpr;cv.height=altH*dpr;gl.viewport(0,0,cv.width,cv.height)}
- var p=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-vh)));if(r.top<vh*.6)window.__sternPunkt={x:innerWidth*.5,y:vh*.58};
- winkel=(now-start)*0.0005*0.06+p*Math.PI*1.6;
- var asp=altW/Math.max(1,altH),schmal=asp<.8,cam=schmal?[-15,1.8,15]:[-10,1.5,10];
+ winkel=(now-start)*0.0005*0.06+yaw;
+ var asp=altW/Math.max(1,altH),dd=dist*(asp<.8?1.45:1),cam=[-dd*Math.cos(pitch)*.7071,dd*Math.sin(pitch)+1.5,dd*Math.cos(pitch)*.7071];
  var Pm=persp(50*Math.PI/180,asp,.1,100),V=look(cam,[0,0,0],[0,1,0]),Mo=rotY(winkel),M=mul(Pm,mul(V,Mo));
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  var k=altH*dpr/(2*Math.tan(25*Math.PI/180))*2.2;
@@ -86,8 +91,27 @@ function oeffne(i,x,y){var pr=PROJEKTE[i];if(ov)ov.remove();ov=document.createEl
  var inh=ov.querySelector(".gal-ov-inhalt");
  setTimeout(function(){if(pr.url){var f=document.createElement("iframe");f.src=pr.url;f.title=pr.titel;f.onload=function(){ov.classList.add("geladen")};inh.appendChild(f);setTimeout(function(){ov.classList.add("geladen")},4000)}
   else{inh.innerHTML='<div class="gal-ov-platz"><p class="gal-ov-nr">'+pr.titel+'</p><h3>Hier kommt die Vorlage hin.</h3><p>Sobald die 21st-Vorlage da ist, sieht man hier die echte Seite und kann darin scrollen.</p>'+'<div class="gal-ov-block"></div>'.repeat(6)+'</div>';setTimeout(function(){ov.classList.add("geladen")},900)}},650);
- function zu(){if(!ov)return;var o=ov;ov=null;o.classList.add("zu");document.documentElement.classList.remove("gal-offen");setTimeout(function(){o.remove()},450);removeEventListener("keydown",esc)}
+ function zu(){if(!ov)return;var o=ov;ov=null;o.classList.add("zu");if(!offen)document.documentElement.classList.remove("gal-offen");setTimeout(function(){o.remove()},450);removeEventListener("keydown",esc)}
  function esc(e){if(e.key==="Escape")zu()}
  ov.querySelector("button").addEventListener("click",zu);addEventListener("keydown",esc)}
 requestAnimationFrame(zeichne);
+function oeffneWelt(){if(!bau())return;if(!gl){return}offen=true;welt.classList.add("an");document.documentElement.classList.add("gal-offen");addEventListener("keydown",escW)}
+function schliesseWelt(){offen=false;welt.classList.remove("an");document.documentElement.classList.remove("gal-offen");removeEventListener("keydown",escW)}
+function escW(e){if(e.key==="Escape"&&!ov)schliesseWelt()}
+/* Korridor im Abschnitt (Vorlage „Endless“): Ebenen fliegen von weit hinten auf einen zu, links/rechts abwechselnd, schräg */
+var FAR=-2400,NEAR=780,RANGE=NEAR-FAR,DAUER=16000,EIN=.06,AUS=.04,kor=null,ebenen=[],kStart=performance.now();
+function deck(p){return p<EIN?Math.max(0,p/EIN):p>1-AUS?Math.max(0,(1-p)/AUS):1}
+function korridor(){var sec=document.querySelector("section.gal");if(!sec)return false;var b=sec.querySelector(".gal-buehne");
+ b.querySelectorAll(".gal-reihe,.gal-hinweis,.gal-kopf").forEach(function(e){e.remove()});
+ kor=document.createElement("div");kor.className="kor";kor.innerHTML='<div class="kor-szene"><div class="kor-welt"></div></div><h2 class="kor-titel">Unsere Arbeiten</h2><div class="kor-fuss"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1" d="M23 12c0-6.075-4.925-11-11-11m11 11c0 6.075-4.925 11-11 11m11-11c0 2.21-4.925 4-11 4S1 14.21 1 12M12 1C5.925 1 1 5.925 1 12M12 1c2.761 0 5 4.925 5 11s-2.239 11-5 11m0-22C9.239 1 7 5.925 7 12s2.239 11 5 11M1 12c0 6.075 4.925 11 11 11"/></svg><p>Antippen öffnet die 3D-Welt</p></div>';
+ b.appendChild(kor);var w=kor.querySelector(".kor-welt");
+ PROJEKTE.forEach(function(pr,i){var d=document.createElement("div");d.className="kor-ebene";var c=platzBild(i);c.className="kor-bild";d.appendChild(c);w.appendChild(d);ebenen.push(d)});
+ kor.addEventListener("click",oeffneWelt);kor.setAttribute("role","button");kor.tabIndex=0;kor.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();oeffneWelt()}});
+ return true}
+function korLauf(now){requestAnimationFrame(korLauf);if(!kor&&!korridor())return;var r=kor.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||offen)return;
+ var W=innerWidth,pw=W<768?Math.min(W*.26,200):Math.min(W*.26,440),ph=pw*4/3,ox=W*.33,n=ebenen.length;
+ ebenen.forEach(function(el,i){var p=(((now-kStart)/DAUER)+i/n)%1,z=FAR+p*RANGE,links=i%2===0;
+  el.style.width=pw+"px";el.style.height=ph+"px";el.style.transform="translate(-50%,-50%) translate3d("+(links?-ox:ox)+"px,0,"+z.toFixed(1)+"px) rotateY("+(links?24:-24)+"deg)";
+  el.style.opacity=deck(p).toFixed(3);el.style.zIndex=String(Math.round(p*1000))})}
+requestAnimationFrame(korLauf);
 })();

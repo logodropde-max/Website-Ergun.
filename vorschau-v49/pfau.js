@@ -979,8 +979,8 @@ function paintBird(c, px, noise, rng, dark) {
         /* v49s: Schwarzes Loch – das ganze Bild dreht sich ein und wird in einen schwarzen Kern in der Mitte gesaugt, mit leuchtendem Ring */
         const e = gS, ein = e * e;
         const mx = w / 2, my = h / 2, voll = Math.hypot(w, h) / 2 + 4;
-        const aussen = voll * (1 - pplSmooth(0.05, 1, e)), kern = Math.min(w, h) * 0.06 * pplSmooth(0, 0.35, e) * (1 - pplSmooth(0.75, 1, e));
-        const dreh = ein * 260, skal = 1 - 0.35 * pplSmooth(0, 1, e);
+        const rund = Math.min(w, h) * 0.5, aussen = e < 0.22 ? voll + (rund - voll) * pplSmooth(0, 0.22, e) : rund * (1 - pplSmooth(0.22, 1, e)), kern = Math.min(w, h) * 0.06 * pplSmooth(0, 0.35, e) * (1 - pplSmooth(0.75, 1, e));
+        const dreh = Math.pow(pplSmooth(0.18, 1, e), 2) * 260, skal = 1 - 0.35 * pplSmooth(0, 1, e);
         if (e > 0 && root.parentElement !== document.body) {
             document.body.appendChild(root);
             document.body.appendChild(ringA);
