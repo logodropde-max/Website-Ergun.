@@ -1922,7 +1922,7 @@ html body section.ic-hero.ic-hero.ic-hero.ic-hero{background:#020308!important}
 </style>
 <script src="sterne.js?v=6" defer></script>
 <script src="ergun-portal.js?v=5" defer></script>
-<script src="erde.js?v=5" defer></script>
+<script src="erde.js?v=6" defer></script>
 <script src="fusswort.js?v=2" defer></script>
 <script src="formular.js?v=1" defer></script>
 <style id="sterne-v48">
@@ -1970,6 +1970,12 @@ html body footer.ergun-jagd.ergun-jagd.ergun-jagd{z-index:8994!important;backgro
 .lfw-an .lfw-wolke{clip-path:inset(0 0 0 0)}
 @keyframes lfw-zug{to{background-position:calc(-2400px + var(--lfw-px)) calc(112% + var(--lfw-py)),calc(-1600px + var(--lfw-px)*.6) calc(30% + var(--lfw-py)*.6),0 0}}
 .lfw-mass{position:absolute;visibility:hidden;left:0;top:0;font-family:HjSans,"Inter Tight",Inter,"Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:100px;letter-spacing:-.04em;white-space:nowrap}
+/* v49d: Erde wie Vorlage Globe (ruixen.ui) */
+.erde-cv{display:none!important}
+.erde-gl{position:absolute;left:0;top:0;border-radius:50%;overflow:hidden;pointer-events:none;visibility:hidden;will-change:transform,opacity;z-index:1}
+.erde-gl-karte{position:absolute;inset:0;display:block;background-repeat:repeat-x;background-color:#0b1e3a;filter:brightness(1.6) saturate(.85) contrast(1.05)}
+.erde-gl-schatten{position:absolute;left:50%;top:50%;width:250px;height:250px;border-radius:50%;display:block;transform-origin:50% 50%;
+ box-shadow:-5px 0 8px #c3f4ff inset,15px 2px 25px #000 inset,-24px -2px 34px #c3f4ff99 inset,250px 0 44px #00000066 inset,150px 0 38px #000000aa inset}
 /* v49b: Schrift kehrt ihre Farbe um, wo die Erde dahinter ist (wie Vorlage Inversion Circle) */
 .ic-hero .ic-dark{mix-blend-mode:difference}
 .ic-hero .ic-dark,.ic-hero .ic-dark h2,.ic-hero .ic-dark em,.ic-hero .ic-dark p,.ic-hero .ic-dark .ic-k{color:#fff!important;text-shadow:none!important}
