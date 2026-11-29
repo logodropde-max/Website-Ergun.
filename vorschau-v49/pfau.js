@@ -1011,7 +1011,7 @@ function paintBird(c, px, noise, rng, dark) {
         const ea = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
         const a = ea(pplSmooth(0, 0.3, g)), s1 = 1 + (Sb - 1) * a, Cx = tcx + (w / 2 - tcx) * a, Cy = tcy + (h * 0.46 - tcy) * a;
         const D1x = w / 2 + (F.x - tcx) * Sb, D1y = h * 0.46 + (F.y - tcy) * Sb, rB = F.r * Sb;
-        const Y = ea(pplSmooth(0.64, 1, g)), Zm = (Math.hypot(w, h) / (2 * rB)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
+        const Y = ea(pplSmooth(0.66, 1, g)), Zm = (Math.hypot(w, h) / (2 * rB)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
         const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), Px = D1x + (w / 2 - D1x) * J, Py = D1y + (h / 2 - D1y) * J;
         /* Bildschirmpunkt des Titels: erst T1 (Wachsen in die Mitte), danach Zoom Z um den Punkt */
         const T = (c) => { c.setTransform(dpr, 0, 0, dpr, 0, 0); if (Y > 0) {
@@ -1027,15 +1027,31 @@ function paintBird(c, px, noise, rng, dark) {
             plus.innerHTML = ["Antwort in 24 Stunden", "Erstgespräch kostenlos", "Individuell, kein Baukasten", "100 % Ihre Seite."].map((x, i) => '<span class="pfau-plus-w' + (i === 3 ? " pfau-plus-end" : "") + '">' + x + "</span>").join("");
             root.appendChild(plus);
         }
-        /* Wort-Wechsel wie 21st „Word Rotate“ (Magic UI): das neue Wort steigt von unten unscharf ein, das alte geht nach oben weg – gesteuert vom Scrollen */
-        const raus = pplSmooth(0.58, 0.65, g), unten = Cy + fs * s1 * 0.62 + 30, n = plus.children.length, A0 = 0.26, A1 = 0.6, st = (A1 - A0) / n;
-        plus.style.top = unten.toFixed(1) + "px";
+        /* v50f: die Versprechen setzen sich nacheinander weich an ihren Platz rund um „ERGUN.“ und bleiben stehen, bis man in den Punkt fliegt */
+        const raus = pplSmooth(0.6, 0.68, g), wh = fs * s1 * 0.75, n = plus.children.length, A0 = 0.24, A1 = 0.56, st = (A1 - A0) / n, rand = Math.max(18, w * 0.06), schmal = w < 700;
+        plus.style.top = "0px";
         plus.style.display = "block";
+        const ziel = [
+            { x: rand, y: Cy - wh * 0.62 - 54, a: "l" },
+            { x: w - rand, y: Cy - wh * 0.62 - 54, a: "r" },
+            { x: rand, y: Cy + wh * 0.5 + 30, a: "l" },
+            { x: w - rand, y: Cy + wh * 0.5 + 30, a: "r" },
+        ];
+        if (schmal) {
+            ziel[0].y -= 24;
+            ziel[1].y += 4;
+            ziel[2].y += 0;
+            ziel[3].y += 28;
+        }
         Array.from(plus.children).forEach((el, i) => {
-            const s0 = A0 + i * st, rein = pplSmooth(s0, s0 + st * 0.35, g), weg = i === n - 1 ? raus : pplSmooth(s0 + st * 0.78, s0 + st * 1.05, g);
-            el.style.opacity = (rein * (1 - weg)).toFixed(3);
-            el.style.transform = "translate(-50%," + ((1 - rein) * 60 - weg * 60).toFixed(1) + "%)";
-            el.style.filter = "blur(" + ((1 - rein) * 8 + weg * 8).toFixed(2) + "px)";
+            const s0 = A0 + i * st, rein = pplSmooth(s0, s0 + st * 0.9, g), z = ziel[i] || ziel[0], dx = (z.a === "l" ? -1 : 1) * (1 - rein) * 40;
+            el.style.left = z.a === "l" ? z.x.toFixed(1) + "px" : "auto";
+            el.style.right = z.a === "r" ? (w - z.x).toFixed(1) + "px" : "auto";
+            el.style.top = z.y.toFixed(1) + "px";
+            el.style.textAlign = z.a === "l" ? "left" : "right";
+            el.style.opacity = (rein * (1 - raus)).toFixed(3);
+            el.style.transform = "translate(" + dx.toFixed(1) + "px," + ((1 - rein) * 14 - raus * 8).toFixed(1) + "px)";
+            el.style.filter = "blur(" + ((1 - rein) * 8 + raus * 6).toFixed(2) + "px)";
         });
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
