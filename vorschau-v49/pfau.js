@@ -1144,7 +1144,7 @@ function paintBird(c, px, noise, rng, dark) {
         const breath = reduced ? 1 : 1 + 0.005 * Math.sin(now / 2400);
         const gate = null;
         const zoom = 1;
-        const rattleEnv = reduced ? 0 : pplSmooth(0, 0.15, hS) * (1 - pplSmooth(0.55, 1, hS));
+        const rattleEnv = reduced ? 0 : pplSmooth(0, 0.15, hS) * (1 - pplSmooth(0, 0.35, gS)); /* v50n: bei 100 % wackelt er dauerhaft weiter, bis man in den Punkt fliegt */
         const sweepK = hS <= 0 ? -1 : gS > 0 ? 1 : pplSmooth(0.3, 0.95, hS);
         /* v49v: „ERGUN.“ unter dem Pfau wird zum Fenster: ab 5,3 sind die Buchstaben Löcher ins All, dann Flug durch den Punkt (wie Glyph Portal) */
         const fen = t < 5.3 ? 0 : pplSmooth(0.02, 0.12, gP);
