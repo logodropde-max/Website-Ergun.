@@ -1,22 +1,23 @@
-/* Erde geht auf (wie der Punkt am Anfang): Die Erde selbst wird groß, ihre Oberfläche blendet weich aus,
-   und in genau ihrem Kreis erscheint der helle Verlauf mit dem Formular. Fortschritt kommt aus der Lage des Kontakt-Abschnitts. */
+/* v49f: Erde wie Vorlage „Inversion Circle Scroll Animation“: Phase 1 steigt sie von unten in die Mitte (macht das Bundle, Power4 InOut),
+   Phase 2 wächst sie immer schneller (ease-in², wie die Vorlage), bis sie das ganze Bild füllt – die Schrift in ihr wird dunkel (Ebene .ic-inv in erde.js).
+   Phase 3 (neu, Emres Wunsch): erst wenn sie das Bild füllt, verliert sie weich ihr Innenleben, dahinter Sterne und Formular. */
 (function(){
   var q=function(s){return document.querySelector(s)};
-  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+  function k(v){return v<0?0:v>1?1:v}
   function lauf(){
-    var tr=q('.ic-track'),hero=q('section.ic-hero'),ball=q('.ic-ball'),globe=q('.ic-globe');
+    var tr=q('.ic-track'),hero=q('section.ic-hero'),ball=q('.ic-ball');
     if(tr&&hero&&ball){
-      var vh=window.innerHeight,vw=window.innerWidth,top=tr.getBoundingClientRect().top;
-      var p=Math.min(1,Math.max(0,(-top-vh*.9)/(vh*.75)));
-      var e=ease(p),b=ball.getBoundingClientRect(),h=hero.getBoundingClientRect();
+      var vh=window.innerHeight,vw=window.innerWidth,y=-tr.getBoundingClientRect().top;
+      var p2=k((y-vh*.55)/(vh*1.0)),p3=k((y-vh*1.6)/(vh*.6));
+      var b=ball.getBoundingClientRect(),h=hero.getBoundingClientRect();
       var cx=b.left+b.width/2-h.left,cy=b.top+b.height/2-h.top,r0=b.width/2;
-      var weit=Math.hypot(Math.max(cx,vw-cx),Math.max(cy,vh-cy))+40;
-      var r=p<=0?0:r0+(weit-r0)*e;
+      if(p2<=0){hero.__r0=r0;hero.__cx=cx;hero.__cy=cy}else{r0=hero.__r0||r0;cx=hero.__cx||cx;cy=hero.__cy||cy}
+      var weit=Math.hypot(Math.max(cx,vw-cx),Math.max(cy,vh-cy));
+      var ziel=Math.min(Math.max(vw,vh)*1.4,weit*1.3),e=p2*p2,r=p2<=0?0:r0+(ziel-r0)*e;
       hero.style.setProperty('--auf-r',(r*.995).toFixed(1)+'px');
-      hero.style.setProperty('--auf-x',cx.toFixed(1)+'px');hero.style.setProperty('--auf-e',e.toFixed(4));
-      hero.style.setProperty('--auf-y',cy.toFixed(1)+'px');
-      
-      var of=p>.9?'1':'0';if(hero.dataset.offen!==of)hero.dataset.offen=of;
+      hero.style.setProperty('--auf-x',cx.toFixed(1)+'px');hero.style.setProperty('--auf-y',cy.toFixed(1)+'px');
+      hero.style.setProperty('--auf-e',e.toFixed(4));hero.style.setProperty('--auf-l',p3.toFixed(4));
+      var of=p3>.55?'1':'0';if(hero.dataset.offen!==of)hero.dataset.offen=of;
     }
     requestAnimationFrame(lauf);
   }

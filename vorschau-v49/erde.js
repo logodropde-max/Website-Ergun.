@@ -15,7 +15,7 @@ function maskAuf(lo,cx,cy,R){var L=lo*130,a=Math.max(0,L-30);return "radial-grad
 function k(v){return v<0?0:v>1?1:v}function sm(v){v=k(v);return v*v*(3-2*v)}
 function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  var tr=hero.parentElement.getBoundingClientRect(),vh=innerHeight;if(tr.bottom<0||tr.top>vh){wrap.style.visibility="hidden";return}
- var e=parseFloat(hero.style.getPropertyValue("--auf-e"))||0,op=1-sm((e-.93)/.07),lo=sm((e-.28)/.66);
+ var l=parseFloat(hero.style.getPropertyValue("--auf-l"))||0,op=1-sm((l-.82)/.18),lo=sm(l/.9);
  var r=ball.getBoundingClientRect(),hr=hero.getBoundingClientRect(),cx=r.left+r.width/2-hr.left,cy=r.top+r.height/2-hr.top,R=r.width/2,ar=parseFloat(hero.style.getPropertyValue("--auf-r"))||0;
  if(ar>0){R=ar/.995;cx=parseFloat(hero.style.getPropertyValue("--auf-x"))||cx;cy=parseFloat(hero.style.getPropertyValue("--auf-y"))||cy}
  if(inv){var c=R<2||op<=0?"circle(0px at 0 0)":"circle("+(R*(1-lo*.999)).toFixed(1)+"px at "+cx.toFixed(1)+"px "+cy.toFixed(1)+"px)";
