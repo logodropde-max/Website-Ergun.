@@ -32,7 +32,7 @@ function bau(){if(gl)return true;welt=document.createElement("div");welt.classNa
  var d=[];for(var i=0;i<N_TEIL;i++){var ph=Math.acos(-1+2*i/N_TEIL),th=Math.sqrt(N_TEIL*Math.PI)*ph,rv=R+(Math.random()-.5)*4,c=hsl(Math.random()*.1+.05,.8,.6+Math.random()*.3);
   d.push(rv*Math.cos(th)*Math.sin(ph),rv*Math.cos(ph),rv*Math.sin(th)*Math.sin(ph),.005+Math.random()*.005,c[0],c[1],c[2])}
  bufT=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufT);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);
- pT=prog("attribute vec3 p;attribute float s;attribute vec3 c;uniform mat4 M;uniform float k;varying vec3 vc;void main(){gl_Position=M*vec4(p,1.);gl_PointSize=max(1.6,s*k/gl_Position.w);vc=c;}",
+ pT=prog("attribute vec3 p;attribute float s;attribute vec3 c;uniform mat4 M;uniform float k;varying vec3 vc;void main(){gl_Position=M*vec4(p,1.);gl_PointSize=max(2.2*1.0,s*k/gl_Position.w);vc=c;}",
   "precision mediump float;varying vec3 vc;void main(){vec2 q=gl_PointCoord-.5;float r=length(q);if(r>.5)discard;gl_FragColor=vec4(vc,smoothstep(.5,.25,r));}");
  /* Bilder im Ring, nach außen gerichtet */
  var n=PROJEKTE.length,v=[];quads=[];
@@ -63,7 +63,7 @@ function zeichne(now){requestAnimationFrame(zeichne);if(!offen||!gl)return;
  var asp=altW/Math.max(1,altH),dd=dist*(asp<.8?1.45:1),cam=[-dd*Math.cos(pitch)*.7071,dd*Math.sin(pitch)+1.5,dd*Math.cos(pitch)*.7071];
  var Pm=persp(50*Math.PI/180,asp,.1,100),V=look(cam,[0,0,0],[0,1,0]),Mo=rotY(winkel),M=mul(Pm,mul(V,Mo));
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- var k=altH*dpr/(2*Math.tan(25*Math.PI/180))*2.2;
+ var k=altH*dpr/(2*Math.tan(25*Math.PI/180))*6;
  gl.useProgram(pT);gl.bindBuffer(gl.ARRAY_BUFFER,bufT);var lp=gl.getAttribLocation(pT,"p"),ls=gl.getAttribLocation(pT,"s"),lc=gl.getAttribLocation(pT,"c");
  gl.enableVertexAttribArray(lp);gl.enableVertexAttribArray(ls);gl.enableVertexAttribArray(lc);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(ls,1,gl.FLOAT,false,28,12);gl.vertexAttribPointer(lc,3,gl.FLOAT,false,28,16);
  gl.uniformMatrix4fv(gl.getUniformLocation(pT,"M"),false,M);gl.uniform1f(gl.getUniformLocation(pT,"k"),k);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,N_TEIL);gl.depthMask(true);
