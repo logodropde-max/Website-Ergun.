@@ -37,13 +37,13 @@ function schritte(form){
  var drei=document.createElement("div");drei.className="schritt";drei.dataset.s="3";
  [].slice.call(form.children).forEach(function(c){if(!c.matches(".anfrage__hp,.anfrage__danke,.anfrage__punkte"))drei.appendChild(c)});
  var kopf=document.createElement("div");kopf.className="schritt-kopf";kopf.innerHTML='<button type="button" class="schritt-zurueck" aria-label="Zurück">← Zurück</button><span class="schritt-zahl">Schritt 1 von 3</span><i class="schritt-balken"><b></b></i>';
- form.insertBefore(kopf,form.firstChild);
+ form.insertBefore(drei,form.querySelector(".anfrage__hp"));form.insertBefore(kopf,form.firstChild);
  var wahl={};
  FRAGEN.forEach(function(f,i){var d=document.createElement("div");d.className="schritt";d.dataset.s=String(i+1);
   d.innerHTML='<p class="schritt-frage">'+f.t+'</p><div class="schritt-wahl">'+f.o.map(function(o){return'<button type="button" class="schritt-option" data-v="'+o+'"><span>'+o+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>'}).join("")+'</div>';
   d.querySelectorAll(".schritt-option").forEach(function(b){b.addEventListener("click",function(){wahl[f.k]=b.dataset.v;d.querySelectorAll(".schritt-option").forEach(function(x){x.classList.toggle("an",x===b)});setTimeout(function(){zeige(i+2)},220)})});
   form.insertBefore(d,drei)});
- form.insertBefore(drei,form.querySelector(".anfrage__hp"));
+
  function zeige(n){form.dataset.s=String(n);kopf.querySelector(".schritt-zahl").textContent="Schritt "+n+" von 3";kopf.querySelector(".schritt-balken b").style.width=(n/3*100)+"%";
   form.querySelectorAll(".schritt").forEach(function(x){var an=x.dataset.s===String(n);x.hidden=!an;if(an){x.classList.remove("rein");void x.offsetWidth;x.classList.add("rein")}});
   if(n===3){var z=form.querySelector("#f-name");if(z&&matchMedia("(pointer:fine)").matches)setTimeout(function(){z.focus({preventScroll:true})},300)}}
