@@ -992,7 +992,7 @@ function paintBird(c, px, noise, rng, dark) {
         sc.clearRect(0, 0, szene.width, szene.height);
         sc.drawImage(canvas, 0, 0);
         const P = buch.find((b) => b.dot) || buch[buch.length - 1], F = { x: P.cx, y: P.cy, r: Math.max(2, P.rr) };
-        const E = pplSmooth(0, 0.85, g), Y = E < 0.5 ? 4 * E * E * E : 1 - Math.pow(-2 * E + 2, 3) / 2, Zm = (Math.hypot(w, h) / (2 * F.r)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
+        const E = pplSmooth(0, 0.95, g), Y = E < 0.5 ? 4 * E * E * E : 1 - Math.pow(-2 * E + 2, 3) / 2, Zm = (Math.hypot(w, h) / (2 * F.r)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
         const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), px = F.x + (w / 2 - F.x) * J, py = F.y + (h * 0.5 - F.y) * J, rot = (-4 * pplSmooth(0.06, 0.5, E) * (1 - pplSmooth(0.62, 0.92, E)) * Math.PI) / 180;
         window.__sternPunkt = { x: px, y: py };
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1036,11 +1036,14 @@ function paintBird(c, px, noise, rng, dark) {
         }
         const t = window.__altoT || 0;
         /* Hero-Zeit: Weiß ab ~2,6 (= 40 %), Rad öffnet bis 5,0 (= 100 %), Zittern 5,0–5,4, dann rauscht das Rad davon bis 6,2 */
-        const pT = k01((t - 2.45) / 2.55), hT = k01((t - 5.0) / 0.4), gT = k01((t - 5.4) / 0.8);
-        const sicht = t > 2.1 && gT < 1 && t < 6.9;
+        const heroEl = document.querySelector(".ac-hero"), uPx = heroEl ? (heroEl.offsetHeight - innerHeight) / 7 : innerHeight * 0.43;
+        /* v49w: Portal hat eigene Scrollstrecke (1,6 Bildschirme ab Zeit 5,3), damit man in Ruhe in die Buchstaben und den Punkt fliegt – wie im Glyph-Portal-Template */
+        const gP = k01((scrollY - uPx * 5.3) / (innerHeight * 1.6));
+        const pT = k01((t - 2.45) / 2.55), hT = k01((t - 5.0) / 0.3), gT = k01((gP - 0.16) / 0.84);
+        const sicht = t > 2.1 && gP < 1;
         const trk = document.querySelector(".ic-track");
         if (trk) {
-            const o = t >= 6.0 || gT >= 0.85 ? "1" : "0";
+            const o = gP >= 0.93 ? "1" : "0";
             if (trk.style.opacity !== o)
                 trk.style.opacity = o;
         }
@@ -1065,7 +1068,7 @@ function paintBird(c, px, noise, rng, dark) {
             return;
         pS += (pT - pS) * 0.18;
         hS += (hT - hS) * 0.2;
-        gS += (gT - gS) * 0.25;
+        gS += (gT - gS) * 0.12;
         if (Math.abs(pT - pS) < 0.0005)
             pS = pT;
         if (Math.abs(gT - gS) < 0.0005)
@@ -1081,7 +1084,7 @@ function paintBird(c, px, noise, rng, dark) {
         const rattleEnv = reduced ? 0 : pplSmooth(0, 0.15, hS) * (1 - pplSmooth(0.55, 1, hS));
         const sweepK = hS <= 0 ? -1 : gS > 0 ? 1 : pplSmooth(0.3, 0.95, hS);
         /* v49v: „ERGUN.“ unter dem Pfau wird zum Fenster: ab 5,3 sind die Buchstaben Löcher ins All, dann Flug durch den Punkt (wie Glyph Portal) */
-        const fen = pplSmooth(5.22, 5.42, t);
+        const fen = t < 5.3 ? 0 : pplSmooth(0.02, 0.12, gP);
         if (t >= 5.3 && root.parentElement !== document.body)
             document.body.appendChild(root);
         if (t < 5.3 && buehneRef && root.parentElement === document.body)
