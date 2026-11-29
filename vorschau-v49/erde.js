@@ -2,7 +2,7 @@
    (kühler Lichtrand links, dunkel nach rechts). Statt des kleinen Vorlagenbilds (500×313) die scharfe NASA-Karte, damit sie auch bildfüllend scharf bleibt.
    Ohne Leuchten außen. Beim Aufgehen löst sich das Innere weich von der Mitte aus auf. Sitzt genau auf der Kugel des Kontakts. */
 (function(){
-var hero,ball,wrap,karte,schatten,inv=null,orig=null,altC="",t0=performance.now(),handy=matchMedia("(pointer: coarse), (max-width: 820px)").matches,gross=false,altR=0,altM="";
+var sx=null,sy=null,altD=0,altOp="",hero,ball,wrap,karte,schatten,inv=null,orig=null,altC="",t0=performance.now(),handy=matchMedia("(pointer: coarse), (max-width: 820px)").matches,gross=false,altR=0,altM="";
 var Q2="bilder/berg/erde-vorlage.jpg",Q4=Q2;/* v49z: genau das Bild der Vorlage (Wolken, natürliche Farben) */
 function bau(){hero=document.querySelector("section.ic-hero");ball=hero&&hero.querySelector(".ic-ball");if(!ball)return false;
  wrap=document.createElement("div");wrap.className="erde-gl";wrap.innerHTML='<i class="erde-gl-karte"></i><i class="erde-gl-schatten"></i>';
@@ -18,6 +18,8 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  var f=parseFloat(hero.style.getPropertyValue("--auf-f"))||0,op=1-f,lo=0;
  var r=ball.getBoundingClientRect(),hr=hero.getBoundingClientRect(),cx=r.left+r.width/2-hr.left,cy=r.top+r.height/2-hr.top,R=r.width/2,ar=parseFloat(hero.style.getPropertyValue("--auf-r"))||0;
  if(ar>0){R=ar/.995;cx=parseFloat(hero.style.getPropertyValue("--auf-x"))||cx;cy=parseFloat(hero.style.getPropertyValue("--auf-y"))||cy}
+ /* v50h: Lage weich nachführen – die Erde gleitet hoch und runter statt mit jedem Scroll-Ruck zu springen */
+ if(sx===null||Math.abs(cx-sx)>innerHeight*1.4||Math.abs(cy-sy)>innerHeight*1.4){sx=cx;sy=cy}else{sx+=(cx-sx)*.14;sy+=(cy-sy)*.14;if(Math.abs(cx-sx)<.25)sx=cx;if(Math.abs(cy-sy)<.25)sy=cy}cx=sx;cy=sy;
  if(inv){var c=R<2||op<=0?"circle(0px at 0 0)":"circle("+(R*(1-lo*.999)).toFixed(1)+"px at "+cx.toFixed(1)+"px "+cy.toFixed(1)+"px)";
   /* Schrift über der Erde dunkel (wie Inversion Circle); folgt dem Auflösen, damit sie im Loch wieder hell ist */
   
@@ -25,9 +27,9 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
   if(c!==altC||inv.style.clipPath===""){altC=c;inv.style.clipPath=c;inv.style.webkitClipPath=c}
   }
  if(R<2||op<=0){wrap.style.visibility="hidden";return}
- wrap.style.visibility="visible";wrap.style.opacity=op.toFixed(3);
+ if(wrap.style.visibility!=="visible")wrap.style.visibility="visible";var o3=op.toFixed(3);if(o3!==altOp){altOp=o3;wrap.style.opacity=o3}
  window.__sternPunkt={x:cx+hr.left,y:cy+hr.top};
- var D=2*R;wrap.style.width=wrap.style.height=D.toFixed(1)+"px";wrap.style.transform="translate3d("+(cx-R).toFixed(1)+"px,"+(cy-R).toFixed(1)+"px,0)";
+ var D=2*R;if(Math.abs(D-altD)>.4){altD=D;wrap.style.width=wrap.style.height=D.toFixed(1)+"px"}wrap.style.transform="translate3d("+(cx-R).toFixed(1)+"px,"+(cy-R).toFixed(1)+"px,0)";
  /* Drehung wie Vorlage: eine Runde in 30 s, Karte ist doppelt so breit wie der Kreis */
  /* Drehung: langsam von selbst und deutlich mit dem Scrollen – so ändert sich der Blick auf die Erde */
  /* v50b: Drehung ruhig und flüssig wie die Vorlage – nur noch per CSS-Animation (GPU), nicht mehr mit dem Scrollen gekoppelt */
