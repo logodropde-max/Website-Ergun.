@@ -5,7 +5,7 @@
    Eigenes WebGL statt three.js. Antippen öffnet ein Projekt: es wächst auf Vollbild, kurze Ladeanimation, dann kann man darin scrollen.
    Noch 10 Platzhalter – Emres 21st-Vorlagen kommen später (PROJEKTE: titel, url, bild). */
 (function(){
-var PROJEKTE=[];for(var i=1;i<=10;i++)PROJEKTE.push({titel:"Projekt "+(i<10?"0":"")+i,url:"",bild:""});
+var PROJEKTE=(window.__arbeiten||[]).map(function(a){return{titel:a.titel,url:a.url,bild:a.bild}});/* v50w: die 6 Beispielseiten statt Platzhalter */
 var R=9,N_TEIL=1500,BILD=1.6;
 function m4(){return new Float32Array(16)}
 function persp(f,a,n,fa){var t=1/Math.tan(f/2),m=m4();m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m}
@@ -107,14 +107,14 @@ function portfolio(){var sec=document.querySelector("section.gal");if(!sec)retur
  pg.innerHTML='<div class="pg-box"><div class="pg-kopf"><h2 class="pg-titel">Unsere Arbeiten</h2><button type="button" class="pg-knopf"><span>Alle Projekte ansehen</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div><div class="pg-fan"><div class="pg-reihe"></div></div><div class="pg-band"><div class="pg-lauf"></div></div></div>';
  b.appendChild(pg);
  var reihe=pg.querySelector(".pg-reihe"),lauf=pg.querySelector(".pg-lauf"),n=PROJEKTE.length,mid=Math.floor(n/2),karten=[];
- function karte(i){var d=document.createElement("button");d.type="button";d.className="pg-karte";d.setAttribute("aria-label",PROJEKTE[i].titel+" – 3D-Galerie öffnen");
+ function karte(i){var d=document.createElement("button");d.type="button";d.className="pg-karte";d.setAttribute("aria-label",PROJEKTE[i].titel+" ansehen");
   var inn=document.createElement("div");inn.className="pg-bild";var c;if(PROJEKTE[i].bild){c=document.createElement("img");c.src=PROJEKTE[i].bild;c.alt="";c.loading="lazy"}else c=platzBild(i);inn.appendChild(c);d.appendChild(inn);
-  d.addEventListener("click",function(){oeffneWelt()});return d}
+  d.addEventListener("click",function(){if(window.__linse)window.__linse.auf(i);else oeffneWelt()});return d}/* v50w: öffnet das Linsen-Karussell an dieser Arbeit */
  PROJEKTE.forEach(function(pr,i){var d=karte(i),st=120-Math.abs(i-mid)*20;d.style.zIndex=String(n-i);d.__st=st;d.style.transitionDelay=(i*.05)+"s";reihe.appendChild(d);karten.push(d);
   d.addEventListener("mouseenter",function(){karten.forEach(function(k){k.dataset.h=k===d?"an":"aus"})});
   d.addEventListener("mouseleave",function(){karten.forEach(function(k){delete k.dataset.h})})});
  for(var r=0;r<4;r++){var g=document.createElement("div");g.className="pg-gruppe";PROJEKTE.forEach(function(pr,i){g.appendChild(karte(i))});lauf.appendChild(g)}
- pg.querySelector(".pg-knopf").addEventListener("click",oeffneWelt);
+ pg.querySelector(".pg-knopf").addEventListener("click",function(){if(window.__linse)window.__linse.auf(0);else oeffneWelt()});
  function setz(){karten.forEach(function(k){var y=k.dataset.h==="an"?-120:k.dataset.h==="aus"?0:-k.__st;k.style.setProperty("--y",(pg.classList.contains("da")?y:200)+"px")})}
  pg.__setz=setz;setz();
  new MutationObserver(setz).observe(reihe,{attributes:true,subtree:true,attributeFilter:["data-h"]});
