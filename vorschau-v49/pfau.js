@@ -1009,9 +1009,9 @@ function paintBird(c, px, noise, rng, dark) {
         }
         const tcx = (x0 + x1) / 2, tcy = buch[0].base - fs * 0.34, Sb = Math.max(1, Math.min((w * 0.84) / Math.max(1, x1 - x0), (h * 0.34) / (fs * 0.75)));
         const ea = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
-        const a = ea(pplSmooth(0, 0.38, g)), s1 = 1 + (Sb - 1) * a, Cx = tcx + (w / 2 - tcx) * a, Cy = tcy + (h * 0.46 - tcy) * a;
+        const a = ea(pplSmooth(0, 0.3, g)), s1 = 1 + (Sb - 1) * a, Cx = tcx + (w / 2 - tcx) * a, Cy = tcy + (h * 0.46 - tcy) * a;
         const D1x = w / 2 + (F.x - tcx) * Sb, D1y = h * 0.46 + (F.y - tcy) * Sb, rB = F.r * Sb;
-        const Y = ea(pplSmooth(0.42, 1, g)), Zm = (Math.hypot(w, h) / (2 * rB)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
+        const Y = ea(pplSmooth(0.64, 1, g)), Zm = (Math.hypot(w, h) / (2 * rB)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
         const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), Px = D1x + (w / 2 - D1x) * J, Py = D1y + (h / 2 - D1y) * J;
         /* Bildschirmpunkt des Titels: erst T1 (Wachsen in die Mitte), danach Zoom Z um den Punkt */
         const T = (c) => { c.setTransform(dpr, 0, 0, dpr, 0, 0); if (Y > 0) {
@@ -1028,7 +1028,7 @@ function paintBird(c, px, noise, rng, dark) {
             root.appendChild(plus);
         }
         /* Wort-Wechsel wie 21st „Word Rotate“ (Magic UI): das neue Wort steigt von unten unscharf ein, das alte geht nach oben weg – gesteuert vom Scrollen */
-        const raus = pplSmooth(0.44, 0.52, g), unten = Cy + fs * s1 * 0.62 + 30, n = plus.children.length, A0 = 0.1, A1 = 0.44, st = (A1 - A0) / n;
+        const raus = pplSmooth(0.58, 0.65, g), unten = Cy + fs * s1 * 0.62 + 30, n = plus.children.length, A0 = 0.26, A1 = 0.6, st = (A1 - A0) / n;
         plus.style.top = unten.toFixed(1) + "px";
         plus.style.display = "block";
         Array.from(plus.children).forEach((el, i) => {
@@ -1085,7 +1085,7 @@ function paintBird(c, px, noise, rng, dark) {
         /* Hero-Zeit: Weiß ab ~2,6 (= 40 %), Rad öffnet bis 5,0 (= 100 %), Zittern 5,0–5,4, dann rauscht das Rad davon bis 6,2 */
         const heroEl = document.querySelector(".ac-hero"), uPx = heroEl ? (heroEl.offsetHeight - innerHeight) / 7 : innerHeight * 0.43;
         /* v49w: Portal hat eigene Scrollstrecke (1,6 Bildschirme ab Zeit 5,3), damit man in Ruhe in die Buchstaben und den Punkt fliegt – wie im Glyph-Portal-Template */
-        const gP = k01((scrollY - uPx * 5.3) / (innerHeight * 1.6));
+        const gP = k01((scrollY - uPx * 5.3) / (innerHeight * 2.4));
         const pT = k01((t - 2.45) / 2.55), hT = k01((t - 5.0) / 0.3), gT = k01((gP - 0.16) / 0.84);
         const sicht = t > 2.1 && gP < 1;
         const trk = document.querySelector(".ic-track");
