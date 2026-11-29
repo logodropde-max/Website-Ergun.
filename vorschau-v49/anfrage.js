@@ -30,7 +30,26 @@ var HTML='<form class="anfrage" id="anfrage" novalidate>'+
 function bau(){var k=document.querySelector("section.kt .kt-innen");if(!k)return false;if(k.querySelector("#anfrage"))return true;
  k.querySelectorAll(".kt-karte").forEach(function(f){f.remove()});
  var w=document.createElement("div");w.innerHTML=HTML;var form=w.firstChild;k.appendChild(form);los(form);return true}
-function los(form){
+var FRAGEN=[
+ {k:"bedarf",t:"Was brauchen Sie?",o:["Neue Website","Redesign meiner Website","Online-Shop","Noch unsicher"]},
+ {k:"start",t:"Wann soll es losgehen?",o:["So schnell wie möglich","In den nächsten Wochen","Ich schaue mich erst um"]}];
+function schritte(form){
+ var drei=document.createElement("div");drei.className="schritt";drei.dataset.s="3";
+ [].slice.call(form.children).forEach(function(c){if(!c.matches(".anfrage__hp,.anfrage__danke,.anfrage__punkte"))drei.appendChild(c)});
+ var kopf=document.createElement("div");kopf.className="schritt-kopf";kopf.innerHTML='<button type="button" class="schritt-zurueck" aria-label="Zurück">← Zurück</button><span class="schritt-zahl">Schritt 1 von 3</span><i class="schritt-balken"><b></b></i>';
+ form.insertBefore(kopf,form.firstChild);
+ var wahl={};
+ FRAGEN.forEach(function(f,i){var d=document.createElement("div");d.className="schritt";d.dataset.s=String(i+1);
+  d.innerHTML='<p class="schritt-frage">'+f.t+'</p><div class="schritt-wahl">'+f.o.map(function(o){return'<button type="button" class="schritt-option" data-v="'+o+'"><span>'+o+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>'}).join("")+'</div>';
+  d.querySelectorAll(".schritt-option").forEach(function(b){b.addEventListener("click",function(){wahl[f.k]=b.dataset.v;d.querySelectorAll(".schritt-option").forEach(function(x){x.classList.toggle("an",x===b)});setTimeout(function(){zeige(i+2)},220)})});
+  form.insertBefore(d,drei)});
+ form.insertBefore(drei,form.querySelector(".anfrage__hp"));
+ function zeige(n){form.dataset.s=String(n);kopf.querySelector(".schritt-zahl").textContent="Schritt "+n+" von 3";kopf.querySelector(".schritt-balken b").style.width=(n/3*100)+"%";
+  form.querySelectorAll(".schritt").forEach(function(x){var an=x.dataset.s===String(n);x.hidden=!an;if(an){x.classList.remove("rein");void x.offsetWidth;x.classList.add("rein")}});
+  if(n===3){var z=form.querySelector("#f-name");if(z&&matchMedia("(pointer:fine)").matches)setTimeout(function(){z.focus({preventScroll:true})},300)}}
+ kopf.querySelector(".schritt-zurueck").addEventListener("click",function(){var n=+form.dataset.s||1;if(n>1)zeige(n-1)});
+ zeige(1);form.__wahl=wahl;form.__zeige=zeige}
+function los(form){schritte(form);
  var ruhig=matchMedia("(prefers-reduced-motion: reduce)").matches,status=form.querySelector("[data-status]"),danke=form.querySelector("[data-danke]");
  function wert(n){var e=form.elements[n];return e?String(e.value||"").trim():""}
  function weg(){var r=form.querySelector('input[name="weg"]:checked');return r?r.value:""}
@@ -55,7 +74,7 @@ function los(form){
   el.addEventListener("blur",function(){if(el.value.trim()||el.getAttribute("aria-invalid")==="true")pruefeFeld(k)});
   el.addEventListener("input",function(){if(el.getAttribute("aria-invalid")==="true")pruefeFeld(k)})});
  function nachricht(){var text=wert("text"),wa=weg()==="whatsapp";
-  var z=["Hallo, ich möchte ein kostenloses Erstgespräch.","","Name: "+wert("name"),"Antwort per: "+(wa?"WhatsApp":"E-Mail"),wa?"Telefon: "+wert("tel"):"E-Mail: "+wert("email")];
+  var W=form.__wahl||{};var z=["Hallo, ich möchte ein kostenloses Erstgespräch.","","Was ich brauche: "+(W.bedarf||"–"),"Start: "+(W.start||"–"),"","Name: "+wert("name"),"Antwort per: "+(wa?"WhatsApp":"E-Mail"),wa?"Telefon: "+wert("tel"):"E-Mail: "+wert("email")];
   if(text)z.push("","Nachricht:",text);z.push("","Datenschutz: zugestimmt","Anfrage als Unternehmer bestätigt","Gesendet über die Website.");return z.join("\n")}
  function waLink(){return "https://wa.me/"+WA_NUMMER+"?text="+encodeURIComponent(nachricht())}
  function mailLink(){return "mailto:"+MAIL+"?subject="+encodeURIComponent("Erstgespräch über ERGUN.")+"&body="+encodeURIComponent(nachricht())}
@@ -67,11 +86,12 @@ function los(form){
   nochmal.textContent=wa?"WhatsApp erneut öffnen":"E-Mail erneut öffnen";nochmal.href=echt?(wa?waLink():mailLink()):"#";
   if(wa){nochmal.target="_blank";nochmal.rel="noopener"}else{nochmal.removeAttribute("target");nochmal.removeAttribute("rel")}
   form.classList.add("ist-weg");setTimeout(function(){danke.hidden=false;form.classList.remove("ist-weg");form.classList.add("ist-gesendet");danke.focus({preventScroll:true})},ruhig?0:280)}
- danke.querySelector("[data-bearbeiten]").addEventListener("click",function(){form.classList.remove("ist-gesendet");danke.hidden=true;form.elements.name.focus()});
+ danke.querySelector("[data-bearbeiten]").addEventListener("click",function(){form.classList.remove("ist-gesendet");danke.hidden=true;form.__zeige(3)});
  form.addEventListener("submit",function(e){e.preventDefault();status.textContent="";
   if(wert("webseite")){dankeZeigen(false);return}
   if(!pruefen()){status.textContent="Bitte prüfen Sie die markierten Felder.";return}
   try{oeffnen();dankeZeigen(true)}catch(err){status.textContent="Das hat leider nicht geklappt. Schreiben Sie uns gern direkt: "+MAIL}});
 }
 (function warte(){if(!bau())setTimeout(warte,400)})();
+new MutationObserver(function(){var f=document.getElementById("anfrage");if(document.documentElement.classList.contains("kt-offen")&&f&&f.__zeige&&!f.classList.contains("ist-gesendet")&&!f.__offen){f.__offen=1;f.__zeige(1)}if(!document.documentElement.classList.contains("kt-offen")&&f)f.__offen=0}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 })();
