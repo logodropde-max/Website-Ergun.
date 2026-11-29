@@ -1920,9 +1920,9 @@ html body section.ic-hero.ic-hero.ic-hero.ic-hero{background:#020308!important}
 .kf.gesendet .kf-form{display:none}
 @media (max-width:520px){.kf h3{margin-bottom:16px}.kf-form{gap:9px}.kf-form textarea{min-height:64px}}
 </style>
-<script src="sterne.js?v=4" defer></script>
+<script src="sterne.js?v=5" defer></script>
 <script src="ergun-portal.js?v=5" defer></script>
-<script src="erde.js?v=4" defer></script>
+<script src="erde.js?v=5" defer></script>
 <script src="fusswort.js?v=2" defer></script>
 <script src="formular.js?v=1" defer></script>
 <style id="sterne-v48">
@@ -1970,6 +1970,9 @@ html body footer.ergun-jagd.ergun-jagd.ergun-jagd{z-index:8994!important;backgro
 .lfw-an .lfw-wolke{clip-path:inset(0 0 0 0)}
 @keyframes lfw-zug{to{background-position:calc(-2400px + var(--lfw-px)) calc(112% + var(--lfw-py)),calc(-1600px + var(--lfw-px)*.6) calc(30% + var(--lfw-py)*.6),0 0}}
 .lfw-mass{position:absolute;visibility:hidden;left:0;top:0;font-family:HjSans,"Inter Tight",Inter,"Helvetica Neue",Arial,sans-serif;font-weight:800;font-size:100px;letter-spacing:-.04em;white-space:nowrap}
+/* v49b: Schrift kehrt ihre Farbe um, wo die Erde dahinter ist (wie Vorlage Inversion Circle) */
+.ic-hero .ic-dark{mix-blend-mode:difference}
+.ic-hero .ic-dark,.ic-hero .ic-dark h2,.ic-hero .ic-dark em,.ic-hero .ic-dark p,.ic-hero .ic-dark .ic-k{color:#fff!important;text-shadow:none!important}
 .lfw-ende .sc-hint{opacity:0!important;transition:opacity .4s}
 @media (prefers-reduced-motion: reduce){.lfw-wolke{animation:none;transition:none;clip-path:none}}
 @media (max-width:720px){.lfw{top:40%}}
