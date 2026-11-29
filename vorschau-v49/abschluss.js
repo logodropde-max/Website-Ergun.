@@ -6,7 +6,7 @@ var MAIL="ergun.eu@gmail.com",ANZ=10,ZEITEN=["16:00","16:30","17:00","17:30","18
 function $(s,r){return(r||document).querySelector(s)}
 function pfeil(){return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function erdeText(){var n=0;document.querySelectorAll("section.ic-hero .ic-layer").forEach(function(l){var h=l.querySelector("h2");if(!h)return;n++;
- if(h.dataset.neu)return;h.dataset.neu="1";h.innerHTML="Ihre Website.<br><em>Wie Sie sie wollen.</em>";var k=l.querySelector(".ic-k");if(k)k.textContent="ERGUN. Webdesign";var p=l.querySelector("p");if(p)p.textContent=""});return n>0}
+ if(h.dataset.neu)return;h.dataset.neu="1";h.innerHTML='<span class="lw-z"><span>Lassen Sie uns</span></span><span class="lw-z lw-z2"><span><em>reden.</em></span></span>';var k=l.querySelector(".ic-k");if(k)k.innerHTML='<span class="lw-punkt" aria-hidden="true"><i></i><i></i></span>Freie Termine für neue Websites';/* v50u: Erd-Überschrift = 21st „Lets Work Together“ */var p=l.querySelector("p");if(p)p.textContent=""});return n>0}
 function tage(){var out=[],d=new Date(),n=["So","Mo","Di","Mi","Do","Fr","Sa"];d.setHours(12,0,0,0);while(out.length<10){d.setDate(d.getDate()+1);var w=d.getDay();if(w>0&&w<6)out.push({kurz:n[w],tag:d.getDate()+"."+(d.getMonth()+1)+".",lang:["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][w]+", "+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear()})}return out}
 function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss||!wirt||!erdeText())return false;
  /* Galerie */
@@ -52,9 +52,25 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
  function schliess(){document.documentElement.classList.remove("kt-offen");removeEventListener("keydown",esc)}
  function esc(e){if(e.key==="Escape")schliess()}
  zu.addEventListener("click",schliess);k.addEventListener("click",function(e){if(e.target===k)schliess()});
- var ew=document.createElement("div");ew.className="erde-wege";ew.innerHTML='<button type="button" class="mab-knopf" data-w="termin" aria-label="Erstgespräch vereinbaren"><span class="mab" aria-hidden="true"><i class="mab-linie"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="mab-text">Erstgespräch vereinbaren</span></button>';/* v50l: Kreis mit Pfeil nach 21st „Morphing Arrow Button“ *//* v50e: nur ein Knopf, wenig Text */
- ew.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){auf(b.dataset.w)})});
- (function setz(){var h=document.querySelector("section.ic-hero .ic-dark:not(.ic-inv)"),iv=document.querySelector("section.ic-hero .ic-inv");if(!h||!iv){setTimeout(setz,300);return}h.appendChild(ew);var c=ew.cloneNode(true);c.setAttribute("aria-hidden","true");iv.appendChild(c)})();/* Platzhalter in der Inversions-Ebene, damit beide Schriften deckungsgleich bleiben */
+ /* v50u: statt Pfeil-Knopf die 21st-Vorlage „Lets Work Together“: Kreis-Pfeil unter „Lassen Sie uns reden.“ – Klick lässt alles wegfliegen,
+    dann „Super – Dann sprechen wir“ mit Knopf „Erstgespräch anfragen“, der das bisherige Formular-Fenster öffnet. Zustand als Klasse am Abschnitt, damit die Eisblau-Ebene (.ic-inv) deckungsgleich mitläuft. */
+ var PF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+  KAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+ var ew=document.createElement("div");ew.className="erde-wege lw";
+ ew.innerHTML='<button type="button" class="lw-kreis" aria-label="Erstgespräch vereinbaren"><i class="lw-ring"></i>'+PF+'</button>'+
+  '<div class="lw-text"><span>Sie brauchen eine Website oder haben eine Idee? Erzählen Sie uns davon. Das Erstgespräch ist kostenlos, wo Sie wollen.</span><small>'+MAIL+'</small></div>'+
+  '<div class="lw-ok"><span class="lw-ok-k">Super</span><span class="lw-ok-h">Dann sprechen wir</span>'+
+  '<button type="button" class="lw-knopf" tabindex="-1"><i class="lw-strich"></i><span class="lw-pille">'+KAL+'<span>Erstgespräch anfragen</span>'+PF+'</span><i class="lw-strich"></i></button>'+
+  '<span class="lw-ok-u">kostenlos und unverbindlich</span></div>';
+ var held=null;function zustand(c,an){if(!held)held=document.querySelector("section.ic-hero");if(held)held.classList.toggle(c,an)}
+ function klick(){if(!held)held=document.querySelector("section.ic-hero");if(!held||held.classList.contains("lw-weg"))return;zustand("lw-ueber",false);zustand("lw-weg",true);
+  setTimeout(function(){zustand("lw-da",true);var b=ew.querySelector(".lw-knopf");b.removeAttribute("tabindex");ew.querySelector(".lw-kreis").setAttribute("tabindex","-1");try{b.focus({preventScroll:true})}catch(e){}},500)}
+ var kreis=ew.querySelector(".lw-kreis");
+ kreis.addEventListener("mouseenter",function(){zustand("lw-ueber",true)});kreis.addEventListener("mouseleave",function(){zustand("lw-ueber",false)});kreis.addEventListener("click",klick);
+ ew.querySelector(".lw-knopf").addEventListener("click",function(){auf("termin")});
+ (function ueberschrift(){var h=document.querySelector("section.ic-hero .ic-dark:not(.ic-inv) h2");if(!h){setTimeout(ueberschrift,300);return}
+  h.addEventListener("mouseenter",function(){zustand("lw-ueber",true)});h.addEventListener("mouseleave",function(){zustand("lw-ueber",false)});h.addEventListener("click",klick)})();
+ (function setz(){var h=document.querySelector("section.ic-hero .ic-dark:not(.ic-inv)"),iv=document.querySelector("section.ic-hero .ic-inv");if(!h||!iv){setTimeout(setz,300);return}h.appendChild(ew);var c=ew.cloneNode(true);c.setAttribute("aria-hidden","true");c.querySelectorAll("button").forEach(function(b){b.tabIndex=-1});iv.appendChild(c)})();/* Platzhalter in der Inversions-Ebene, damit beide Schriften deckungsgleich bleiben */
  window.__ktAuf=auf;
  document.querySelectorAll('a[href="#kontakt"]').forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();auf("termin")},true)});
  return true}
