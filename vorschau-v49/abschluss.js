@@ -58,7 +58,7 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
   KAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
  var ew=document.createElement("div");ew.className="erde-wege lw";
  ew.innerHTML='<button type="button" class="lw-kreis" aria-label="Erstgespräch vereinbaren"><i class="lw-ring"></i>'+PF+'</button>'+
-  '<div class="lw-text"><span>Erzählen Sie uns, was Sie vorhaben. Im Erstgespräch klären wir Ziel, Umfang und Preis. Ganz wie es Ihnen passt: vor Ort, am Telefon oder per Video.</span></div>'+
+  '<div class="lw-text"><span>Erzählen Sie uns, was Sie vorhaben. Im Erstgespräch klären wir Ziel, Umfang und Preis.</span></div>'+
   '<div class="lw-ok"><span class="lw-ok-k">Der erste Schritt</span><span class="lw-ok-h">Wann passt es Ihnen?</span>'+
   '<button type="button" class="lw-knopf" tabindex="-1"><i class="lw-strich"></i><span class="lw-pille">'+KAL+'<span>Termin anfragen</span>'+PF+'</span><i class="lw-strich"></i></button>'+
   '<span class="lw-ok-u">Kostenlos · Unverbindlich · Antwort in 24 h</span></div>';
