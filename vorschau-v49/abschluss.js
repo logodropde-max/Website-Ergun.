@@ -6,7 +6,7 @@ var MAIL="ergun.eu@gmail.com",ANZ=10,ZEITEN=["16:00","16:30","17:00","17:30","18
 function $(s,r){return(r||document).querySelector(s)}
 function pfeil(){return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function erdeText(){var n=0;document.querySelectorAll("section.ic-hero .ic-layer").forEach(function(l){var h=l.querySelector("h2");if(!h)return;n++;
- if(h.dataset.neu)return;h.dataset.neu="1";h.innerHTML="Für Betriebe<br><em>überall.</em>";var k=l.querySelector(".ic-k");if(k)k.textContent="ERGUN. Webdesign";var p=l.querySelector("p");if(p)p.textContent="Handwerk, Praxen, Läden und Selbstständige: eine Website, die zu Ihnen passt."});return n>0}
+ if(h.dataset.neu)return;h.dataset.neu="1";h.innerHTML="Ihre Website.<br><em>Wie Sie sie wollen.</em>";var k=l.querySelector(".ic-k");if(k)k.textContent="ERGUN. Webdesign";var p=l.querySelector("p");if(p)p.textContent="Auf Wunsch vermarkten wir Sie auch auf Instagram."});return n>0}
 function tage(){var out=[],d=new Date(),n=["So","Mo","Di","Mi","Do","Fr","Sa"];d.setHours(12,0,0,0);while(out.length<10){d.setDate(d.getDate()+1);var w=d.getDay();if(w>0&&w<6)out.push({kurz:n[w],tag:d.getDate()+"."+(d.getMonth()+1)+".",lang:["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][w]+", "+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear()})}return out}
 function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss||!wirt||!erdeText())return false;
  /* Galerie */
