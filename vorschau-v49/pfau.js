@@ -936,6 +936,7 @@ function paintBird(c, px, noise, rng, dark) {
     }
     /* v49v: „ERGUN.“ zeigt von Anfang an live das All – derselbe Sternenflug wie danach, nur in den Buchstaben */
     let tc = null;
+    let plus = null;
     function titelSterne(al) {
         messeTitel();
         if (!buch.length)
@@ -1019,6 +1020,23 @@ function paintBird(c, px, noise, rng, dark) {
             c.translate(-D1x, -D1y);
         } c.translate(Cx, Cy); c.scale(s1, s1); c.translate(-tcx, -tcy); };
         window.__sternPunkt = { x: Y > 0 ? Px : Cx + (F.x - tcx) * s1, y: Y > 0 ? Py : Cy + (F.y - tcy) * s1 };
+        /* v49z: unter dem großen „ERGUN.“ kommen beim Scrollen nacheinander die Versprechen – und gehen, bevor man in den Punkt fliegt */
+        if (!plus) {
+            plus = document.createElement("div");
+            plus.className = "pfau-plus";
+            plus.innerHTML = ["Antwort in 24 Stunden", "Erstgespräch kostenlos", "Individuell, kein Baukasten", "100 % Ihre Seite."].map((x, i) => '<span class="pfau-plus-w' + (i === 3 ? " pfau-plus-end" : "") + '">' + x + "</span>").join("");
+            root.appendChild(plus);
+        }
+        /* Wort-Wechsel wie 21st „Word Rotate“ (Magic UI): das neue Wort steigt von unten unscharf ein, das alte geht nach oben weg – gesteuert vom Scrollen */
+        const raus = pplSmooth(0.44, 0.52, g), unten = Cy + fs * s1 * 0.62 + 30, n = plus.children.length, A0 = 0.1, A1 = 0.44, st = (A1 - A0) / n;
+        plus.style.top = unten.toFixed(1) + "px";
+        plus.style.display = "block";
+        Array.from(plus.children).forEach((el, i) => {
+            const s0 = A0 + i * st, rein = pplSmooth(s0, s0 + st * 0.35, g), weg = i === n - 1 ? raus : pplSmooth(s0 + st * 0.78, s0 + st * 1.05, g);
+            el.style.opacity = (rein * (1 - weg)).toFixed(3);
+            el.style.transform = "translate(-50%," + ((1 - rein) * 60 - weg * 60).toFixed(1) + "%)";
+            el.style.filter = "blur(" + ((1 - rein) * 8 + weg * 8).toFixed(2) + "px)";
+        });
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
@@ -1230,6 +1248,17 @@ function paintBird(c, px, noise, rng, dark) {
         window.__sterneTitel = tal > 0;
         if (fen > 0.001)
             fenster(fen, gS);
+        else if (plus)
+            plus.style.display = "none";
+        /* v49z: „WEBDESIGN“ verschwindet weich (Abstand wächst, wird unscharf) statt hart weg */
+        const sub = root.querySelector(".pfau-sub");
+        if (sub) {
+            const v = Math.max(pplSmooth(4.85, 5.3, t), fen);
+            sub.style.opacity = (0.8 * (1 - v)).toFixed(3);
+            sub.style.letterSpacing = (0.55 + v * 0.6).toFixed(3) + "em";
+            sub.style.filter = "blur(" + (v * 5).toFixed(2) + "px)";
+            sub.style.transform = "translateY(" + (v * 6).toFixed(1) + "px)";
+        }
         if (tal > 0 && fen < 0.999) {
             titelSterne(tal * (1 - fen));
             const P = buch.find((b) => b.dot);
