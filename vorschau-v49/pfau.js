@@ -875,12 +875,11 @@ function paintBird(c, px, noise, rng, dark) {
         root.setAttribute("aria-hidden", "true");
         canvas = document.createElement("canvas");
         root.appendChild(canvas);
+        /* Große Prozentzahl über dem Pfau, läuft weiter bis 100 – bei 100 ist das Rad fertig */
         const tl = document.createElement("div");
-        tl.className = "pfau-ecke pfau-tl";
-        tl.innerHTML = '<span class="pfau-label" data-de="Ihre Website" data-en="Your website">Ihre Website</span><span class="pfau-regel"><i></i></span>';
+        tl.className = "pfau-gross";
+        tl.innerHTML = '<span class="pfau-label">Ihre Website</span><span class="pfau-zahl">40<small>%</small></span><span class="pfau-regel"><i></i></span>';
         const tr = document.createElement("div");
-        tr.className = "pfau-ecke pfau-tr";
-        tr.innerHTML = '<span class="pfau-zahl">000<small>%</small></span>';
         const poster = document.createElement("div");
         poster.className = "pfau-poster";
         poster.innerHTML = '<p class="pfau-titel">' + "ERGUN.".split("").map((c, i) => '<span style="--i:' + i + '">' + c + "</span>").join("") + '</p><p class="pfau-sub">WEBDESIGN</p>';
@@ -888,7 +887,7 @@ function paintBird(c, px, noise, rng, dark) {
         root.appendChild(tr);
         root.appendChild(poster);
         document.body.appendChild(root);
-        zahl = tr.querySelector(".pfau-zahl");
+        zahl = tl.querySelector(".pfau-zahl");
         regel = tl.querySelector(".pfau-regel i");
         const c2 = canvas.getContext("2d");
         if (!c2)
@@ -921,8 +920,15 @@ function paintBird(c, px, noise, rng, dark) {
         }
         const t = window.__altoT || 0;
         /* Hero-Zeit: Weiß ab ~2,6 (= 40 %), Rad öffnet bis 5,0 (= 100 %), Zittern 5,0–5,4, dann rauscht das Rad davon bis 6,2 */
-        const pT = k01((t - 2.6) / 2.4), hT = k01((t - 5.0) / 0.4), gT = k01((t - 5.4) / 0.8);
-        const sicht = t > 2.25 && gT < 1 && t < 6.9;
+        const pT = k01((t - 2.45) / 2.55), hT = k01((t - 5.0) / 0.4), gT = k01((t - 5.4) / 0.8);
+        const sicht = t > 2.1 && gT < 1 && t < 6.9;
+        const trk = document.querySelector(".ic-track");
+        if (trk) {
+            const o = t >= 6.15 || gT >= 0.97 ? "1" : "0";
+            if (trk.style.opacity !== o)
+                trk.style.opacity = o;
+        }
+        ;
         window.__sterneTor = gT >= 1 ? 1 : gT > 0 ? 1 : 0;
         root.style.display = sicht ? "block" : "none";
         if (!sicht)
@@ -930,10 +936,10 @@ function paintBird(c, px, noise, rng, dark) {
         const pct = Math.round(Math.max(0, Math.min(100, ((t - 1) / 4) * 100)));
         if (zahl.__p !== pct) {
             zahl.__p = pct;
-            zahl.innerHTML = (pct < 10 ? "00" : pct < 100 ? "0" : "") + pct + "<small>%</small>";
+            zahl.innerHTML = pct + "<small>%</small>";
             regel.style.setProperty("--ppl-p", String(pct / 100));
         }
-        root.dataset.hud = t > 2.45 && gT <= 0.02 ? "1" : "0";
+        root.dataset.hud = t > 2.25 && gT <= 0.02 ? "1" : "0";
         root.dataset.bereit = t > 2.9 ? "1" : "0";
         if (!gebaut) {
             gebaut = true;
@@ -952,17 +958,19 @@ function paintBird(c, px, noise, rng, dark) {
         lean += (leanT - lean) * 0.045;
         parX += (parXT - parX) * 0.06;
         parY += (parYT - parY) * 0.06;
-        const intro = pplSmooth(2.3, 2.75, t);
+        const intro = pplSmooth(2.15, 2.45, t);
         const breath = reduced ? 1 : 1 + 0.005 * Math.sin(now / 2400);
         const gate = gS > 0 ? pplGate(gS, r0, w, h) : null;
         const zoom = gate ? gate.scale : 1;
         const rattleEnv = reduced ? 0 : pplSmooth(0, 0.15, hS) * (1 - pplSmooth(0.55, 1, hS));
         const sweepK = hS <= 0 ? -1 : gS > 0 ? 1 : pplSmooth(0.3, 0.95, hS);
-        const m = gate ? "radial-gradient(circle at " + cx + "px " + cy + "px, transparent " + Math.max(0, gate.hole - 1) + "px, #000 " + (gate.hole + 1) + "px)" : "none";
+        const mx = cx + (w / 2 - cx) * pplSmooth(0, 0.6, gS), my = cy + (h / 2 - cy) * pplSmooth(0, 0.6, gS), weich = gate ? Math.max(30, gate.hole * 0.35) : 0;
+        const m = gate ? "radial-gradient(circle at " + mx.toFixed(1) + "px " + my.toFixed(1) + "px, transparent " + Math.max(0, gate.hole - weich).toFixed(1) + "px, #000 " + (gate.hole + 2).toFixed(1) + "px)" : "none";
         root.dataset.tor = gS > 0.02 ? "1" : "0";
         window.__sterneTor = gS > 0.001 ? 1 : 0;
         if (gS > 0.001)
-            window.__sternPunkt = { x: cx, y: cy };
+            window.__sternPunkt = { x: mx, y: my };
+        window.__sterneWarp = gS > 0 && gS < 1 ? Math.sin(gS * Math.PI) : 0;
         if (root.dataset.m !== m) {
             root.dataset.m = m;
             root.style.setProperty("-webkit-mask-image", m);
