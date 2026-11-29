@@ -2,19 +2,28 @@
    (kühler Lichtrand links, dunkel nach rechts). Statt des kleinen Vorlagenbilds (500×313) die scharfe NASA-Karte, damit sie auch bildfüllend scharf bleibt.
    Ohne Leuchten außen. Beim Aufgehen löst sich das Innere weich von der Mitte aus auf. Sitzt genau auf der Kugel des Kontakts. */
 (function(){
-var hero,ball,wrap,karte,schatten,t0=performance.now(),handy=matchMedia("(pointer: coarse), (max-width: 820px)").matches,gross=false,altR=0,altM="";
+var hero,ball,wrap,karte,schatten,inv=null,orig=null,altC="",t0=performance.now(),handy=matchMedia("(pointer: coarse), (max-width: 820px)").matches,gross=false,altR=0,altM="";
 var Q2="bilder/berg/erde-tag-2k.webp",Q4="bilder/berg/erde-tag-4k.webp";
 function bau(){hero=document.querySelector("section.ic-hero");ball=hero&&hero.querySelector(".ic-ball");if(!ball)return false;
  wrap=document.createElement("div");wrap.className="erde-gl";wrap.innerHTML='<i class="erde-gl-karte"></i><i class="erde-gl-schatten"></i>';
  ball.parentNode.insertBefore(wrap,ball.nextSibling);karte=wrap.firstChild;schatten=wrap.lastChild;karte.style.backgroundImage="url("+Q2+")";
  if(!handy){var im=new Image();im.onload=function(){(im.decode?im.decode():Promise.resolve()).then(function(){gross=true})};setTimeout(function(){im.src=Q4},3000)}
+ orig=hero.querySelector(".ic-dark");if(orig){inv=orig.cloneNode(true);inv.classList.add("ic-inv");inv.setAttribute("aria-hidden","true");inv.removeAttribute("id");
+  inv.querySelectorAll("[id]").forEach(function(n){n.removeAttribute("id")});orig.parentNode.insertBefore(inv,orig.nextSibling)}
  return true}
+function maskAuf(lo,cx,cy,R){var L=lo*130,a=Math.max(0,L-30);return "radial-gradient(circle "+R.toFixed(1)+"px at "+cx.toFixed(1)+"px "+cy.toFixed(1)+"px,transparent "+a.toFixed(1)+"%,#000 "+L.toFixed(1)+"%)"}
 function k(v){return v<0?0:v>1?1:v}function sm(v){v=k(v);return v*v*(3-2*v)}
 function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  var tr=hero.parentElement.getBoundingClientRect(),vh=innerHeight;if(tr.bottom<0||tr.top>vh){wrap.style.visibility="hidden";return}
  var e=parseFloat(hero.style.getPropertyValue("--auf-e"))||0,op=1-sm((e-.93)/.07),lo=sm((e-.28)/.66);
  var r=ball.getBoundingClientRect(),hr=hero.getBoundingClientRect(),cx=r.left+r.width/2-hr.left,cy=r.top+r.height/2-hr.top,R=r.width/2,ar=parseFloat(hero.style.getPropertyValue("--auf-r"))||0;
  if(ar>0){R=ar/.995;cx=parseFloat(hero.style.getPropertyValue("--auf-x"))||cx;cy=parseFloat(hero.style.getPropertyValue("--auf-y"))||cy}
+ if(inv){var c=R<2||op<=0?"circle(0px at 0 0)":"circle("+(R*(1-lo*.999)).toFixed(1)+"px at "+cx.toFixed(1)+"px "+cy.toFixed(1)+"px)";
+  /* Schrift über der Erde dunkel (wie Inversion Circle); folgt dem Auflösen, damit sie im Loch wieder hell ist */
+  if(lo>0)c="circle("+R.toFixed(1)+"px at "+cx.toFixed(1)+"px "+cy.toFixed(1)+"px)";
+  var cs=orig.style.cssText.replace(/clip-path:[^;]*;?/g,"");if(inv.__cs!==cs){inv.__cs=cs;inv.style.cssText=cs}
+  if(c!==altC||inv.style.clipPath===""){altC=c;inv.style.clipPath=c;inv.style.webkitClipPath=c}
+  inv.style.webkitMaskImage=lo>0?maskAuf(lo,cx,cy,R):"none";inv.style.maskImage=inv.style.webkitMaskImage}
  if(R<2||op<=0){wrap.style.visibility="hidden";return}
  wrap.style.visibility="visible";wrap.style.opacity=op.toFixed(3);
  window.__sternPunkt={x:cx+hr.left,y:cy+hr.top};
@@ -25,6 +34,6 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  /* Innenschatten der Vorlage gelten für 250 px – mitskaliert */
  if(Math.abs(R-altR)>.5){altR=R;schatten.style.transform="translate(-50%,-50%) scale("+(D/250).toFixed(4)+")"}
  /* Auflösen von innen */
- var m="none";if(lo>0){var L=lo*130,a=Math.max(0,L-30);m="radial-gradient(circle closest-side,transparent "+a.toFixed(1)+"%,#000 "+L.toFixed(1)+"%)"}
+ var m;if(lo>0){var L=Math.min(97,lo*130),a=Math.max(0,lo*130-30);m=lo*130>=127?"linear-gradient(transparent,transparent)":"radial-gradient(circle closest-side,transparent "+a.toFixed(1)+"%,#000 "+L.toFixed(1)+"%,#000 96%,transparent 100%)"}else m="radial-gradient(circle closest-side,#000 96%,transparent 100%)";
  if(m!==altM){altM=m;wrap.style.webkitMaskImage=m;wrap.style.maskImage=m}}
 requestAnimationFrame(lauf)})();

@@ -1922,7 +1922,7 @@ html body section.ic-hero.ic-hero.ic-hero.ic-hero{background:#020308!important}
 </style>
 <script src="sterne.js?v=6" defer></script>
 <script src="ergun-portal.js?v=5" defer></script>
-<script src="erde.js?v=6" defer></script>
+<script src="erde.js?v=7" defer></script>
 <script src="fusswort.js?v=2" defer></script>
 <script src="formular.js?v=1" defer></script>
 <style id="sterne-v48">
@@ -1975,10 +1975,11 @@ html body footer.ergun-jagd.ergun-jagd.ergun-jagd{z-index:8994!important;backgro
 .erde-gl{position:absolute;left:0;top:0;border-radius:50%;overflow:hidden;pointer-events:none;visibility:hidden;will-change:transform,opacity;z-index:1}
 .erde-gl-karte{position:absolute;inset:0;display:block;background-repeat:repeat-x;background-color:#0b1e3a;filter:brightness(1.6) saturate(.85) contrast(1.05)}
 .erde-gl-schatten{position:absolute;left:50%;top:50%;width:250px;height:250px;border-radius:50%;display:block;transform-origin:50% 50%;
- box-shadow:-5px 0 8px #c3f4ff inset,15px 2px 25px #000 inset,-24px -2px 34px #c3f4ff99 inset,250px 0 44px #00000066 inset,150px 0 38px #000000aa inset}
-/* v49b: Schrift kehrt ihre Farbe um, wo die Erde dahinter ist (wie Vorlage Inversion Circle) */
-.ic-hero .ic-dark{mix-blend-mode:difference}
-.ic-hero .ic-dark,.ic-hero .ic-dark h2,.ic-hero .ic-dark em,.ic-hero .ic-dark p,.ic-hero .ic-dark .ic-k{color:#fff!important;text-shadow:none!important}
+ box-shadow:-4px 0 10px #c3f4ff40 inset,15px 2px 25px #000 inset,-24px -2px 34px #c3f4ff3a inset,250px 0 44px #00000066 inset,150px 0 38px #000000aa inset}
+/* v49e: Schrift wechselt über der Erde auf Tiefschwarz (zweite, auf den Erdkreis zugeschnittene Ebene wie Inversion Circle) */
+.ic-hero .ic-dark,.ic-hero .ic-dark h2,.ic-hero .ic-dark em,.ic-hero .ic-dark p,.ic-hero .ic-dark .ic-k{color:#fff!important}
+html body .ic-hero .ic-dark.ic-inv,html body .ic-hero .ic-dark.ic-inv h2,html body .ic-hero .ic-dark.ic-inv em,html body .ic-hero .ic-dark.ic-inv p,html body .ic-hero .ic-dark.ic-inv .ic-k,html body .ic-hero .ic-dark.ic-inv a,html body .ic-hero .ic-dark.ic-inv strong{color:#05070d!important;text-shadow:none!important}
+.ic-hero .ic-dark.ic-inv{pointer-events:none;z-index:3;clip-path:circle(0px at 0 0)}
 .lfw-ende .sc-hint{opacity:0!important;transition:opacity .4s}
 @media (prefers-reduced-motion: reduce){.lfw-wolke{animation:none;transition:none;clip-path:none}}
 @media (max-width:720px){.lfw{top:40%}}
