@@ -1088,6 +1088,7 @@ function paintBird(c, px, noise, rng, dark) {
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = 1;
     }
+    let tMax = 0;
     function frame(now) {
         requestAnimationFrame(frame);
         if (!root && !bau())
@@ -1098,11 +1099,13 @@ function paintBird(c, px, noise, rng, dark) {
             layout();
         }
         const t = window.__altoT || 0;
+        /* v50s: Aufgebautes bleibt beim Zurückscrollen stehen (Rad und Prozent laufen nicht rückwärts), erst ganz oben wieder von vorn */
+        if (scrollY < 5) tMax = t; else if (t > tMax) tMax = t;
         /* Hero-Zeit: Weiß ab ~2,6 (= 40 %), Rad öffnet bis 5,0 (= 100 %), Zittern 5,0–5,4, dann rauscht das Rad davon bis 6,2 */
         const heroEl = document.querySelector(".ac-hero"), uPx = heroEl ? (heroEl.offsetHeight - innerHeight) / 7 : innerHeight * 0.43;
         /* v49w: Portal hat eigene Scrollstrecke (1,6 Bildschirme ab Zeit 5,3), damit man in Ruhe in die Buchstaben und den Punkt fliegt – wie im Glyph-Portal-Template */
         const gP = k01((scrollY - uPx * 5.3) / (innerHeight * 2.4));
-        const pT = k01((t - 2.45) / 2.55), hT = k01((t - 5.0) / 0.3), gT = k01((gP - 0.16) / 0.84);
+        const pT = k01((tMax - 2.45) / 2.55), hT = k01((t - 5.0) / 0.3), gT = k01((gP - 0.16) / 0.84);
         const sicht = t > 2.1 && gP < 1;
         const trk = document.querySelector(".ic-track");
         if (trk) {
@@ -1115,7 +1118,7 @@ function paintBird(c, px, noise, rng, dark) {
             window.__sterneTitel = false;
             return;
         }
-        const pct = Math.round(Math.max(0, Math.min(100, ((t - 1) / 4) * 100)));
+        const pct = Math.round(Math.max(0, Math.min(100, ((tMax - 1) / 4) * 100)));
         if (zahl.__p !== pct) {
             zahl.__p = pct;
             zahl.innerHTML = pct + "<small>%</small>";
