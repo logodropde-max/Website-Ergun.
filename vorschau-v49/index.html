@@ -2380,5 +2380,14 @@ html body footer.ergun-jagd .whf-up::after{content:" ↑"}
 @media (prefers-reduced-motion:reduce){.anfrage__danke,.anfrage__check{animation:none}.anfrage.ist-weg>*{transition:none}}
 </style>
 <script src="anfrage.js?v=1" defer></script>
+<style id="v50k-knopf">
+/* „Erstgespräch vereinbaren“ ganz schlicht: nur ein Kreis mit Punkt (wie der Punkt von ERGUN.) und die Schrift – kein Kasten. Beim Drüberfahren wächst der Kreis hinter die Schrift. */
+html body .erde-wege .kt-weg{background:transparent!important;border:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 26px 4px 66px}
+html body .erde-wege .kt-weg::before{background:transparent;border:1px solid rgba(255,255,255,.55);box-sizing:border-box;transition:width .5s cubic-bezier(.4,0,.2,1),background .5s,border-color .5s}
+html body .erde-wege .kt-weg svg{display:none!important}
+html body .erde-wege .kt-weg::after{content:"";position:absolute;left:25px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#fff;transition:background .5s,transform .5s cubic-bezier(.4,0,.2,1)}
+html body .erde-wege .kt-weg:hover::before,html body .erde-wege .kt-weg:focus-visible::before{background:#ebebeb;border-color:#ebebeb}
+html body .erde-wege .kt-weg:hover::after,html body .erde-wege .kt-weg:focus-visible::after{background:#0b0d12;transform:translateX(.4rem)}
+</style>
 </body>
 </html>
