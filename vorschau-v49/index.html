@@ -1932,8 +1932,8 @@ html body section.ic-hero.ic-hero.ic-hero.ic-hero{background:#020308!important}
 <script src="erde.js?v=14" defer></script>
 <script src="fusswort.js?v=5" defer></script>
 <script src="abschluss.js?v=12" defer></script>
-<script src="linse.js?v=2" defer></script>
-<script src="galerie3d.js?v=8" defer></script>
+<script src="linse.js?v=3" defer></script>
+<script src="galerie3d.js?v=9" defer></script>
 <style id="sterne-v48">
 /* v48: ein Sternenflug überall nach den Wolken, ERGUN. als Papier mit Fenstern, scharfe Erde, Formular auf den Sternen */
 .sterne-cv{position:fixed;inset:0;width:100%;height:100%;z-index:8990;pointer-events:none;opacity:0;display:block}
@@ -2563,6 +2563,14 @@ html.ln-offen{overflow:hidden}
 .ln-tipp{position:absolute;left:50%;bottom:clamp(130px,20vh,190px);transform:translateX(-50%);margin:0;font:500 10px/1 HjSans,"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:.35;pointer-events:none}
 @media (max-width:720px){.ln-pf{width:44px;height:44px}.ln-ansehen{padding:0 18px}.ln-fuss{flex-direction:column;align-items:stretch;gap:18px}.ln-steuer{justify-content:space-between}.ln-ansehen{margin-left:auto}.ln-tipp{display:none}}
 @media (prefers-reduced-motion:reduce){.ln,.ln-buehne,.ln-info.an{transition:none}}
+</style>
+<style id="v50y-ohne-rahmen">
+/* Startbildschirm ohne Rahmen: kein Kasten, keine Kante, die Karten laufen unten weich ins All aus */
+html body section.gal .pg-box{border:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;box-shadow:none!important}
+html body section.gal .pg-fan{-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 92%);mask-image:linear-gradient(to bottom,#000 45%,transparent 92%)}
+html body section.gal .pg-band{-webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent)}
+html body section.gal .pg-titel{text-shadow:0 2px 30px rgba(0,0,0,.45)}
+.ln-ansehen[hidden]{display:none!important}
 </style>
 </body>
 </html>

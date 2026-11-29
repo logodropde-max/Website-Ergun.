@@ -6,7 +6,7 @@
    Noch 10 Platzhalter – Emres 21st-Vorlagen kommen später (PROJEKTE: titel, url, bild). */
 (function(){
 var PROJEKTE=(window.__arbeiten||[]).map(function(a){return{titel:a.titel,url:a.url,bild:a.bild}});/* v50w: die 6 Beispielseiten statt Platzhalter */
-var R=9,N_TEIL=1500,BILD=1.6,BB=2.1,BH=1.3125;/* v50x: Bilder im Format der Vorschauen (16:10) */
+var R=9,N_TEIL=1500,BILD=1.6,BB=1.6,BH=1.0;/* v50x: Bilder im Format der Vorschauen (16:10) */
 function m4(){return new Float32Array(16)}
 function persp(f,a,n,fa){var t=1/Math.tan(f/2),m=m4();m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m}
 function mul(a,b){var o=m4();for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
@@ -23,8 +23,8 @@ var sec,cv,gl,pT,pB,bufT,bufB,texs=[],vb,winkel=0,altW=0,altH=0,dpr=1,VP=null,qu
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o}
 function prog(v,f){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p}
 var welt=null,offen=false,yaw=0,yawZ=0,yawV=0,pitch=.08,pitchZ=.08,dist=14.2,ziehen=null,bewegt=0,NQ=0;
-function bau(){if(gl)return true;welt=document.createElement("div");welt.className="welt";welt.setAttribute("role","dialog");welt.setAttribute("aria-label","Unsere Arbeiten in 3D");
- welt.innerHTML='<p class="welt-kopf">Unsere Arbeiten</p><p class="welt-hinweis">Ziehen zum Umschauen · Arbeit antippen</p><button type="button" class="welt-zu">Zurück ✕</button>';
+function bau(){if(gl)return true;welt=document.createElement("div");welt.className="welt";welt.setAttribute("role","dialog");welt.setAttribute("aria-label","Designs zur Auswahl in 3D");
+ welt.innerHTML='<p class="welt-kopf">Designs zur Auswahl</p><p class="welt-hinweis">Ziehen zum Umschauen · Design antippen</p><button type="button" class="welt-zu">Zurück ✕</button>';
  cv=document.createElement("canvas");cv.className="welt-cv";welt.insertBefore(cv,welt.firstChild);document.body.appendChild(welt);
  welt.querySelector(".welt-zu").addEventListener("click",schliesseWelt);
  gl=cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return true;
@@ -44,7 +44,7 @@ function bau(){if(gl)return true;welt=document.createElement("div");welt.classNa
   "precision mediump float;uniform sampler2D t;uniform float hv;varying vec2 vu;void main(){vec4 c=texture2D(t,vu);gl_FragColor=vec4(c.rgb*(1.+hv*.25),1.);}");
  PROJEKTE.forEach(function(pr,i){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,platzBild(i));
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);texs.push(t);
-  if(pr.bild){var im=new Image();im.onload=function(){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)};im.src=pr.bild}});
+  if(pr.bild){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=960;c.height=600;var sw=im.naturalWidth,sh=Math.min(im.naturalHeight,sw*.625);c.getContext("2d").drawImage(im,0,0,sw,sh,0,0,960,600*sh/(sw*.625));gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)};im.src=pr.bild}/* v50y: oben bündig auf 16:10 zugeschnitten */});
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  cv.addEventListener("pointerdown",function(e){ziehen={x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch,lx:e.clientX,lt:performance.now()};yawV=0;bewegt=0;cv.setPointerCapture(e.pointerId)});
  cv.addEventListener("pointermove",function(e){if(ziehen){var dx=e.clientX-ziehen.x,dy=e.clientY-ziehen.y;bewegt=Math.max(bewegt,Math.hypot(dx,dy));
@@ -108,16 +108,16 @@ var pg=null;
 function portfolio(){var sec=document.querySelector("section.gal");if(!sec)return false;var b=sec.querySelector(".gal-buehne");if(!b)return false;
  b.querySelectorAll(".gal-reihe,.gal-hinweis,.gal-kopf,.kor").forEach(function(e){e.remove()});
  pg=document.createElement("div");pg.className="pg";
- pg.innerHTML='<div class="pg-box"><div class="pg-kopf"><h2 class="pg-titel">Unsere Arbeiten</h2><button type="button" class="pg-knopf"><span>Alle Projekte ansehen</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div><div class="pg-fan"><div class="pg-reihe"></div></div><div class="pg-band"><div class="pg-lauf"></div></div></div>';
+ pg.innerHTML='<div class="pg-box"><div class="pg-kopf"><h2 class="pg-titel">Designs zur Auswahl</h2><button type="button" class="pg-knopf"><span>Alle Designs ansehen</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div><div class="pg-fan"><div class="pg-reihe"></div></div><div class="pg-band"><div class="pg-lauf"></div></div></div>';
  b.appendChild(pg);
- var reihe=pg.querySelector(".pg-reihe"),lauf=pg.querySelector(".pg-lauf"),n=PROJEKTE.length,mid=Math.floor(n/2),karten=[];
+ var FAN=PROJEKTE.slice(0,10),reihe=pg.querySelector(".pg-reihe"),lauf=pg.querySelector(".pg-lauf"),n=FAN.length,/* v50y: Fächer zeigt 10 wie die Vorlage, im Museum alle */mid=Math.floor(n/2),karten=[];
  function karte(i){var d=document.createElement("button");d.type="button";d.className="pg-karte";d.setAttribute("aria-label",PROJEKTE[i].titel+" ansehen");
   var inn=document.createElement("div");inn.className="pg-bild";var c;if(PROJEKTE[i].bild){c=document.createElement("img");c.src=PROJEKTE[i].bild;c.alt="";c.loading="lazy"}else c=platzBild(i);inn.appendChild(c);d.appendChild(inn);
   d.addEventListener("click",function(){oeffneWelt(i)});return d}/* v50x: öffnet das 3D-Museum, die angetippte Arbeit schwebt nach vorn */
- PROJEKTE.forEach(function(pr,i){var d=karte(i),st=120-Math.abs(i-mid)*20;d.style.zIndex=String(n-i);d.__st=st;d.style.transitionDelay=(i*.05)+"s";reihe.appendChild(d);karten.push(d);
+ FAN.forEach(function(pr,i){var d=karte(i),st=120-Math.abs(i-mid)*20;d.style.zIndex=String(n-i);d.__st=st;d.style.transitionDelay=(i*.05)+"s";reihe.appendChild(d);karten.push(d);
   d.addEventListener("mouseenter",function(){karten.forEach(function(k){k.dataset.h=k===d?"an":"aus"})});
   d.addEventListener("mouseleave",function(){karten.forEach(function(k){delete k.dataset.h})})});
- for(var r=0;r<4;r++){var g=document.createElement("div");g.className="pg-gruppe";PROJEKTE.forEach(function(pr,i){g.appendChild(karte(i))});lauf.appendChild(g)}
+ for(var r=0;r<4;r++){var g=document.createElement("div");g.className="pg-gruppe";FAN.forEach(function(pr,i){g.appendChild(karte(i))});lauf.appendChild(g)}
  pg.querySelector(".pg-knopf").addEventListener("click",function(){oeffneWelt(0)});
  function setz(){karten.forEach(function(k){var y=k.dataset.h==="an"?-120:k.dataset.h==="aus"?0:-k.__st;k.style.setProperty("--y",(pg.classList.contains("da")?y:200)+"px")})}
  pg.__setz=setz;setz();
