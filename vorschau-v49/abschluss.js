@@ -6,7 +6,7 @@ var MAIL="ergun.eu@gmail.com",ANZ=10,ZEITEN=["16:00","16:30","17:00","17:30","18
 function $(s,r){return(r||document).querySelector(s)}
 function pfeil(){return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function erdeText(){var n=0;document.querySelectorAll("section.ic-hero .ic-layer").forEach(function(l){var h=l.querySelector("h2");if(!h)return;n++;
- if(h.dataset.neu)return;h.dataset.neu="1";h.innerHTML='<span class="lw-z"><span>Lassen Sie uns</span></span><span class="lw-z lw-z2"><span><em>reden.</em></span></span>';var k=l.querySelector(".ic-k");if(k)k.innerHTML='<span class="lw-punkt" aria-hidden="true"><i></i><i></i></span>Freie Termine für neue Websites';/* v50u: Erd-Überschrift = 21st „Lets Work Together“ */var p=l.querySelector("p");if(p)p.textContent=""});return n>0}
+ if(h.dataset.neu)return;h.dataset.neu="1";h.innerHTML='<span class="lw-z"><span>Sprechen wir über</span></span><span class="lw-z lw-z2"><span><em>Ihr Projekt.</em></span></span>';var k=l.querySelector(".ic-k");if(k)k.innerHTML='<span class="lw-punkt" aria-hidden="true"><i></i><i></i></span>Kostenloses Erstgespräch';/* v50u: Erd-Überschrift = 21st „Lets Work Together“ */var p=l.querySelector("p");if(p)p.textContent=""});return n>0}
 function tage(){var out=[],d=new Date(),n=["So","Mo","Di","Mi","Do","Fr","Sa"];d.setHours(12,0,0,0);while(out.length<10){d.setDate(d.getDate()+1);var w=d.getDay();if(w>0&&w<6)out.push({kurz:n[w],tag:d.getDate()+"."+(d.getMonth()+1)+".",lang:["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][w]+", "+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear()})}return out}
 function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss||!wirt||!erdeText())return false;
  /* Galerie */
@@ -58,10 +58,10 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
   KAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
  var ew=document.createElement("div");ew.className="erde-wege lw";
  ew.innerHTML='<button type="button" class="lw-kreis" aria-label="Erstgespräch vereinbaren"><i class="lw-ring"></i>'+PF+'</button>'+
-  '<div class="lw-text"><span>Sie brauchen eine Website oder haben eine Idee? Erzählen Sie uns davon. Das Erstgespräch ist kostenlos, wo Sie wollen.</span><small>'+MAIL+'</small></div>'+
-  '<div class="lw-ok"><span class="lw-ok-k">Super</span><span class="lw-ok-h">Dann sprechen wir</span>'+
-  '<button type="button" class="lw-knopf" tabindex="-1"><i class="lw-strich"></i><span class="lw-pille">'+KAL+'<span>Erstgespräch anfragen</span>'+PF+'</span><i class="lw-strich"></i></button>'+
-  '<span class="lw-ok-u">kostenlos und unverbindlich</span></div>';
+  '<div class="lw-text"><span>Erzählen Sie uns, was Sie vorhaben. Im Erstgespräch klären wir Ziel, Umfang und Preis. Ganz wie es Ihnen passt: vor Ort, am Telefon oder per Video.</span></div>'+
+  '<div class="lw-ok"><span class="lw-ok-k">Der erste Schritt</span><span class="lw-ok-h">Wann passt es Ihnen?</span>'+
+  '<button type="button" class="lw-knopf" tabindex="-1"><i class="lw-strich"></i><span class="lw-pille">'+KAL+'<span>Termin anfragen</span>'+PF+'</span><i class="lw-strich"></i></button>'+
+  '<span class="lw-ok-u">Kostenlos · Unverbindlich · Antwort in 24 h</span></div>';
  var held=null;function zustand(c,an){if(!held)held=document.querySelector("section.ic-hero");if(held)held.classList.toggle(c,an)}
  function klick(){if(!held)held=document.querySelector("section.ic-hero");if(!held||held.classList.contains("lw-weg"))return;zustand("lw-ueber",false);zustand("lw-weg",true);
   setTimeout(function(){zustand("lw-da",true);var b=ew.querySelector(".lw-knopf");b.removeAttribute("tabindex");ew.querySelector(".lw-kreis").setAttribute("tabindex","-1");try{b.focus({preventScroll:true})}catch(e){}},500)}
