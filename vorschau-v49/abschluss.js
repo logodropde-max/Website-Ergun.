@@ -47,12 +47,12 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
   var p=Math.min(1,Math.max(0,-r.top/Math.max(1,weg))),max=Math.max(0,reihe.scrollWidth-innerWidth+innerWidth*.08);
   reihe.style.transform="translate3d("+(-max*p).toFixed(1)+"px,0,0)"})();
  /* v49z: Kontakt sitzt direkt bei der Erde – zwei Pfeil-Knöpfe unter „Ihre Website. Wie Sie sie wollen.“, das Formular öffnet sich darüber als Fenster */
- var zu=document.createElement("button");zu.type="button";zu.className="kt-zu";zu.setAttribute("aria-label","Schließen");zu.innerHTML="Schließen ✕";k.insertBefore(zu,k.firstChild);
+ var zu=document.createElement("button");zu.type="button";zu.className="kt-zu";zu.setAttribute("aria-label","Schließen");zu.innerHTML="Schließen ✕";document.body.appendChild(zu);/* v50l: Schließen liegt außerhalb des Fensters, bleibt immer sichtbar */
  function auf(w){document.documentElement.classList.add("kt-offen");k.scrollTop=0;var b=k.querySelector('.kt-weg[data-w="'+(w||"termin")+'"]');if(b)b.click();addEventListener("keydown",esc)}
  function schliess(){document.documentElement.classList.remove("kt-offen");removeEventListener("keydown",esc)}
  function esc(e){if(e.key==="Escape")schliess()}
  zu.addEventListener("click",schliess);k.addEventListener("click",function(e){if(e.target===k)schliess()});
- var ew=document.createElement("div");ew.className="erde-wege";ew.innerHTML='<button type="button" class="kt-weg" data-w="termin"><span>Erstgespräch vereinbaren</span>'+pfeil()+'</button>';/* v50e: nur ein Knopf, wenig Text */
+ var ew=document.createElement("div");ew.className="erde-wege";ew.innerHTML='<button type="button" class="mab-knopf" data-w="termin" aria-label="Erstgespräch vereinbaren"><span class="mab" aria-hidden="true"><i class="mab-linie"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span><span class="mab-text">Erstgespräch vereinbaren</span></button>';/* v50l: Kreis mit Pfeil nach 21st „Morphing Arrow Button“ *//* v50e: nur ein Knopf, wenig Text */
  ew.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){auf(b.dataset.w)})});
  (function setz(){var h=document.querySelector("section.ic-hero .ic-dark:not(.ic-inv)"),iv=document.querySelector("section.ic-hero .ic-inv");if(!h||!iv){setTimeout(setz,300);return}h.appendChild(ew);var c=ew.cloneNode(true);c.setAttribute("aria-hidden","true");iv.appendChild(c)})();/* Platzhalter in der Inversions-Ebene, damit beide Schriften deckungsgleich bleiben */
  window.__ktAuf=auf;
