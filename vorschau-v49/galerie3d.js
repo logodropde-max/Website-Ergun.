@@ -4,7 +4,7 @@
    Noch 10 Platzhalter – Emres 21st-Vorlagen kommen später (PROJEKTE: titel, url, bild). */
 (function(){
 var PROJEKTE=[];for(var i=1;i<=10;i++)PROJEKTE.push({titel:"Projekt "+(i<10?"0":"")+i,url:"",bild:""});
-var R=9,N_TEIL=1500,BILD=2.4;
+var R=9,N_TEIL=1500,BILD=1.6;
 function m4(){return new Float32Array(16)}
 function persp(f,a,n,fa){var t=1/Math.tan(f/2),m=m4();m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m}
 function mul(a,b){var o=m4();for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
@@ -35,7 +35,7 @@ function bau(){sec=document.querySelector("section.gal");if(!sec)return false;va
  var n=PROJEKTE.length,v=[];quads=[];
  for(var j=0;j<n;j++){var a=j/n*Math.PI*2,x=R*Math.cos(a),z=R*Math.sin(a),ox=Math.cos(a),oz=Math.sin(a),tx=-oz,tz=ox,h=BILD/2;
   var P=[[x-tx*h,-h,z-tz*h],[x+tx*h,-h,z+tz*h],[x+tx*h,h,z+tz*h],[x-tx*h,h,z-tz*h]];quads.push({P:P,n:[ox,0,oz],c:[x,0,z]});
-  [[0,0,1],[1,1,1],[2,1,0],[0,0,1],[2,1,0],[3,0,0]].forEach(function(e){var q=P[e[0]];v.push(q[0],q[1],q[2],e[1],e[2])})}
+  [[0,1,1],[1,0,1],[2,0,0],[0,1,1],[2,0,0],[3,1,0]].forEach(function(e){var q=P[e[0]];v.push(q[0],q[1],q[2],e[1],e[2])})}
  bufB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
  pB=prog("attribute vec3 p;attribute vec2 u;uniform mat4 M;varying vec2 vu;void main(){gl_Position=M*vec4(p,1.);vu=u;}",
   "precision mediump float;uniform sampler2D t;uniform float hv;varying vec2 vu;void main(){vec4 c=texture2D(t,vu);gl_FragColor=vec4(c.rgb*(1.+hv*.25),1.);}");
