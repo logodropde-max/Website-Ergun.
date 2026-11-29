@@ -40,7 +40,7 @@ var FRAGEN=[
  {k:"start",t:"Wann soll es losgehen?",o:["So schnell wie möglich","In den nächsten Wochen","Ich schaue mich erst um"]}];
 var ANZ=FRAGEN.length+1,B_MIN=250,B_MAX=2000;
 function euro(v){return v>=B_MAX?"2.000 €+":String(v).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" €"}
-var CSS='.schritt-unter{margin:-4px 0 14px;opacity:.7;font-size:.95em}.schritt-option.an{background:#c3f4ff;color:#06121c;border-color:#c3f4ff}'+
+var CSS='.schritt-unter{margin:-4px 0 14px;opacity:.7;font-size:.95em}'+
  '.schritt-weiter{margin-top:16px;width:100%}.schritt-weiter[disabled]{opacity:.4;pointer-events:none}'+
  '.schritt-budget{font-size:clamp(34px,7vw,52px);font-weight:600;letter-spacing:-.02em;margin:6px 0 14px;font-variant-numeric:tabular-nums}'+
  '.schritt-regler{width:100%;accent-color:#c3f4ff;height:28px;cursor:pointer}.schritt-skala{display:flex;justify-content:space-between;opacity:.6;font-size:.85em;margin-top:4px}'+
