@@ -13,13 +13,14 @@
       var cx=b.left+b.width/2-h.left,cy=b.top+b.height/2-h.top,r0=b.width/2;
       if(p2<=0){hero.__r0=r0;hero.__cx=cx;hero.__cy=cy}else{r0=hero.__r0||r0;cx=hero.__cx||cx;cy=hero.__cy||cy}
       var weit=Math.hypot(Math.max(cx,vw-cx),Math.max(cy,vh-cy));
-      var ziel=Math.min(Math.max(vw,vh)*1.4,weit*1.3),e=p2*p2,r=p2<=0?0:r0+(ziel-r0)*e;
+      /* v49n: kein Reinzoomen mehr – die Erde wird nur etwas größer und bleibt eine Kugel */
+      var sm2=function(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t)},e=sm2(p2),r=p2<=0?0:r0*(1+.55*e);
       hero.style.setProperty('--auf-r',(r*.995).toFixed(1)+'px');
       hero.style.setProperty('--auf-x',cx.toFixed(1)+'px');hero.style.setProperty('--auf-y',cy.toFixed(1)+'px');
       /* Farbe wechselt unmerklich: die Erde geht beim Wachsen weich ins All über, ganz durchsichtig genau wenn sie das Bild füllt */
-      var f=p2<=.4?0:p2>=1?1:(function(t){return t*t*(3-2*t)})((p2-.4)/.6);
+      var f=sm2(p3/.6);
       hero.style.setProperty('--auf-e',e.toFixed(4));hero.style.setProperty('--auf-f',f.toFixed(4));hero.style.setProperty('--auf-l',f.toFixed(4));
-      var of=p3>.3?'1':'0';if(hero.dataset.offen!==of)hero.dataset.offen=of;
+      var of=p3>.55?'1':'0';if(hero.dataset.offen!==of)hero.dataset.offen=of;
     }
     requestAnimationFrame(lauf);
   }

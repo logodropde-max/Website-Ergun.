@@ -29,7 +29,8 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  window.__sternPunkt={x:cx+hr.left,y:cy+hr.top};
  var D=2*R;wrap.style.width=wrap.style.height=D.toFixed(1)+"px";wrap.style.transform="translate3d("+(cx-R).toFixed(1)+"px,"+(cy-R).toFixed(1)+"px,0)";
  /* Drehung wie Vorlage: eine Runde in 30 s, Karte ist doppelt so breit wie der Kreis */
- var bw=2*D,x=((z-t0)/30000%1)*bw-.6*D;karte.style.backgroundSize=bw.toFixed(1)+"px "+D.toFixed(1)+"px";karte.style.backgroundPosition=x.toFixed(1)+"px 0";
+ /* Drehung: langsam von selbst und deutlich mit dem Scrollen – so ändert sich der Blick auf die Erde */
+ var bw=2*D,x=(((z-t0)/30000+scrollY/(innerHeight*2.2))%1)*bw-.6*D;karte.style.backgroundSize=bw.toFixed(1)+"px "+D.toFixed(1)+"px";karte.style.backgroundPosition=x.toFixed(1)+"px 0";
  if(gross&&D>1100&&karte.dataset.q!=="4"){karte.dataset.q="4";karte.style.backgroundImage="url("+Q4+")"}
  /* Innenschatten der Vorlage gelten für 250 px – mitskaliert */
  if(Math.abs(R-altR)>.5){altR=R;schatten.style.transform="translate(-50%,-50%) scale("+(D/250).toFixed(4)+")"}
