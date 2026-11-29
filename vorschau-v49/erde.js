@@ -31,9 +31,11 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  window.__sternPunkt={x:cx+hr.left,y:cy+hr.top};
  /* v50o: Sonne wie in der 21st-Vorlage „Earth“ (VGPU): heller Kern mit gelbem Schein, kreist oben über der Erde (hinter ihr vorbei), sobald die Erde in der Mitte steht */
  if(sonne){var vhh=innerHeight,mitte=1-Math.min(1,Math.abs((cy+hr.top)-vhh*.5)/(vhh*.32)),so=Math.max(0,Math.min(1,(mitte-.15)/.6))*op,th=(z-t0)/42000*Math.PI*2,
-  sxp=cx+Math.cos(th)*R*2.35,syp=cy-R*.55+Math.sin(th)*R*.95,sr=R*.42;
+  sxp=cx+Math.cos(th)*R*2.35,syp=cy-R*.55+Math.sin(th)*R*.95,sr=R*.62;
   sonne.style.width=sonne.style.height=(sr*2).toFixed(1)+"px";sonne.style.transform="translate3d("+(sxp-sr).toFixed(1)+"px,"+(syp-sr).toFixed(1)+"px,0)";
-  var s3=so.toFixed(3);if(s3!==sOp){sOp=s3;sonne.style.opacity=s3}}
+  var s3=so.toFixed(3);if(s3!==sOp){sOp=s3;sonne.style.opacity=s3}
+  /* Licht kommt von der Sonne: die Tag-Seite der Erde dreht sich mit ihr mit */
+  var wink=Math.atan2(syp-cy,sxp-cx)*180/Math.PI-180;schatten.style.transform="translate(-50%,-50%) rotate("+wink.toFixed(1)+"deg) scale("+(2*R/250).toFixed(4)+")"}
  var D=2*R;if(Math.abs(D-altD)>.4){altD=D;wrap.style.width=wrap.style.height=D.toFixed(1)+"px"}wrap.style.transform="translate3d("+(cx-R).toFixed(1)+"px,"+(cy-R).toFixed(1)+"px,0)";
  /* Drehung wie Vorlage: eine Runde in 30 s, Karte ist doppelt so breit wie der Kreis */
  /* Drehung: langsam von selbst und deutlich mit dem Scrollen – so ändert sich der Blick auf die Erde */
@@ -41,7 +43,7 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  var bw=D*500/313,bk=Math.round(bw)+"x"+Math.round(D);if(karte.__bk!==bk){karte.__bk=bk;karte.style.width=(bw*2).toFixed(1)+"px";karte.style.backgroundSize=bw.toFixed(1)+"px "+D.toFixed(1)+"px";karte.style.setProperty("--bw",bw.toFixed(1)+"px")}
  
  /* Innenschatten der Vorlage gelten für 250 px – mitskaliert */
- if(Math.abs(R-altR)>.5){altR=R;schatten.style.transform="translate(-50%,-50%) scale("+(D/250).toFixed(4)+")";wrap.style.boxShadow="0 0 "+(20*D/250).toFixed(1)+"px rgba(255,255,255,.2)"}
+ if(Math.abs(R-altR)>.5){altR=R;if(!sonne)schatten.style.transform="translate(-50%,-50%) scale("+(D/250).toFixed(4)+")";wrap.style.boxShadow="0 0 "+(20*D/250).toFixed(1)+"px rgba(255,255,255,.2)"}
  /* Auflösen von innen */
  var m;if(lo>0){var L=Math.min(97,lo*130),a=Math.max(0,lo*130-30);m=lo*130>=127?"linear-gradient(transparent,transparent)":"radial-gradient(circle closest-side,transparent "+a.toFixed(1)+"%,#000 "+L.toFixed(1)+"%,#000 96%,transparent 100%)"}else m="none";
  if(m!==altM){altM=m;wrap.style.webkitMaskImage=m;wrap.style.maskImage=m}}
