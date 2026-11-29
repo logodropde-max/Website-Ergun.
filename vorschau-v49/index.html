@@ -1922,7 +1922,7 @@ html body section.ic-hero.ic-hero.ic-hero.ic-hero{background:#020308!important}
 </style>
 <script src="sterne.js?v=10" defer></script>
 <script src="pfau.js?v=19" defer></script>
-<script src="erde.js?v=12" defer></script>
+<script src="erde.js?v=13" defer></script>
 <script src="fusswort.js?v=4" defer></script>
 <script src="abschluss.js?v=6" defer></script>
 <script src="galerie3d.js?v=6" defer></script>
@@ -2219,6 +2219,11 @@ html.kt-offen body section.kt{display:flex!important;position:fixed!important;in
 html.kt-offen{overflow:hidden}
 @keyframes ktAuf{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .kt-zu{position:fixed;right:clamp(16px,4vw,40px);top:clamp(14px,3vh,28px);z-index:2;font:500 13px/1 HjSans,"Inter Tight",Inter,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:9px 16px;cursor:pointer}
+</style>
+<style id="v50b">
+html body .erde-gl-karte{right:auto!important;inset:0 auto 0 0!important;background-position:0 0!important;will-change:transform;animation:erdeDreh 60s linear infinite}
+@keyframes erdeDreh{from{transform:translate3d(calc(-1 * var(--bw,400px)),0,0)}to{transform:translate3d(0,0,0)}}
+@media (prefers-reduced-motion:reduce){html body .erde-gl-karte{animation:none}}
 </style>
 </body>
 </html>

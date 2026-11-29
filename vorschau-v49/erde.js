@@ -30,7 +30,8 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  var D=2*R;wrap.style.width=wrap.style.height=D.toFixed(1)+"px";wrap.style.transform="translate3d("+(cx-R).toFixed(1)+"px,"+(cy-R).toFixed(1)+"px,0)";
  /* Drehung wie Vorlage: eine Runde in 30 s, Karte ist doppelt so breit wie der Kreis */
  /* Drehung: langsam von selbst und deutlich mit dem Scrollen – so ändert sich der Blick auf die Erde */
- var bw=D*500/313,x=(((z-t0)/30000+scrollY/(innerHeight*2.2))%1)*bw-.6*D;karte.style.backgroundSize=bw.toFixed(1)+"px "+D.toFixed(1)+"px";karte.style.backgroundPosition=x.toFixed(1)+"px 0";
+ /* v50b: Drehung ruhig und flüssig wie die Vorlage – nur noch per CSS-Animation (GPU), nicht mehr mit dem Scrollen gekoppelt */
+ var bw=D*500/313,bk=Math.round(bw)+"x"+Math.round(D);if(karte.__bk!==bk){karte.__bk=bk;karte.style.width=(bw*2).toFixed(1)+"px";karte.style.backgroundSize=bw.toFixed(1)+"px "+D.toFixed(1)+"px";karte.style.setProperty("--bw",bw.toFixed(1)+"px")}
  
  /* Innenschatten der Vorlage gelten für 250 px – mitskaliert */
  if(Math.abs(R-altR)>.5){altR=R;schatten.style.transform="translate(-50%,-50%) scale("+(D/250).toFixed(4)+")";wrap.style.boxShadow="0 0 "+(20*D/250).toFixed(1)+"px rgba(255,255,255,.2)"}
