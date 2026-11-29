@@ -2227,7 +2227,9 @@ html body .erde-gl-karte{right:auto!important;inset:0 auto 0 0!important;backgro
 </style>
 <style id="v50c">
 /* Footer kommt früher: zieht unter das Ende der Erde, ohne eigene Fläche oben */
-html body footer.ergun-jagd{margin-top:-48svh!important;position:relative;z-index:4;background:transparent!important}
+html body footer.ergun-jagd{margin-top:-48svh!important;position:relative;z-index:2;background:transparent!important;pointer-events:none!important}
+html body footer.ergun-jagd .whf-foot,html body footer.ergun-jagd .whf-foot *{pointer-events:auto!important}
+html body footer.ergun-jagd .whf-grain{display:none!important}
 html body footer.ergun-jagd .whf-grain,html body footer.ergun-jagd .whf-marks{opacity:.55}
 .kt-karte label small{opacity:.6;font-weight:400}
 </style>
