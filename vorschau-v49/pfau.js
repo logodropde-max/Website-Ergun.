@@ -915,6 +915,116 @@ function paintBird(c, px, noise, rng, dark) {
         setTimeout(() => { const wi = window; wi.requestIdleCallback ? wi.requestIdleCallback(male, { timeout: 2500 }) : male(); }, 1500);
         return true;
     }
+    let szene = null, buch = [], fontK = "";
+    function messeTitel() {
+        const sp = Array.from(root.querySelectorAll(".pfau-titel span"));
+        if (!sp.length)
+            return;
+        const cs = getComputedStyle(sp[0]), font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+        const k = font + "|" + w + "|" + h;
+        if (k === fontK && buch.length)
+            return;
+        fontK = k;
+        const m = document.createElement("canvas").getContext("2d");
+        m.font = font;
+        buch = sp.map((el) => {
+            const r = el.getBoundingClientRect(), ch = el.textContent || "", mt = m.measureText(ch);
+            const asc = mt.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8, des = mt.fontBoundingBoxDescent || parseFloat(cs.fontSize) * 0.2;
+            const lh = r.height, base = r.top + (lh - (asc + des)) / 2 + asc;
+            return { ch, x: r.left, base, font, dot: ch === ".", cx: r.left + (mt.actualBoundingBoxRight - mt.actualBoundingBoxLeft) / 2 + mt.actualBoundingBoxLeft * 0, cy: base - (mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2, rr: (mt.actualBoundingBoxAscent + mt.actualBoundingBoxDescent) / 2 };
+        });
+    }
+    /* v49v: „ERGUN.“ zeigt von Anfang an live das All – derselbe Sternenflug wie danach, nur in den Buchstaben */
+    let tc = null;
+    function titelSterne(al) {
+        messeTitel();
+        if (!buch.length)
+            return;
+        const sv = document.querySelector(".sterne-cv");
+        if (!sv || !sv.width)
+            return;
+        if (!tc || tc.width !== canvas.width || tc.height !== canvas.height) {
+            tc = document.createElement("canvas");
+            tc.width = canvas.width;
+            tc.height = canvas.height;
+        }
+        const t2 = tc.getContext("2d");
+        if (!t2)
+            return;
+        t2.setTransform(1, 0, 0, 1, 0, 0);
+        t2.globalCompositeOperation = "source-over";
+        t2.clearRect(0, 0, tc.width, tc.height);
+        t2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        t2.fillStyle = "#000";
+        for (const b of buch) {
+            if (b.dot)
+                continue;
+            t2.font = b.font;
+            t2.textBaseline = "alphabetic";
+            t2.fillText(b.ch, b.x, b.base);
+        }
+        const P = buch.find((b) => b.dot);
+        if (P) {
+            t2.beginPath();
+            t2.arc(P.cx, P.cy, Math.max(2, P.rr) * 1.02, 0, Math.PI * 2);
+            t2.fill();
+        }
+        t2.globalCompositeOperation = "source-in";
+        t2.drawImage(sv, 0, 0, w, h);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = al;
+        ctx.drawImage(tc, 0, 0);
+        ctx.globalAlpha = 1;
+    }
+    function fenster(fen, g) {
+        messeTitel();
+        if (!buch.length)
+            return;
+        if (!szene || szene.width !== canvas.width || szene.height !== canvas.height) {
+            szene = document.createElement("canvas");
+            szene.width = canvas.width;
+            szene.height = canvas.height;
+        }
+        const sc = szene.getContext("2d");
+        if (!sc)
+            return;
+        sc.setTransform(1, 0, 0, 1, 0, 0);
+        sc.clearRect(0, 0, szene.width, szene.height);
+        sc.drawImage(canvas, 0, 0);
+        const P = buch.find((b) => b.dot) || buch[buch.length - 1], F = { x: P.cx, y: P.cy, r: Math.max(2, P.rr) };
+        const E = pplSmooth(0, 0.85, g), Y = E < 0.5 ? 4 * E * E * E : 1 - Math.pow(-2 * E + 2, 3) / 2, Zm = (Math.hypot(w, h) / (2 * F.r)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
+        const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), px = F.x + (w / 2 - F.x) * J, py = F.y + (h * 0.5 - F.y) * J, rot = (-4 * pplSmooth(0.06, 0.5, E) * (1 - pplSmooth(0.62, 0.92, E)) * Math.PI) / 180;
+        window.__sternPunkt = { x: px, y: py };
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const T = (c, s0) => { c.setTransform(dpr * s0, 0, 0, dpr * s0, 0, 0); c.translate(px / s0, py / s0); c.rotate(rot); c.scale(Z, Z); c.translate(-F.x, -F.y); };
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.translate(px, py);
+        ctx.rotate(rot);
+        ctx.scale(Z, Z);
+        ctx.translate(-F.x, -F.y);
+        ctx.drawImage(szene, 0, 0, w, h);
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.globalAlpha = fen;
+        ctx.fillStyle = "#000";
+        if (Z < 40)
+            for (const b of buch) {
+                if (b.dot)
+                    continue;
+                ctx.font = b.font;
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(b.ch, b.x, b.base);
+            }
+        ctx.beginPath();
+        ctx.arc(F.x, F.y, F.r * 1.02, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+    }
     function frame(now) {
         requestAnimationFrame(frame);
         if (!root && !bau())
@@ -934,11 +1044,11 @@ function paintBird(c, px, noise, rng, dark) {
             if (trk.style.opacity !== o)
                 trk.style.opacity = o;
         }
-        ;
-        window.__sterneTor = gT >= 1 ? 1 : pplSmooth(0.02, 0.3, gT);
         root.style.display = sicht ? "block" : "none";
-        if (!sicht)
+        if (!sicht) {
+            window.__sterneTitel = false;
             return;
+        }
         const pct = Math.round(Math.max(0, Math.min(100, ((t - 1) / 4) * 100)));
         if (zahl.__p !== pct) {
             zahl.__p = pct;
@@ -966,25 +1076,23 @@ function paintBird(c, px, noise, rng, dark) {
         parY += (parYT - parY) * 0.06;
         const intro = pplSmooth(2.15, 2.45, t);
         const breath = reduced ? 1 : 1 + 0.005 * Math.sin(now / 2400);
-        const gate = gS > 0 ? pplGate(gS, r0, w, h) : null;
-        const zoom = gate ? gate.scale : 1;
+        const gate = null;
+        const zoom = 1;
         const rattleEnv = reduced ? 0 : pplSmooth(0, 0.15, hS) * (1 - pplSmooth(0.55, 1, hS));
         const sweepK = hS <= 0 ? -1 : gS > 0 ? 1 : pplSmooth(0.3, 0.95, hS);
-        /* v49u: Fenster genau wie in der Vorlage – das Rad rauscht auf einen zu, der helle Kreis in der Mitte wird zum Loch ins All */
-        const e = gS;
-        if (e > 0 && root.parentElement !== document.body)
+        /* v49v: „ERGUN.“ unter dem Pfau wird zum Fenster: ab 5,3 sind die Buchstaben Löcher ins All, dann Flug durch den Punkt (wie Glyph Portal) */
+        const fen = pplSmooth(5.22, 5.42, t);
+        if (t >= 5.3 && root.parentElement !== document.body)
             document.body.appendChild(root);
-        if (e <= 0 && buehneRef && root.parentElement === document.body)
+        if (t < 5.3 && buehneRef && root.parentElement === document.body)
             buehneRef.insertBefore(root, altRef);
-        const m = gate ? "radial-gradient(circle at " + cx + "px " + cy + "px, transparent " + Math.max(0, gate.hole - 1) + "px, #000 " + (gate.hole + 1) + "px)" : "none";
-        if (root.dataset.m !== m) {
-            root.dataset.m = m;
-            root.style.setProperty("-webkit-mask-image", m);
-            root.style.setProperty("mask-image", m);
+        window.__sterneTor = t >= 5.3 ? 1 : 0;
+        root.dataset.tor = fen > 0.5 ? "1" : "0";
+        if (root.dataset.m !== "none") {
+            root.dataset.m = "none";
+            root.style.removeProperty("-webkit-mask-image");
+            root.style.removeProperty("mask-image");
         }
-        root.dataset.tor = e > 0.02 ? "1" : "0";
-        if (e > 0)
-            window.__sternPunkt = { x: cx, y: cy };
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
@@ -1086,6 +1194,16 @@ function paintBird(c, px, noise, rng, dark) {
             ctx.drawImage(bird.canvas, -bird.ox, -bird.oy);
         }
         ctx.globalAlpha = 1;
+        const tal = pplSmooth(2.85, 3.3, t);
+        window.__sterneTitel = tal > 0;
+        if (tal > 0) {
+            titelSterne(tal);
+            const P = buch.find((b) => b.dot);
+            if (P && fen <= 0.001)
+                window.__sternPunkt = { x: P.cx, y: P.cy };
+        }
+        if (fen > 0.001)
+            fenster(fen, gS);
     }
     requestAnimationFrame(frame);
 })();
