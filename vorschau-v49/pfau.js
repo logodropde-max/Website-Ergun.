@@ -1196,14 +1196,14 @@ function paintBird(c, px, noise, rng, dark) {
         ctx.globalAlpha = 1;
         const tal = pplSmooth(2.85, 3.3, t);
         window.__sterneTitel = tal > 0;
-        if (tal > 0) {
-            titelSterne(tal);
+        if (fen > 0.001)
+            fenster(fen, gS);
+        if (tal > 0 && fen < 0.999) {
+            titelSterne(tal * (1 - fen));
             const P = buch.find((b) => b.dot);
             if (P && fen <= 0.001)
                 window.__sternPunkt = { x: P.cx, y: P.cy };
         }
-        if (fen > 0.001)
-            fenster(fen, gS);
     }
     requestAnimationFrame(frame);
 })();
