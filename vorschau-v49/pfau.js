@@ -992,36 +992,50 @@ function paintBird(c, px, noise, rng, dark) {
         sc.clearRect(0, 0, szene.width, szene.height);
         sc.drawImage(canvas, 0, 0);
         const P = buch.find((b) => b.dot) || buch[buch.length - 1], F = { x: P.cx, y: P.cy, r: Math.max(2, P.rr) };
-        const E = pplSmooth(0, 0.95, g), Y = E < 0.5 ? 4 * E * E * E : 1 - Math.pow(-2 * E + 2, 3) / 2, Zm = (Math.hypot(w, h) / (2 * F.r)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
-        const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), px = F.x + (w / 2 - F.x) * J, py = F.y + (h * 0.5 - F.y) * J, rot = 0;
-        window.__sternPunkt = { x: px, y: py };
+        /* v49y wie Vorlage „Glyph Portal“: erst wächst „ERGUN.“ gerade in die Bildmitte (groß, Buchstaben = Fenster ins All), dann Flug durch den Punkt */
+        const fs = parseFloat((buch[0].font.match(/([\d.]+)px/) || [0, "60"])[1]) || 60;
+        let x0 = 1e9, x1 = -1e9;
+        const mm = document.createElement("canvas").getContext("2d");
+        for (const b of buch) {
+            if (b.dot) {
+                x0 = Math.min(x0, F.x - F.r);
+                x1 = Math.max(x1, F.x + F.r);
+                continue;
+            }
+            mm.font = b.font;
+            x0 = Math.min(x0, b.x);
+            x1 = Math.max(x1, b.x + mm.measureText(b.ch).width);
+        }
+        const tcx = (x0 + x1) / 2, tcy = buch[0].base - fs * 0.34, Sb = Math.max(1, Math.min((w * 0.84) / Math.max(1, x1 - x0), (h * 0.34) / (fs * 0.75)));
+        const ea = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+        const a = ea(pplSmooth(0, 0.38, g)), s1 = 1 + (Sb - 1) * a, Cx = tcx + (w / 2 - tcx) * a, Cy = tcy + (h * 0.46 - tcy) * a;
+        const D1x = w / 2 + (F.x - tcx) * Sb, D1y = h * 0.46 + (F.y - tcy) * Sb, rB = F.r * Sb;
+        const Y = ea(pplSmooth(0.42, 1, g)), Zm = (Math.hypot(w, h) / (2 * rB)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
+        const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), Px = D1x + (w / 2 - D1x) * J, Py = D1y + (h / 2 - D1y) * J;
+        /* Bildschirmpunkt des Titels: erst T1 (Wachsen in die Mitte), danach Zoom Z um den Punkt */
+        const T = (c) => { c.setTransform(dpr, 0, 0, dpr, 0, 0); if (Y > 0) {
+            c.translate(Px, Py);
+            c.scale(Z, Z);
+            c.translate(-D1x, -D1y);
+        } c.translate(Cx, Cy); c.scale(s1, s1); c.translate(-tcx, -tcy); };
+        window.__sternPunkt = { x: Y > 0 ? Px : Cx + (F.x - tcx) * s1, y: Y > 0 ? Py : Cy + (F.y - tcy) * s1 };
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        /* v49w: eigenes weißes Blatt – die Seite darunter darf nicht wegscrollen und schon das All zeigen, alles kommt nur durch die Buchstaben und den Punkt */
+        /* eigenes weißes Blatt – die Seite darunter scrollt nicht sichtbar weg, das All kommt nur durch die Buchstaben */
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        const T = (c, s0) => { c.setTransform(dpr * s0, 0, 0, dpr * s0, 0, 0); c.translate(px / s0, py / s0); c.rotate(rot); c.scale(Z, Z); c.translate(-F.x, -F.y); };
-        /* v49w: Pfau wird nicht als Bild hochgezoomt (sonst unscharf) – er wächst nur leicht mit und blendet weich aus, gezoomt werden nur die scharfen Buchstaben */
-        const pa = 1 - pplSmooth(0.0, 0.32, E), pz = Math.min(Z, 1.35);
+        /* Pfau wird nicht hochgezoomt (unscharf), er blendet beim Wachsen der Schrift weich aus */
+        const pa = 1 - pplSmooth(0, 0.26, g);
         if (pa > 0.002) {
-            ctx.save();
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.globalAlpha = pa;
-            ctx.translate(F.x + (px - F.x), F.y + (py - F.y));
-            ctx.scale(pz, pz);
-            ctx.translate(-F.x, -F.y);
-            ctx.drawImage(szene, 0, 0, w, h);
-            ctx.restore();
+            ctx.drawImage(szene, 0, 0);
             ctx.globalAlpha = 1;
         }
         ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.translate(px, py);
-        ctx.rotate(rot);
-        ctx.scale(Z, Z);
-        ctx.translate(-F.x, -F.y);
+        T(ctx);
         ctx.globalCompositeOperation = "destination-out";
         ctx.globalAlpha = fen;
         ctx.fillStyle = "#000";
