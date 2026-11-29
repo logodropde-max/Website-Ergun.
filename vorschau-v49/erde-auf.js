@@ -8,7 +8,7 @@
     var tr=q('.ic-track'),hero=q('section.ic-hero'),ball=q('.ic-ball');
     if(tr&&hero&&ball){
       var vh=window.innerHeight,vw=window.innerWidth,y=-tr.getBoundingClientRect().top;
-      var p2=k((y-vh*.55)/(vh*1.0)),p3=k((y-vh*1.6)/(vh*.6));
+      var p2=k((y-vh*.45)/(vh*.7)),p3=k((y-vh*1.2)/(vh*.45));
       var b=ball.getBoundingClientRect(),h=hero.getBoundingClientRect();
       var cx=b.left+b.width/2-h.left,cy=b.top+b.height/2-h.top,r0=b.width/2;
       if(p2<=0){hero.__r0=r0;hero.__cx=cx;hero.__cy=cy}else{r0=hero.__r0||r0;cx=hero.__cx||cx;cy=hero.__cy||cy}

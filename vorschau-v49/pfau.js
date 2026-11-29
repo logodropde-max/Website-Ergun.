@@ -782,7 +782,7 @@ function paintBird(c, px, noise, rng, dark) {
     }
     const noise = paintNoise(pplRng(SEED + 11));
     let paint = null;
-    let root, canvas, ctx, zahl, regel;
+    let ringA, ringK, buehneRef = null, altRef = null, root, canvas, ctx, zahl, regel;
     let w = 1, h = 1, dpr = 1, cx = 0, cy = 0, r0 = 60, paper = null, textCy = 0, textRx = 0, textRy = 0;
     let lean = 0, leanT = 0, parX = 0, parY = 0, parXT = 0, parYT = 0, pointer = null;
     let pS = 0, hS = 0, gS = 0, gebaut = false, altW = 0, altH = 0;
@@ -891,6 +891,12 @@ function paintBird(c, px, noise, rng, dark) {
             buehne.insertBefore(root, alt);
         else
             document.body.appendChild(root);
+        buehneRef = buehne;
+        altRef = alt;
+        ringA = document.createElement("div");
+        ringA.className = "pfau-ring";
+        ringK = document.createElement("div");
+        ringK.className = "pfau-kern";
         zahl = tl.querySelector(".pfau-zahl");
         regel = tl.querySelector(".pfau-regel i");
         const c2 = canvas.getContext("2d");
@@ -926,6 +932,8 @@ function paintBird(c, px, noise, rng, dark) {
         /* Hero-Zeit: Weiß ab ~2,6 (= 40 %), Rad öffnet bis 5,0 (= 100 %), Zittern 5,0–5,4, dann rauscht das Rad davon bis 6,2 */
         const pT = k01((t - 2.45) / 2.55), hT = k01((t - 5.0) / 0.4), gT = k01((t - 5.4) / 0.8);
         const sicht = t > 2.1 && gT < 1 && t < 6.9;
+        if (!sicht && ringA)
+            ringA.style.display = ringK.style.display = "none";
         const trk = document.querySelector(".ic-track");
         if (trk) {
             const o = t >= 6.15 || gT >= 0.97 ? "1" : "0";
@@ -933,7 +941,7 @@ function paintBird(c, px, noise, rng, dark) {
                 trk.style.opacity = o;
         }
         ;
-        window.__sterneTor = gT >= 1 ? 1 : pplSmooth(0.15, 0.9, gT);
+        window.__sterneTor = gT >= 1 ? 1 : pplSmooth(0.02, 0.3, gT);
         root.style.display = sicht ? "block" : "none";
         if (!sicht)
             return;
@@ -964,21 +972,47 @@ function paintBird(c, px, noise, rng, dark) {
         parY += (parYT - parY) * 0.06;
         const intro = pplSmooth(2.15, 2.45, t);
         const breath = reduced ? 1 : 1 + 0.005 * Math.sin(now / 2400);
-        const gate = gS > 0 ? pplGate(gS, r0, w, h) : null;
-        const zoom = gate ? gate.scale : 1;
+        const gate = null;
+        const zoom = 1;
         const rattleEnv = reduced ? 0 : pplSmooth(0, 0.15, hS) * (1 - pplSmooth(0.55, 1, hS));
         const sweepK = hS <= 0 ? -1 : gS > 0 ? 1 : pplSmooth(0.3, 0.95, hS);
-        const mx = cx + (w / 2 - cx) * pplSmooth(0, 0.6, gS), my = cy + (h / 2 - cy) * pplSmooth(0, 0.6, gS), weich = gate ? Math.max(30, gate.hole * 0.35) : 0;
-        const m = gate ? "radial-gradient(circle at " + mx.toFixed(1) + "px " + my.toFixed(1) + "px, transparent " + Math.max(0, gate.hole - weich).toFixed(1) + "px, #000 " + (gate.hole + 2).toFixed(1) + "px)" : "none";
-        root.dataset.tor = gS > 0.02 ? "1" : "0";
-        root.style.opacity = String(1 - pplSmooth(0.2, 0.8, gS));
-        if (gS > 0.001)
-            window.__sternPunkt = { x: mx, y: my };
-        window.__sterneWarp = gS > 0 && gS < 1 ? Math.sin(gS * Math.PI) : 0;
+        /* v49s: Schwarzes Loch – das ganze Bild dreht sich ein und wird in einen schwarzen Kern in der Mitte gesaugt, mit leuchtendem Ring */
+        const e = gS, ein = e * e;
+        const mx = w / 2, my = h / 2, voll = Math.hypot(w, h) / 2 + 4;
+        const aussen = voll * (1 - pplSmooth(0.05, 1, e)), kern = Math.min(w, h) * 0.06 * pplSmooth(0, 0.35, e) * (1 - pplSmooth(0.75, 1, e));
+        const dreh = ein * 260, skal = 1 - 0.35 * pplSmooth(0, 1, e);
+        if (e > 0 && root.parentElement !== document.body) {
+            document.body.appendChild(root);
+            document.body.appendChild(ringA);
+            document.body.appendChild(ringK);
+        }
+        if (e <= 0 && buehneRef && root.parentElement === document.body) {
+            buehneRef.insertBefore(root, altRef);
+            ringA.style.display = ringK.style.display = "none";
+        }
+        const tf = e > 0 ? "translate(" + ((w / 2 - cx) * pplSmooth(0, 0.5, e)).toFixed(1) + "px," + ((h / 2 - cy) * pplSmooth(0, 0.5, e)).toFixed(1) + "px) rotate(" + dreh.toFixed(2) + "deg) scale(" + skal.toFixed(4) + ")" : "";
+        if (root.style.transform !== tf) {
+            root.style.transform = tf;
+            root.style.transformOrigin = cx + "px " + cy + "px";
+        }
+        const pz = pplSmooth(0, 0.5, e), sx = cx + (w / 2 - cx) * pz, sy = cy + (h / 2 - cy) * pz, ka = kern / skal, au = aussen / skal;
+        const m = e > 0 ? "radial-gradient(circle at " + cx.toFixed(1) + "px " + cy.toFixed(1) + "px, transparent " + ka.toFixed(1) + "px, #000 " + (ka + 1.5).toFixed(1) + "px, #000 " + Math.max(0, au - 2).toFixed(1) + "px, transparent " + au.toFixed(1) + "px)" : "none";
         if (root.dataset.m !== m) {
             root.dataset.m = m;
             root.style.setProperty("-webkit-mask-image", m);
             root.style.setProperty("mask-image", m);
+        }
+        root.dataset.tor = e > 0.02 ? "1" : "0";
+        if (e > 0) {
+            ringA.style.display = ringK.style.display = "block";
+            const d1 = aussen * 2, d2 = kern * 2, ra = 1 - pplSmooth(0.8, 1, e);
+            ringA.style.left = ringK.style.left = sx.toFixed(1) + "px";
+            ringA.style.top = ringK.style.top = sy.toFixed(1) + "px";
+            ringA.style.width = ringA.style.height = d1.toFixed(1) + "px";
+            ringA.style.opacity = (pplSmooth(0, 0.12, e) * ra).toFixed(3);
+            ringK.style.width = ringK.style.height = d2.toFixed(1) + "px";
+            ringK.style.opacity = (pplSmooth(0, 0.2, e) * ra).toFixed(3);
+            window.__sternPunkt = { x: sx, y: sy };
         }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;

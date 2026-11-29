@@ -16,6 +16,11 @@ function galaxie(W,H,d,dt,mult){if(W!==gW||H!==gH)galaxieBau(W,H);var mx=W/2,my=
  for(var i=0;i<GS.length;i++){var s=GS[i],x=Math.sin(s.t)*s.or+mx,y=Math.cos(s.t)*s.or+my,tw=rnd(20);if(tw===1&&s.a>0)s.a-=.05;else if(tw===2&&s.a<1)s.a+=.05;
   cx.globalAlpha=Math.max(0,Math.min(1,s.a))*.9;var rr=s.r*d;cx.drawImage(spr,x-rr/2,y-rr/2,rr,rr);s.t+=s.sp*mult*dt/16}
  cx.globalAlpha=1;cx.globalCompositeOperation="source-over"}
+/* v49s: Tempo je nach Stelle – beim Einsaugen schnell, im All ruhig, zwischen Erde und Galerie schnell (Perspektivwechsel), Galerie/Kontakt/Fußzeile ruhig */
+var tAkt=1;function tempo(){var vh=innerHeight,z=1,q=function(s){var e=document.querySelector(s);return e?e.getBoundingClientRect():null},tr=q(".ic-track"),ga=q("section.gal"),kt=q("#kontakt"),fu=q("footer.ergun-jagd");
+ var tor=window.__sterneTor||0,t=window.__altoT||0;
+ if(t<6.3&&tor>0&&tor<1)z=6;else if(tr&&tr.top>0)z=.6;else if(tr&&tr.bottom>vh*.2)z=.7;else if(ga&&ga.top>vh*.05)z=4.5;else if(ga&&ga.bottom>0)z=.5;else z=.35;
+ tAkt+=(z-tAkt)*.05;return tAkt}
 function k(v){return v<0?0:v>1?1:v}
 function lauf(z){requestAnimationFrame(lauf);
  if(!cv.parentNode){var ziel0=document.querySelector(".ergun-schluss");if(!ziel0)return;ziel0.insertBefore(cv,ziel0.firstChild)}
@@ -26,8 +31,8 @@ function lauf(z){requestAnimationFrame(lauf);
  var d=Math.min(1.5,devicePixelRatio||1),W=Math.round(innerWidth*d),H=Math.round(vh*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  var dt=letzt?Math.min(50,z-letzt):16;letzt=z;schub+=(Math.min(3,Math.abs(scrollY-altY)/40)-schub)*.08;altY=scrollY;
  var ziel=window.__sternPunkt||{x:innerWidth/2,y:vh/2};if(ox<0){ox=ziel.x*d;oy=ziel.y*d}ox+=(ziel.x*d-ox)*.12;oy+=(ziel.y*d-oy)*.12;
- var f=Math.max(W,H)*.55,sp=(.0016+.0026*schub)*(1+(window.__sterneWarp||0)*5)*dt/16;
- var warp=window.__sterneWarp||0;cx.globalAlpha=.8;cx.fillStyle="#020308";cx.fillRect(0,0,W,H);cx.globalAlpha=1;galaxie(W,H,d,dt,1+schub*5+warp*10);
+ var f=Math.max(W,H)*.55,sp=(.0016+.0026*schub)*tempo()*dt/16;
+ cx.fillStyle="#020308";cx.fillRect(0,0,W,H);
  var g=cx.createRadialGradient(ox,oy,0,ox,oy,Math.max(W,H)*.7);g.addColorStop(0,"rgba(30,50,110,.2)");g.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.lineCap="round";
  for(var i=0;i<N;i++){var s=S[i];s.pz=s.z;s.z-=sp;if(s.z<=.02){neu(s,false);continue}
   var X=ox+s.x/s.z*f,Y=oy+s.y/s.z*f,PX=ox+s.x/s.pz*f,PY=oy+s.y/s.pz*f;if(X<-50||X>W+50||Y<-50||Y>H+50){neu(s,true);continue}

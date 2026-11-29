@@ -53,7 +53,7 @@ function treffer(x,y){var r=cv.getBoundingClientRect(),px=x-r.left,py=y-r.top,be
 function zeichne(now){requestAnimationFrame(zeichne);if(!gl&&!bau())return;if(!gl)return;
  var r=sec.getBoundingClientRect(),vh=innerHeight;if(r.bottom<0||r.top>vh)return;
  if(cv.clientWidth!==altW||cv.clientHeight!==altH){altW=cv.clientWidth;altH=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=altW*dpr;cv.height=altH*dpr;gl.viewport(0,0,cv.width,cv.height)}
- var p=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-vh)));
+ var p=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-vh)));if(r.top<vh*.6)window.__sternPunkt={x:innerWidth*.5,y:vh*.58};
  winkel=(now-start)*0.0005*0.06+p*Math.PI*1.6;
  var asp=altW/Math.max(1,altH),schmal=asp<.8,cam=schmal?[-15,1.8,15]:[-10,1.5,10];
  var Pm=persp(50*Math.PI/180,asp,.1,100),V=look(cam,[0,0,0],[0,1,0]),Mo=rotY(winkel),M=mul(Pm,mul(V,Mo));
