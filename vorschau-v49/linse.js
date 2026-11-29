@@ -63,7 +63,7 @@ function glBau(){try{gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:tru
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([20,24,34,255]));
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);return true}
 function atlas(){var c=document.createElement("canvas");c.width=CW*COLS;c.height=CH*ROWS;var x=c.getContext("2d");x.fillStyle="#141822";x.fillRect(0,0,c.width,c.height);
- bilder.forEach(function(im,i){if(!(im&&im.complete&&im.naturalWidth))return;var sw=im.naturalWidth,sh=Math.min(im.naturalHeight,sw*CH/CW),dw=CW,dh=CW*sh/sw;x.drawImage(im,0,0,sw,sh,(i%COLS)*CW,Math.floor(i/COLS)*CH,dw,dh)});/* oben bündig, im Format 16:10 */
+ bilder.forEach(function(im,i){if(!(im&&im.complete&&im.naturalWidth))return;var W0=im.naturalWidth,H0=im.naturalHeight,sw=Math.min(W0,H0*CW/CH),sh=sw*CH/CW;x.drawImage(im,(W0-sw)/2,0,sw,sh,(i%COLS)*CW,Math.floor(i/COLS)*CH,CW,CH)});/* oben bündig, im Format 16:10 */
  if(gl){gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}}
 function lade(){if(bilder.length)return;ARBEITEN.forEach(function(a,i){var im=new Image();im.decoding="async";im.onload=im.onerror=function(){geladen++;atlas()};im.src=a.bild;bilder[i]=im})}
 

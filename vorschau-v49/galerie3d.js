@@ -6,7 +6,7 @@
    Noch 10 Platzhalter – Emres 21st-Vorlagen kommen später (PROJEKTE: titel, url, bild). */
 (function(){
 var PROJEKTE=(window.__arbeiten||[]).map(function(a){return{titel:a.titel,url:a.url,bild:a.bild}});/* v50w: die 6 Beispielseiten statt Platzhalter */
-var R=9,N_TEIL=1500,BILD=1.6,BB=1.6,BH=1.0;/* v50x: Bilder im Format der Vorschauen (16:10) */
+var R=9,N_TEIL=1500,BILD=1.6,BB=2.9,BH=1.8125;/* v51: große Karten wie im Karussell *//* v50x: Bilder im Format der Vorschauen (16:10) */
 function m4(){return new Float32Array(16)}
 function persp(f,a,n,fa){var t=1/Math.tan(f/2),m=m4();m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m}
 function mul(a,b){var o=m4();for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
@@ -22,9 +22,9 @@ function platzBild(i){var c=document.createElement("canvas");c.width=c.height=51
 var sec,cv,gl,pT,pB,bufT,bufB,texs=[],vb,winkel=0,altW=0,altH=0,dpr=1,VP=null,quads=[],start=performance.now();
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o}
 function prog(v,f){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p}
-var welt=null,offen=false,yaw=0,yawZ=0,yawV=0,pitch=.08,pitchZ=.08,dist=14.2,ziehen=null,bewegt=0,NQ=0;
+var welt=null,offen=false,yaw=0,yawZ=0,yawV=0,pitch=0,pitchZ=0,dist=1,vorn=-1,radT=0,ziehen=null,bewegt=0,NQ=0;
 function bau(){if(gl)return true;welt=document.createElement("div");welt.className="welt";welt.setAttribute("role","dialog");welt.setAttribute("aria-label","Designs zur Auswahl in 3D");
- welt.innerHTML='<p class="welt-kopf">Designs zur Auswahl</p><p class="welt-hinweis">Ziehen zum Umschauen · Design antippen</p><button type="button" class="welt-zu">Zurück ✕</button>';
+ welt.innerHTML='<p class="welt-kopf">Designs zur Auswahl</p><p class="welt-name" aria-live="polite"></p><p class="welt-hinweis">Ziehen zum Drehen · Design antippen</p><button type="button" class="welt-zu">Zurück ✕</button>';
  cv=document.createElement("canvas");cv.className="welt-cv";welt.insertBefore(cv,welt.firstChild);document.body.appendChild(welt);
  welt.querySelector(".welt-zu").addEventListener("click",schliesseWelt);
  gl=cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return true;
@@ -35,34 +35,36 @@ function bau(){if(gl)return true;welt=document.createElement("div");welt.classNa
  pT=prog("attribute vec3 p;attribute float s;attribute vec3 c;uniform mat4 M;uniform float k;varying vec3 vc;void main(){gl_Position=M*vec4(p,1.);gl_PointSize=max(2.2*1.0,s*k/gl_Position.w);vc=c;}",
   "precision mediump float;varying vec3 vc;void main(){vec2 q=gl_PointCoord-.5;float r=length(q);if(r>.5)discard;gl_FragColor=vec4(vc,smoothstep(.5,.25,r));}");
  /* Bilder im Ring, nach außen gerichtet */
- var n=PROJEKTE.length,v=[];quads=[];NQ=n*Math.max(1,Math.ceil(18/n));/* wie die Vorlage: Ring voll, Arbeiten wiederholen sich */
+ var n=PROJEKTE.length,v=[];quads=[];NQ=n>=12?n:n*Math.ceil(12/n);/* v51: jedes Design einmal, nur bei wenigen wird wiederholt *//* wie die Vorlage: Ring voll, Arbeiten wiederholen sich */
  for(var j=0;j<NQ;j++){var a=j/NQ*Math.PI*2,x=R*Math.cos(a),z=R*Math.sin(a),ox=Math.cos(a),oz=Math.sin(a),tx=-oz,tz=ox,h=BB/2,hv=BH/2;
   var P=[[x-tx*h,-hv,z-tz*h],[x+tx*h,-hv,z+tz*h],[x+tx*h,hv,z+tz*h],[x-tx*h,hv,z-tz*h]];quads.push({P:P,n:[ox,0,oz],c:[x,0,z],a:a,ph:j*1.7});
   [[0,1,1],[1,0,1],[2,0,0],[0,1,1],[2,0,0],[3,1,0]].forEach(function(e){var q=P[e[0]];v.push(q[0],q[1],q[2],e[1],e[2])})}
  bufB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
  pB=prog("attribute vec3 p;attribute vec2 u;uniform mat4 M;uniform float dy;varying vec2 vu;void main(){gl_Position=M*vec4(p+vec3(0.,dy,0.),1.);vu=u;}",
-  "precision mediump float;uniform sampler2D t;uniform float hv;varying vec2 vu;void main(){vec4 c=texture2D(t,vu);gl_FragColor=vec4(c.rgb*(1.+hv*.25),1.);}");
+  "precision mediump float;uniform sampler2D t;uniform float hv;varying vec2 vu;void main(){if(gl_FrontFacing)discard;vec4 c=texture2D(t,vu);gl_FragColor=vec4(c.rgb*(1.+hv*.12),1.);}");
  PROJEKTE.forEach(function(pr,i){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,platzBild(i));
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);texs.push(t);
-  if(pr.bild){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=960;c.height=600;var sw=im.naturalWidth,sh=Math.min(im.naturalHeight,sw*.625);c.getContext("2d").drawImage(im,0,0,sw,sh,0,0,960,600*sh/(sw*.625));gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)};im.src=pr.bild}/* v50y: oben bündig auf 16:10 zugeschnitten */});
+  if(pr.bild){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=960;c.height=600;var W0=im.naturalWidth,H0=im.naturalHeight,sw=Math.min(W0,H0/.625),sh=sw*.625;c.getContext("2d").drawImage(im,(W0-sw)/2,0,sw,sh,0,0,960,600);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)};im.src=pr.bild}/* v50y: oben bündig auf 16:10 zugeschnitten */});
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  cv.addEventListener("pointerdown",function(e){ziehen={x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch,lx:e.clientX,lt:performance.now()};yawV=0;bewegt=0;cv.setPointerCapture(e.pointerId)});
  cv.addEventListener("pointermove",function(e){if(ziehen){var dx=e.clientX-ziehen.x,dy=e.clientY-ziehen.y;bewegt=Math.max(bewegt,Math.hypot(dx,dy));
-   yaw=yawZ=ziehen.yaw+dx*.005;pitch=pitchZ=Math.max(-.22,Math.min(.38,ziehen.pitch+dy*.003));var tn=performance.now();yawV=yawV*.6+((e.clientX-ziehen.lx)*.005/Math.max(8,tn-ziehen.lt))*16*.4;ziehen.lx=e.clientX;ziehen.lt=tn}
+   yaw=yawZ=ziehen.yaw+dx*.005;pitch=pitchZ=Math.max(-.14,Math.min(.24,ziehen.pitch+dy*.002));var tn=performance.now();yawV=yawV*.6+((e.clientX-ziehen.lx)*.005/Math.max(8,tn-ziehen.lt))*16*.4;ziehen.lx=e.clientX;ziehen.lt=tn}
   hover=treffer(e.clientX,e.clientY);cv.style.cursor=ziehen&&bewegt>6?"grabbing":hover>=0?"pointer":"grab"});
- cv.addEventListener("pointerup",function(e){var war=ziehen;ziehen=null;if(war&&bewegt<7){yawV=0;var i=treffer(e.clientX,e.clientY);if(i>=0){var pi=i%PROJEKTE.length;dreheZu(i);if(window.__linse)setTimeout(function(){window.__linse.auf(pi)},380);else oeffne(pi,e.clientX,e.clientY)}}});/* v50x: Arbeit antippen dreht sie nach vorn und öffnet das Linsen-Karussell */
+ cv.addEventListener("pointerup",function(e){var war=ziehen;ziehen=null;if(war&&bewegt>=7){einrasten(yawZ+yawV*16);return}if(war&&bewegt<7){yawV=0;var i=treffer(e.clientX,e.clientY);if(i>=0&&i!==vorn){dreheZu(i);return}if(i>=0){var pi=i%PROJEKTE.length;dreheZu(i);if(window.__linse)setTimeout(function(){window.__linse.auf(pi)},200);else oeffne(pi,e.clientX,e.clientY)}}});/* v50x: Arbeit antippen dreht sie nach vorn und öffnet das Linsen-Karussell */
  cv.addEventListener("pointercancel",function(){ziehen=null});
  cv.addEventListener("pointerleave",function(){hover=-1});
- cv.addEventListener("wheel",function(e){e.preventDefault();dist=Math.max(11,Math.min(18,dist+e.deltaY*.01))},{passive:false});
+ cv.addEventListener("wheel",function(e){e.preventDefault();var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;yawZ+=d*.0016;yawV=0;clearTimeout(radT);radT=setTimeout(function(){einrasten(yawZ)},140)},{passive:false});/* Rad dreht wie im Karussell */
  return true}
 var hover=-1,sichtQ=[];
 function treffer(x,y){var r=cv.getBoundingClientRect(),px=x-r.left,py=y-r.top,best=-1,bz=1e9;
  sichtQ.forEach(function(q,i){if(!q)return;var c=q.s,inn=true;for(var k=0;k<4;k++){var a=c[k],b=c[(k+1)%4];if(((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))*q.dir<0){inn=false;break}}if(inn&&q.z<bz){bz=q.z;best=i}});return best}
 function zeichne(now){requestAnimationFrame(zeichne);if(!offen||!gl)return;
  if(cv.clientWidth!==altW||cv.clientHeight!==altH){altW=cv.clientWidth;altH=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=altW*dpr;cv.height=altH*dpr;gl.viewport(0,0,cv.width,cv.height)}
- if(!ziehen){if(Math.abs(yawV)>.00005){yawZ+=yawV;yawV*=.94}yaw+=(yawZ-yaw)*.08;pitch+=(pitchZ-pitch)*.08}
- winkel=(now-start)*0.0005*0.06+yaw;var zt=(now-start)/1000;
- var asp=altW/Math.max(1,altH),dd=dist*(asp<.8?1.45:1),cam=[-dd*Math.cos(pitch)*.7071,dd*Math.sin(pitch)+1.5,dd*Math.cos(pitch)*.7071];
+ var dtF=Math.min(4,Math.max(.25,(now-(zeichne.t||now))/16.7));zeichne.t=now;var ke=1-Math.pow(.92,dtF);
+ if(!ziehen){if(Math.abs(yawV)>.00005){yawZ+=yawV*dtF;yawV*=Math.pow(.94,dtF)}yaw+=(yawZ-yaw)*ke;pitch+=(pitchZ-pitch)*ke}/* gleich schnell bei jeder Bildrate */
+ winkel=yaw;/* v51: keine Eigendrehung, rastet wie ein Karussell ein */var zt=(now-start)/1000;
+ var asp=altW/Math.max(1,altH),tf=2*Math.tan(25*Math.PI/180),abst=BB/((asp<1?.8:.52)*tf*asp),dd=(R+abst)*dist,cam=[-dd*Math.cos(pitch)*.7071,dd*Math.sin(pitch),dd*Math.cos(pitch)*.7071];/* Augenhöhe, vordere Karte füllt etwa 60 % der Breite */
+ var st=Math.PI*2/Math.max(1,NQ),vn=((Math.round((yaw+Math.PI*.75)/st)%NQ)+NQ)%NQ;if(vn!==vorn){vorn=vn;var wn=welt.querySelector(".welt-name");if(wn&&PROJEKTE.length)wn.textContent=PROJEKTE[vn%PROJEKTE.length].titel}
  var Pm=persp(50*Math.PI/180,asp,.1,100),V=look(cam,[0,0,0],[0,1,0]),Mo=rotY(winkel),M=mul(Pm,mul(V,Mo));
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  var k=altH*dpr/(2*Math.tan(25*Math.PI/180))*6;
@@ -99,9 +101,11 @@ function oeffne(i,x,y){var pr=PROJEKTE[i];if(ov)ov.remove();ov=document.createEl
 requestAnimationFrame(zeichne);
 function oeffneWelt(i){if(!bau())return;if(!gl){if(window.__linse)window.__linse.auf(i||0);return}offen=true;if(typeof i==="number"){dreheZu(i);yaw=yawZ-.9}welt.classList.add("an");document.documentElement.classList.add("gal-offen");addEventListener("keydown",escW)}
 function schliesseWelt(){offen=false;welt.classList.remove("an");document.documentElement.classList.remove("gal-offen");removeEventListener("keydown",escW)}
-function escW(e){if(e.key==="Escape"&&!ov&&!document.documentElement.classList.contains("ln-offen"))schliesseWelt()}
+function escW(e){if(document.documentElement.classList.contains("ln-offen")||ov)return;if(e.key==="Escape")schliesseWelt();else if(e.key==="ArrowRight")schritt(-1);else if(e.key==="ArrowLeft")schritt(1);else if(e.key==="Enter"&&vorn>=0&&window.__linse)window.__linse.auf(vorn%PROJEKTE.length)}
 /* Kamera steht bei 135°: Bild j kommt nach vorn, wenn winkel = a − 135° */
-function dreheZu(j){if(!quads[j])return;var auto=(performance.now()-start)*0.0005*0.06,w=quads[j].a-Math.PI*.75-auto,d=w-yawZ;d=Math.atan2(Math.sin(d),Math.cos(d));yawZ+=d;yawV=0;pitchZ=.06}
+function dreheZu(j){if(!quads[j])return;var w=quads[j].a-Math.PI*.75,d=w-yawZ;d=Math.atan2(Math.sin(d),Math.cos(d));yawZ+=d;yawV=0;pitchZ=0}
+function einrasten(y){var st=Math.PI*2/Math.max(1,NQ),o=-Math.PI*.75;yawZ=o+Math.round((y-o)/st)*st;yawV=0}
+function schritt(k){var st=Math.PI*2/Math.max(1,NQ);einrasten(yawZ+k*st)}
 /* v49w: Startbildschirm nach Vorlage „Portfolio Gallery“ (21st): Titel, Knopf mit Pfeil, Karten schräg hintereinander (rotateY −45°, in der Mitte am höchsten),
    Hover hebt eine Karte an. Antippen (Karte oder Knopf) öffnet dahinter die 3D-Galaxie. Auf dem Handy läuft die Reihe als Laufband. */
 var pg=null;
