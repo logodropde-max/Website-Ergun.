@@ -21,12 +21,13 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
  var ok='<label class="kt-ok"><input type="checkbox" name="ok"><span>Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen und bin einverstanden, dass ich zu meiner Anfrage kontaktiert werde.</span></label><p class="kt-f" role="alert"></p>';
  k.innerHTML='<div class="kt-innen"><p class="kt-k">Kostenloses Erstgespräch</p><h2>Lassen Sie uns <em>reden.</em></h2><p class="kt-sub">Sie brauchen eine Website oder haben eine Idee? Schreiben Sie uns oder wählen Sie direkt einen Termin.</p>'+
   '<div class="kt-wege"><button type="button" class="kt-weg" data-w="termin"><span>Termin vereinbaren</span>'+pfeil()+'</button><button type="button" class="kt-weg kt-weg2" data-w="nachricht"><span>Nachricht schreiben</span>'+pfeil()+'</button></div>'+
-  '<form class="kt-karte" data-w="termin" novalidate hidden>'+felder+'<label><span>Wann passt es Ihnen? <small>(optional)</small></span><input name="wunsch" autocomplete="off" placeholder="z. B. Dienstag ab 17 Uhr"></label>'+ok+'<button type="submit" class="kt-senden">Absenden '+pfeil()+'</button></form>'+
+  '<form class="kt-karte" data-w="termin" novalidate hidden><p class="kt-frage">Worum geht es?</p><div class="kt-chips">'+["Neue Website","Website erneuern","Online-Shop","Noch unsicher"].map(function(x){return'<button type="button" class="kt-chip" data-v="'+x+'">'+x+'</button>'}).join("")+'</div>'+felder+'<label><span>Wann passt es Ihnen? <small>(optional)</small></span><input name="wunsch" autocomplete="off" placeholder="z. B. Dienstag ab 17 Uhr"></label><label><span>Kurz zu Ihrem Vorhaben <small>(optional)</small></span><textarea name="vorhaben" rows="2" placeholder="z. B. Friseursalon, Seite mit Preisen und Online-Termin"></textarea></label>'+ok+'<button type="submit" class="kt-senden">Absenden '+pfeil()+'</button></form>'+
   '<form class="kt-karte" data-w="nachricht" novalidate hidden>'+felder+'<label><span>Was haben Sie vor? (optional)</span><textarea name="text" rows="3"></textarea></label>'+ok+'<button type="submit" class="kt-senden">Nachricht senden '+pfeil()+'</button></form></div>';
  wirt.insertBefore(g,fuss);wirt.insertBefore(k,fuss);
  k.querySelectorAll(".kt-weg").forEach(function(b){b.addEventListener("click",function(){var w=b.dataset.w;k.querySelectorAll(".kt-weg").forEach(function(x){x.classList.toggle("an",x===b)});
   k.querySelectorAll(".kt-karte").forEach(function(f){f.hidden=f.dataset.w!==w});var f=k.querySelector('.kt-karte[data-w="'+w+'"]');setTimeout(function(){if(!document.documentElement.classList.contains("kt-offen"))f.scrollIntoView({behavior:"smooth",block:"center"})},60)})});
- var wahl={tag:null,zeit:null};
+ var wahl={tag:null,zeit:null,art:[]};
+ k.querySelectorAll(".kt-chip").forEach(function(c){c.addEventListener("click",function(){c.classList.toggle("an");wahl.art=[].map.call(k.querySelectorAll(".kt-chip.an"),function(x){return x.dataset.v})})});
  k.querySelectorAll(".kt-tag").forEach(function(b){b.addEventListener("click",function(){wahl.tag=b.dataset.lang;k.querySelectorAll(".kt-tag").forEach(function(x){x.classList.toggle("an",x===b)})})});
  k.querySelectorAll(".kt-zeit").forEach(function(b){b.addEventListener("click",function(){wahl.zeit=b.dataset.z;k.querySelectorAll(".kt-zeit").forEach(function(x){x.classList.toggle("an",x===b)})})});
  k.querySelectorAll(".kt-karte").forEach(function(f){var fe=f.querySelector(".kt-f");f.addEventListener("submit",function(e){e.preventDefault();var n=f.name.value.trim(),m=f.mail.value.trim(),termin=f.dataset.w==="termin";
@@ -36,7 +37,7 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return fe.textContent="Bitte prüfen Sie Ihre E-Mail-Adresse.";
   if(!f.ok.checked)return fe.textContent="Bitte bestätigen Sie die Datenschutzerklärung.";
   fe.textContent="";var betreff,b;
-  if(termin){betreff="Terminwunsch Erstgespräch – "+n;b=["Hallo ERGUN.,","","ich hätte gern ein kostenloses Erstgespräch.","Wunschtermin: "+(wu||"egal, bitte Vorschlag"),"","Name: "+n,"E-Mail: "+m].join("\n")}
+  if(termin){betreff="Terminwunsch Erstgespräch – "+n;b=["Hallo ERGUN.,","","ich hätte gern ein kostenloses Erstgespräch.","Worum es geht: "+(wahl.art.length?wahl.art.join(", "):"noch offen"),"Wunschtermin: "+(wu||"egal, bitte Vorschlag"),(f.vorhaben&&f.vorhaben.value.trim()?"Vorhaben: "+f.vorhaben.value.trim():""),"","Name: "+n,"E-Mail: "+m].join("\n")}
   else{betreff="Erstgespräch: Anfrage von "+n;b=["Hallo ERGUN.,","","Name: "+n,"E-Mail: "+m,f.text.value.trim()?"\n"+f.text.value.trim():""].join("\n")}
   location.href="mailto:"+MAIL+"?subject="+encodeURIComponent(betreff)+"&body="+encodeURIComponent(b);
   fe.classList.add("ok");fe.textContent="Danke, "+n.split(" ")[0]+". Bitte in Ihrem Mailprogramm noch auf Senden tippen – wir melden uns innerhalb eines Tages."})});
