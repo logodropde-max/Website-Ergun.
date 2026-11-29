@@ -35,6 +35,6 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  /* Innenschatten der Vorlage gelten für 250 px – mitskaliert */
  if(Math.abs(R-altR)>.5){altR=R;schatten.style.transform="translate(-50%,-50%) scale("+(D/250).toFixed(4)+")"}
  /* Auflösen von innen */
- var m;if(lo>0){var L=Math.min(97,lo*130),a=Math.max(0,lo*130-30);m=lo*130>=127?"linear-gradient(transparent,transparent)":"radial-gradient(circle closest-side,transparent "+a.toFixed(1)+"%,#000 "+L.toFixed(1)+"%,#000 96%,transparent 100%)"}else m="radial-gradient(circle closest-side,#000 96%,transparent 100%)";
+ var m;if(lo>0){var L=Math.min(97,lo*130),a=Math.max(0,lo*130-30);m=lo*130>=127?"linear-gradient(transparent,transparent)":"radial-gradient(circle closest-side,transparent "+a.toFixed(1)+"%,#000 "+L.toFixed(1)+"%,#000 96%,transparent 100%)"}else m="radial-gradient(circle closest-side,#000 99.2%,transparent 100%)";
  if(m!==altM){altM=m;wrap.style.webkitMaskImage=m;wrap.style.maskImage=m}}
 requestAnimationFrame(lauf)})();

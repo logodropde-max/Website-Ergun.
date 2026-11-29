@@ -98,20 +98,27 @@ requestAnimationFrame(zeichne);
 function oeffneWelt(){if(!bau())return;if(!gl){return}offen=true;welt.classList.add("an");document.documentElement.classList.add("gal-offen");addEventListener("keydown",escW)}
 function schliesseWelt(){offen=false;welt.classList.remove("an");document.documentElement.classList.remove("gal-offen");removeEventListener("keydown",escW)}
 function escW(e){if(e.key==="Escape"&&!ov)schliesseWelt()}
-/* Korridor im Abschnitt (Vorlage „Endless“): Ebenen fliegen von weit hinten auf einen zu, links/rechts abwechselnd, schräg */
-var FAR=-2400,NEAR=780,RANGE=NEAR-FAR,DAUER=16000,EIN=.06,AUS=.04,kor=null,ebenen=[],kStart=performance.now();
-function deck(p){return p<EIN?Math.max(0,p/EIN):p>1-AUS?Math.max(0,(1-p)/AUS):1}
-function korridor(){var sec=document.querySelector("section.gal");if(!sec)return false;var b=sec.querySelector(".gal-buehne");
- b.querySelectorAll(".gal-reihe,.gal-hinweis,.gal-kopf").forEach(function(e){e.remove()});
- kor=document.createElement("div");kor.className="kor";kor.innerHTML='<div class="kor-szene"><div class="kor-welt"></div></div><h2 class="kor-titel">Unsere Arbeiten</h2><div class="kor-fuss"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1" d="M23 12c0-6.075-4.925-11-11-11m11 11c0 6.075-4.925 11-11 11m11-11c0 2.21-4.925 4-11 4S1 14.21 1 12M12 1C5.925 1 1 5.925 1 12M12 1c2.761 0 5 4.925 5 11s-2.239 11-5 11m0-22C9.239 1 7 5.925 7 12s2.239 11 5 11M1 12c0 6.075 4.925 11 11 11"/></svg><p>Antippen öffnet die 3D-Welt</p></div>';
- b.appendChild(kor);var w=kor.querySelector(".kor-welt");
- PROJEKTE.forEach(function(pr,i){var d=document.createElement("div");d.className="kor-ebene";var c=platzBild(i);c.className="kor-bild";d.appendChild(c);w.appendChild(d);ebenen.push(d)});
- kor.addEventListener("click",oeffneWelt);kor.setAttribute("role","button");kor.tabIndex=0;kor.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();oeffneWelt()}});
+/* v49w: Startbildschirm nach Vorlage „Portfolio Gallery“ (21st): Titel, Knopf mit Pfeil, Karten schräg hintereinander (rotateY −45°, in der Mitte am höchsten),
+   Hover hebt eine Karte an. Antippen (Karte oder Knopf) öffnet dahinter die 3D-Galaxie. Auf dem Handy läuft die Reihe als Laufband. */
+var pg=null;
+function portfolio(){var sec=document.querySelector("section.gal");if(!sec)return false;var b=sec.querySelector(".gal-buehne");if(!b)return false;
+ b.querySelectorAll(".gal-reihe,.gal-hinweis,.gal-kopf,.kor").forEach(function(e){e.remove()});
+ pg=document.createElement("div");pg.className="pg";
+ pg.innerHTML='<div class="pg-box"><div class="pg-kopf"><h2 class="pg-titel">Unsere Arbeiten</h2><button type="button" class="pg-knopf"><span>Alle Projekte ansehen</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div><div class="pg-fan"><div class="pg-reihe"></div></div><div class="pg-band"><div class="pg-lauf"></div></div></div>';
+ b.appendChild(pg);
+ var reihe=pg.querySelector(".pg-reihe"),lauf=pg.querySelector(".pg-lauf"),n=PROJEKTE.length,mid=Math.floor(n/2),karten=[];
+ function karte(i){var d=document.createElement("button");d.type="button";d.className="pg-karte";d.setAttribute("aria-label",PROJEKTE[i].titel+" – 3D-Galerie öffnen");
+  var inn=document.createElement("div");inn.className="pg-bild";var c;if(PROJEKTE[i].bild){c=document.createElement("img");c.src=PROJEKTE[i].bild;c.alt="";c.loading="lazy"}else c=platzBild(i);inn.appendChild(c);d.appendChild(inn);
+  d.addEventListener("click",function(){oeffneWelt()});return d}
+ PROJEKTE.forEach(function(pr,i){var d=karte(i),st=120-Math.abs(i-mid)*20;d.style.zIndex=String(n-i);d.__st=st;d.style.transitionDelay=(i*.05)+"s";reihe.appendChild(d);karten.push(d);
+  d.addEventListener("mouseenter",function(){karten.forEach(function(k){k.dataset.h=k===d?"an":"aus"})});
+  d.addEventListener("mouseleave",function(){karten.forEach(function(k){delete k.dataset.h})})});
+ for(var r=0;r<4;r++){var g=document.createElement("div");g.className="pg-gruppe";PROJEKTE.forEach(function(pr,i){g.appendChild(karte(i))});lauf.appendChild(g)}
+ pg.querySelector(".pg-knopf").addEventListener("click",oeffneWelt);
+ function setz(){karten.forEach(function(k){var y=k.dataset.h==="an"?-120:k.dataset.h==="aus"?0:-k.__st;k.style.setProperty("--y",(pg.classList.contains("da")?y:200)+"px")})}
+ pg.__setz=setz;setz();
+ new MutationObserver(setz).observe(reihe,{attributes:true,subtree:true,attributeFilter:["data-h"]});
+ var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){pg.classList.add("da");setz();setTimeout(function(){karten.forEach(function(k){k.style.transitionDelay="0s"})},1200);io.disconnect()}},{threshold:.25});io.observe(pg);
  return true}
-function korLauf(now){requestAnimationFrame(korLauf);if(!kor&&!korridor())return;var r=kor.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||offen)return;
- var W=innerWidth,pw=W<768?Math.min(W*.26,200):Math.min(W*.26,440),ph=pw*4/3,ox=W*.33,n=ebenen.length;
- ebenen.forEach(function(el,i){var p=(((now-kStart)/DAUER)+i/n)%1,z=FAR+p*RANGE,links=i%2===0;
-  el.style.width=pw+"px";el.style.height=ph+"px";el.style.transform="translate(-50%,-50%) translate3d("+(links?-ox:ox)+"px,0,"+z.toFixed(1)+"px) rotateY("+(links?24:-24)+"deg)";
-  el.style.opacity=deck(p).toFixed(3);el.style.zIndex=String(Math.round(p*1000))})}
-requestAnimationFrame(korLauf);
+(function warte(){if(!portfolio())requestAnimationFrame(warte)})();
 })();
