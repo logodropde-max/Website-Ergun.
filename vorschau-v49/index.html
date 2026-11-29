@@ -2402,7 +2402,8 @@ html body .erde-wege .kt-weg:hover::after,html body .erde-wege .kt-weg:focus-vis
 .mab-knopf:focus-visible{outline:none}.mab-knopf:focus-visible .mab{box-shadow:0 0 0 3px rgba(195,244,255,.35)}
 .ic-inv .mab-knopf{visibility:hidden}
 /* linke Kante bleibt stehen, wenn sich der Kreis dehnt (kein Wackeln der Mitte) */
-html body .erde-wege{display:flex;justify-content:flex-start;width:max-content;margin-left:auto;margin-right:auto;padding-right:56px}
+html body .erde-wege{display:flex;justify-content:flex-start;width:max-content;margin-left:auto;margin-right:auto;padding-right:56px;transition:padding .45s cubic-bezier(.4,0,.2,1)}
+html body .erde-wege:has(.mab-knopf:hover),html body .erde-wege:has(.mab-knopf:focus-visible),html body .erde-wege:has(.mab-knopf:active){padding-right:0}
 /* Schließen: immer sichtbar oben rechts, runder Knopf */
 html body .kt-zu{display:none;position:fixed!important;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:19600!important;width:46px;height:46px;padding:0!important;border-radius:50%!important;font-size:0!important;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 html body .kt-zu::before{content:"✕";font:400 18px/44px system-ui,sans-serif;color:#fff;display:block;text-align:center}
