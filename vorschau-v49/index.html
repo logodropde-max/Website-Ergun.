@@ -1736,7 +1736,7 @@ body[data-sc="k"] .sc-hint i{background:linear-gradient(180deg,#26365a,rgba(38,5
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hj-scharf" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.55 0 -0.55 3.2 -0.55 0 -0.55 0" preserveAlpha="true"/></filter></svg>
 <div id="root"></div>
-<script src="ergun-berg.js?v=1795959297"></script>
+<script src="ergun-berg.js?v=1795960436"></script>
 <script src="erde-auf.js?v=8"></script>
 <style id="nebel-v31">
 /* Galerie auf dem Nebel (Vorlage Nebula), Punkt und große Kugel als kleiner Nebel in denselben Farben */
@@ -1921,7 +1921,7 @@ html body section.ic-hero.ic-hero.ic-hero.ic-hero{background:#020308!important}
 @media (max-width:520px){.kf h3{margin-bottom:16px}.kf-form{gap:9px}.kf-form textarea{min-height:64px}}
 </style>
 <script src="sterne.js?v=8" defer></script>
-<script src="pfau.js?v=6" defer></script>
+<script src="pfau.js?v=7" defer></script>
 <script src="erde.js?v=10" defer></script>
 <script src="fusswort.js?v=4" defer></script>
 <script src="abschluss.js?v=1" defer></script>
@@ -2003,11 +2003,13 @@ html body .ic-hero .ic-dark.ic-inv,html body .ic-hero .ic-dark.ic-inv h2,html bo
 .wh,.mg-stage,.gf-ball{display:none!important}
 html body .ic-track{margin-top:75svh!important;transition:opacity .8s ease}
 .pfau{position:fixed;inset:0;z-index:9500;display:none;pointer-events:none}
+.ac-hero-stage>.pfau{position:absolute;z-index:5}
+html body .ac-hero-stage .ac-alt-cap{z-index:6;text-shadow:0 0 22px #fff,0 0 8px #fff}
 .pfau canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pfau-ecke{position:absolute;display:flex;flex-direction:column;gap:7px;font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#141c2b;opacity:0;transition:opacity .5s ease}
 .pfau[data-hud="1"] .pfau-ecke{opacity:1}
 /* v49q: große Prozentzahl oben über dem Pfau, wie die Anzeige bei den Wolken */
-.pfau-gross{position:absolute;left:50%;top:clamp(64px,9vh,100px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:#141c2b;opacity:0;transition:opacity .5s ease;text-shadow:0 0 18px #fff,0 0 6px #fff}
+.pfau-gross{display:none!important;position:absolute;left:50%;top:clamp(64px,9vh,100px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:#141c2b;opacity:0;transition:opacity .5s ease;text-shadow:0 0 18px #fff,0 0 6px #fff}
 .pfau[data-hud="1"] .pfau-gross{opacity:1}
 .pfau-gross .pfau-label{font-family:HjSans,"Inter Tight",Inter,system-ui,sans-serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.7}
 .pfau-gross .pfau-zahl{font-family:HjSans,"Inter Tight",Inter,system-ui,sans-serif;font-weight:300;font-size:clamp(48px,7.5vw,96px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}

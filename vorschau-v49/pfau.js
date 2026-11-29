@@ -868,7 +868,7 @@ function paintBird(c, px, noise, rng, dark) {
             paintAll();
     }
     function bau() {
-        if (!document.body)
+        if (!document.querySelector(".ac-hero-stage"))
             return false;
         root = document.createElement("div");
         root.className = "pfau";
@@ -883,10 +883,14 @@ function paintBird(c, px, noise, rng, dark) {
         const poster = document.createElement("div");
         poster.className = "pfau-poster";
         poster.innerHTML = '<p class="pfau-titel">' + "ERGUN.".split("").map((c, i) => '<span style="--i:' + i + '">' + c + "</span>").join("") + '</p><p class="pfau-sub">WEBDESIGN</p>';
-        root.appendChild(tl);
-        root.appendChild(tr);
         root.appendChild(poster);
-        document.body.appendChild(root);
+        /* v49r: der Pfau liegt in der Hero-Bühne unter der Prozentanzeige – so bleibt es dieselbe Anzeige wie bei den Wolken */
+        const buehne = document.querySelector(".ac-hero-stage");
+        const alt = buehne && buehne.querySelector(".ac-alt-cap");
+        if (buehne && alt)
+            buehne.insertBefore(root, alt);
+        else
+            document.body.appendChild(root);
         zahl = tl.querySelector(".pfau-zahl");
         regel = tl.querySelector(".pfau-regel i");
         const c2 = canvas.getContext("2d");
@@ -929,7 +933,7 @@ function paintBird(c, px, noise, rng, dark) {
                 trk.style.opacity = o;
         }
         ;
-        window.__sterneTor = gT >= 1 ? 1 : gT > 0 ? 1 : 0;
+        window.__sterneTor = gT >= 1 ? 1 : pplSmooth(0.15, 0.9, gT);
         root.style.display = sicht ? "block" : "none";
         if (!sicht)
             return;
@@ -968,7 +972,6 @@ function paintBird(c, px, noise, rng, dark) {
         const m = gate ? "radial-gradient(circle at " + mx.toFixed(1) + "px " + my.toFixed(1) + "px, transparent " + Math.max(0, gate.hole - weich).toFixed(1) + "px, #000 " + (gate.hole + 2).toFixed(1) + "px)" : "none";
         root.dataset.tor = gS > 0.02 ? "1" : "0";
         root.style.opacity = String(1 - pplSmooth(0.2, 0.8, gS));
-        window.__sterneTor = gS > 0.001 ? 1 : 0;
         if (gS > 0.001)
             window.__sternPunkt = { x: mx, y: my };
         window.__sterneWarp = gS > 0 && gS < 1 ? Math.sin(gS * Math.PI) : 0;
