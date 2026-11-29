@@ -2233,5 +2233,18 @@ html body footer.ergun-jagd .whf-grain{display:none!important}
 html body footer.ergun-jagd .whf-grain,html body footer.ergun-jagd .whf-marks{opacity:.55}
 .kt-karte label small{opacity:.6;font-weight:400}
 </style>
+<style id="v50d-knopf">
+/* Knöpfe nach 21st „Motion Button“ (Shatlyk1011): dunkle Pille, links ein heller Kreis mit Pfeil, der beim Drüberfahren die ganze Pille füllt */
+html body .kt-weg,html body .kt-weg.kt-weg2,html body .kt-weg.an{position:relative;display:inline-flex;align-items:center;min-height:56px;padding:4px 28px 4px 70px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(10,12,20,.72)!important;color:#f4f6fb!important;font:500 17px/1 HjSans,"Inter Tight",Inter,system-ui,sans-serif!important;letter-spacing:-.01em;box-shadow:none!important;transform:none!important;cursor:pointer;overflow:hidden;isolation:isolate;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .5s}
+html body .kt-weg::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:48px;border-radius:999px;background:#ebebeb;z-index:-1;transition:width .5s cubic-bezier(.4,0,.2,1)}
+html body .kt-weg.kt-weg2::before{background:#c3f4ff}
+html body .kt-weg svg{position:absolute;left:16px;top:50%;width:24px!important;height:24px!important;margin:0!important;transform:translate(0,-50%);color:#0b0d12;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+html body .kt-weg span{position:relative;transition:color .5s;white-space:nowrap}
+html body .kt-weg:hover::before,html body .kt-weg:focus-visible::before,html body .kt-weg.an::before{width:calc(100% - 8px)}
+html body .kt-weg:hover svg,html body .kt-weg:focus-visible svg,html body .kt-weg.an svg{transform:translate(.4rem,-50%)}
+html body .kt-weg:hover span,html body .kt-weg:focus-visible span,html body .kt-weg.an span{color:#0b0d12}
+html body .kt-weg:focus-visible{outline:2px solid #c3f4ff;outline-offset:3px}
+html body .kt-weg:active::before{transition-duration:.2s}
+</style>
 </body>
 </html>
