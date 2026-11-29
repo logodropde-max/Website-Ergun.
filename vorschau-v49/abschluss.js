@@ -53,7 +53,7 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
  zu.addEventListener("click",schliess);k.addEventListener("click",function(e){if(e.target===k)schliess()});
  var ew=document.createElement("div");ew.className="erde-wege";ew.innerHTML='<button type="button" class="kt-weg" data-w="termin"><span>Termin vereinbaren</span>'+pfeil()+'</button><button type="button" class="kt-weg kt-weg2" data-w="nachricht"><span>Nachricht schreiben</span>'+pfeil()+'</button>';
  ew.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){auf(b.dataset.w)})});
- (function setz(){var h=document.querySelector("section.ic-hero .ic-dark:not(.ic-inv)");if(!h){setTimeout(setz,300);return}h.appendChild(ew)})();
+ (function setz(){var h=document.querySelector("section.ic-hero .ic-dark:not(.ic-inv)"),iv=document.querySelector("section.ic-hero .ic-inv");if(!h||!iv){setTimeout(setz,300);return}h.appendChild(ew);var c=ew.cloneNode(true);c.setAttribute("aria-hidden","true");iv.appendChild(c)})();/* Platzhalter in der Inversions-Ebene, damit beide Schriften deckungsgleich bleiben */
  window.__ktAuf=auf;
  document.querySelectorAll('a[href="#kontakt"]').forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();auf("termin")},true)});
  return true}
