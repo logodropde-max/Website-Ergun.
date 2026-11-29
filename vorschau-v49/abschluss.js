@@ -21,7 +21,7 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
  var ok='<label class="kt-ok"><input type="checkbox" name="ok"><span>Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen und bin einverstanden, dass ich zu meiner Anfrage kontaktiert werde.</span></label><p class="kt-f" role="alert"></p>';
  k.innerHTML='<div class="kt-innen"><p class="kt-k">Kostenloses Erstgespräch</p><h2>Lassen Sie uns <em>reden.</em></h2><p class="kt-sub">Sie brauchen eine Website oder haben eine Idee? Schreiben Sie uns oder wählen Sie direkt einen Termin.</p>'+
   '<div class="kt-wege"><button type="button" class="kt-weg" data-w="termin"><span>Termin vereinbaren</span>'+pfeil()+'</button><button type="button" class="kt-weg kt-weg2" data-w="nachricht"><span>Nachricht schreiben</span>'+pfeil()+'</button></div>'+
-  '<form class="kt-karte" data-w="termin" novalidate hidden><p class="kt-schritt">1 · Tag wählen</p><div class="kt-tage">'+tg+'</div><p class="kt-schritt">2 · Uhrzeit wählen <small>(Mo–Fr, 16–19 Uhr)</small></p><div class="kt-zeiten">'+zt+'</div><p class="kt-schritt">3 · Ihre Angaben</p>'+felder+ok+'<button type="submit" class="kt-senden">Termin anfragen '+pfeil()+'</button></form>'+
+  '<form class="kt-karte" data-w="termin" novalidate hidden>'+felder+'<label><span>Wann passt es Ihnen? <small>(z. B. „Dienstag ab 17 Uhr“ oder „nächste Woche abends“)</small></span><input name="wunsch" autocomplete="off"></label>'+ok+'<button type="submit" class="kt-senden">Termin anfragen '+pfeil()+'</button></form>'+
   '<form class="kt-karte" data-w="nachricht" novalidate hidden>'+felder+'<label><span>Was haben Sie vor? (optional)</span><textarea name="text" rows="3"></textarea></label>'+ok+'<button type="submit" class="kt-senden">Nachricht senden '+pfeil()+'</button></form></div>';
  wirt.insertBefore(g,fuss);wirt.insertBefore(k,fuss);
  k.querySelectorAll(".kt-weg").forEach(function(b){b.addEventListener("click",function(){var w=b.dataset.w;k.querySelectorAll(".kt-weg").forEach(function(x){x.classList.toggle("an",x===b)});
@@ -30,13 +30,13 @@ function bau(){var fuss=$("footer.ergun-jagd"),wirt=$(".ergun-schluss");if(!fuss
  k.querySelectorAll(".kt-tag").forEach(function(b){b.addEventListener("click",function(){wahl.tag=b.dataset.lang;k.querySelectorAll(".kt-tag").forEach(function(x){x.classList.toggle("an",x===b)})})});
  k.querySelectorAll(".kt-zeit").forEach(function(b){b.addEventListener("click",function(){wahl.zeit=b.dataset.z;k.querySelectorAll(".kt-zeit").forEach(function(x){x.classList.toggle("an",x===b)})})});
  k.querySelectorAll(".kt-karte").forEach(function(f){var fe=f.querySelector(".kt-f");f.addEventListener("submit",function(e){e.preventDefault();var n=f.name.value.trim(),m=f.mail.value.trim(),termin=f.dataset.w==="termin";
-  if(termin&&!wahl.tag)return fe.textContent="Bitte wählen Sie einen Tag.";
-  if(termin&&!wahl.zeit)return fe.textContent="Bitte wählen Sie eine Uhrzeit.";
+  var wu=termin&&f.wunsch?f.wunsch.value.trim():"";if(termin&&!wu)return fe.textContent="Bitte schreiben Sie kurz, wann es Ihnen passt.";
+  
   if(!n)return fe.textContent="Bitte geben Sie Ihren Namen an.";
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return fe.textContent="Bitte prüfen Sie Ihre E-Mail-Adresse.";
   if(!f.ok.checked)return fe.textContent="Bitte bestätigen Sie die Datenschutzerklärung.";
   fe.textContent="";var betreff,b;
-  if(termin){betreff="Terminwunsch Erstgespräch: "+wahl.tag+", "+wahl.zeit+" Uhr – "+n;b=["Hallo ERGUN.,","","ich hätte gern ein kostenloses Erstgespräch.","Wunschtermin: "+wahl.tag+", "+wahl.zeit+" Uhr","","Name: "+n,"E-Mail: "+m].join("\n")}
+  if(termin){betreff="Terminwunsch Erstgespräch – "+n;b=["Hallo ERGUN.,","","ich hätte gern ein kostenloses Erstgespräch.","Wunschtermin: "+wu,"","Name: "+n,"E-Mail: "+m].join("\n")}
   else{betreff="Erstgespräch: Anfrage von "+n;b=["Hallo ERGUN.,","","Name: "+n,"E-Mail: "+m,f.text.value.trim()?"\n"+f.text.value.trim():""].join("\n")}
   location.href="mailto:"+MAIL+"?subject="+encodeURIComponent(betreff)+"&body="+encodeURIComponent(b);
   fe.classList.add("ok");fe.textContent="Danke, "+n.split(" ")[0]+". Bitte in Ihrem Mailprogramm noch auf Senden tippen – wir melden uns innerhalb eines Tages."})});
