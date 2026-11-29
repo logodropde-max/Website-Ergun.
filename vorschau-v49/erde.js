@@ -31,7 +31,7 @@ function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  window.__sternPunkt={x:cx+hr.left,y:cy+hr.top};
  /* v50o: Sonne wie in der 21st-Vorlage „Earth“ (VGPU): heller Kern mit gelbem Schein, kreist oben über der Erde (hinter ihr vorbei), sobald die Erde in der Mitte steht */
  if(sonne){var vhh=innerHeight,mitte=1-Math.min(1,Math.abs((cy+hr.top)-vhh*.5)/(vhh*.32)),so=Math.max(0,Math.min(1,(mitte-.15)/.6))*op,th=(so>0&&!sonne.__t0?(sonne.__t0=z):0,Math.PI*.78+((z-(sonne.__t0||z))/36000)*Math.PI*2),/* startet hinter der Erde und steigt nach wenigen Sekunden links über sie auf, wie wenn sich der Blick dreht */
-  sxp=cx+Math.cos(th)*R*2.35,syp=cy-R*.55+Math.sin(th)*R*.95,sr=R*.62;
+  sxp=cx+Math.cos(th)*R*2.35,syp=cy-R*.55+Math.sin(th)*R*.95,sr=R*1.05;
   sonne.style.width=sonne.style.height=(sr*2).toFixed(1)+"px";sonne.style.transform="translate3d("+(sxp-sr).toFixed(1)+"px,"+(syp-sr).toFixed(1)+"px,0)";
   if(so<=0&&mitte<=0)sonne.__t0=0;var s3=so.toFixed(3);if(s3!==sOp){sOp=s3;sonne.style.opacity=s3}
   /* Licht kommt von der Sonne: die Tag-Seite der Erde dreht sich mit ihr mit */
