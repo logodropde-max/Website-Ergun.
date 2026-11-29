@@ -1736,7 +1736,7 @@ body[data-sc="k"] .sc-hint i{background:linear-gradient(180deg,#26365a,rgba(38,5
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hj-scharf" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.55 0 -0.55 3.2 -0.55 0 -0.55 0" preserveAlpha="true"/></filter></svg>
 <div id="root"></div>
-<script src="ergun-berg.js?v=1795917342"></script>
+<script src="ergun-berg.js?v=1795917429"></script>
 <script src="erde-auf.js?v=1"></script>
 <style id="nebel-v31">
 /* Galerie auf dem Nebel (Vorlage Nebula), Punkt und große Kugel als kleiner Nebel in denselben Farben */
@@ -1879,7 +1879,10 @@ requestAnimationFrame(lauf)})();
 .ic-hero[data-nacht="1"] .ic-cta>span{color:rgba(18,18,18,.7)!important}
 .ic-hero .ic-light2,.ic-hero .ic-light2 h2,.ic-hero .ic-light2 em,.ic-hero .ic-light2 p,.ic-hero .ic-light2 .ic-k{color:color-mix(in srgb,#f4f4f4 calc(var(--erde,0)*100%),#121212)!important;-webkit-text-fill-color:color-mix(in srgb,#f4f4f4 calc(var(--erde,0)*100%),#121212)!important}
 .ic-glas{display:none!important}
-.ic-ball{filter:drop-shadow(0 0 calc(var(--nacht,0)*60px) rgba(120,180,255,calc(var(--nacht,0)*.55)))}
+/* Erde ohne Leuchten nach außen */
+.ic-ball{filter:none!important}
+.ic-halo{display:none!important}
+.ic-globe::after{box-shadow:15px 2px 25px #000 inset,250px 0 44px #00000066 inset,150px 0 38px #000000aa inset!important}
 .ic-welle1,.ic-welle2{display:none!important}
 </style>
 <script src="nacht.js?v=3" defer></script>
