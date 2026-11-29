@@ -1736,7 +1736,7 @@ body[data-sc="k"] .sc-hint i{background:linear-gradient(180deg,#26365a,rgba(38,5
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hj-scharf" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.55 0 -0.55 3.2 -0.55 0 -0.55 0" preserveAlpha="true"/></filter></svg>
 <div id="root"></div>
-<script src="ergun-berg.js?v=1795912771"></script>
+<script src="ergun-berg.js?v=1795913952"></script>
 <script src="erde-auf.js?v=1"></script>
 <style id="nebel-v31">
 /* Galerie auf dem Nebel (Vorlage Nebula), Punkt und große Kugel als kleiner Nebel in denselben Farben */
@@ -1791,11 +1791,11 @@ body[data-sc="k"] .sc-hint i{background:linear-gradient(180deg,#26365a,rgba(38,5
 /* Wörter wie Vorlage „Image Text“: fette kursive Serifenschrift, gefüllt mit wanderndem Bild, Bilder wechseln */
 html body .ac-words .ac-word.ac-word[class]{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;
  font-family:HjSerif,"Playfair Display",Georgia,"Times New Roman",serif!important;font-style:italic!important;font-weight:900!important;letter-spacing:-.05em!important;padding:0 .08em .06em;
- background-image:var(--wb,url(bilder/berg/hero.webp));background-size:150% auto;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;
+ background-image:url(bilder/berg/wolke-masse4.webp);background-size:150% auto;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;
  animation:wortPan 7.5s linear infinite alternate}
 html body .ac-words .ac-word:nth-child(2)[class]{animation-delay:-2.5s}
 html body .ac-words .ac-word:nth-child(3)[class]{animation-delay:-5s}
-@keyframes wortPan{from{background-position:0% 0%}to{background-position:100% 100%}}
+@keyframes wortPan{from{background-position:0% 18%}to{background-position:100% 82%}}
 html body[data-licht="1"] .ac-head,html body[data-licht="1"] .ac-head *{color:#f5f5f5!important}
 .dk-kern{background:#fff!important;background-image:none!important;border-radius:50%;font-size:var(--kw,576px);
  scale:calc(1 - var(--dk-puls,1)*(1 - var(--lampf,.2)));
@@ -1842,8 +1842,15 @@ function lauf(n){var a=document.querySelector(".dk-atem"),kern=document.querySel
   if(m){var rr=+m[1],mm=Math.min(innerWidth,innerHeight),h=k((rr-mm*.14)/(mm*.55));h=h*h*(3-2*h);st.style.setProperty("--gelb","1");st.style.setProperty("--gh",h.toFixed(3));st.style.setProperty("--gr",rr.toFixed(1)+"px");st.style.setProperty("--gx",m[2]+"px");st.style.setProperty("--gy",m[3]+"px")}
   else if(st.style.getPropertyValue("--gelb")!=="0")st.style.setProperty("--gelb","0")}
  var dk=document.querySelector(".dk"),hell=dk&&parseFloat(dk.style.opacity||"0")>.5&&!document.querySelector(".mg-stage[data-an='1']")?"1":"0";if(document.body.dataset.licht!==hell)document.body.dataset.licht=hell;
- bilder(n);ohneSchein();requestAnimationFrame(lauf)}
+ ohneSchein();requestAnimationFrame(lauf)}
 requestAnimationFrame(lauf)})();
 </script>
+<style id="ohne-galerie-v37">
+/* Ausnahme auf Emres Wunsch: Seite nur Wolken → Wörter → „Lassen Sie uns reden“. Galerie ausgeblendet, der Punkt öffnet sich ins Weiß */
+.mg{height:calc(164lvh + 4svh)!important}
+.mg-stage,.mg-portal,.mg-himmel,.hj-root .mg-himmel{background:#fff!important}
+.mg-himmel>*,.meer-cv,.lk,.lk-cv,.mg-kopf2,.mg-karten,.mg-tipp,.mg-mitte,.mg-welle{display:none!important}
+#arbeiten .mg-anker{display:none}
+</style>
 </body>
 </html>
