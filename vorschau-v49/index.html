@@ -2392,7 +2392,7 @@ html body .erde-wege .kt-weg:hover::after,html body .erde-wege .kt-weg:focus-vis
 <style id="v50l">
 /* Knopf nach 21st „Morphing Arrow Button“ (arunachalam): Kreis 64 px mit Pfeilspitze, beim Drüberfahren/Antippen dehnt er sich nach rechts, eine Linie wächst – aus der Spitze wird ein Pfeil */
 .mab-knopf{display:inline-flex;align-items:center;gap:18px;padding:0;border:0;background:none;color:#f4f6fb;cursor:pointer;font:500 16px/1 HjSans,"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:.01em;-webkit-tap-highlight-color:transparent;pointer-events:auto}
-.mab{position:relative;display:block;width:64px;height:64px;flex:none;border:.8px solid rgba(255,255,255,.9);border-radius:50%;overflow:hidden;transition:width .45s cubic-bezier(.4,0,.2,1),border-radius .45s cubic-bezier(.4,0,.2,1),padding .45s}
+.mab{position:relative;display:block;width:64px;height:64px;flex:none;border:.8px solid rgba(255,255,255,.9);border-radius:50%;overflow:hidden;transition:width .45s cubic-bezier(.4,0,.2,1),margin .45s cubic-bezier(.4,0,.2,1),border-radius .45s cubic-bezier(.4,0,.2,1)}
 .mab-linie{position:absolute;left:20px;top:50%;height:2px;width:0;margin-top:-1px;background:currentColor;transition:width .45s cubic-bezier(.4,0,.2,1)}
 .mab svg{position:absolute;top:50%;left:50%;width:24px;height:24px;transform:translate(-50%,-50%);transition:transform .45s cubic-bezier(.4,0,.2,1)}
 .mab-text{transition:transform .45s cubic-bezier(.4,0,.2,1),opacity .45s}
@@ -2401,6 +2401,8 @@ html body .erde-wege .kt-weg:hover::after,html body .erde-wege .kt-weg:focus-vis
 .mab-knopf:hover .mab svg,.mab-knopf:focus-visible .mab svg,.mab-knopf:active .mab svg{transform:translate(20%,-50%)}
 .mab-knopf:focus-visible{outline:none}.mab-knopf:focus-visible .mab{box-shadow:0 0 0 3px rgba(195,244,255,.35)}
 .ic-inv .mab-knopf{visibility:hidden}
+/* linke Kante bleibt stehen, wenn sich der Kreis dehnt (kein Wackeln der Mitte) */
+html body .erde-wege{display:flex;justify-content:flex-start;width:max-content;margin-left:auto;margin-right:auto;padding-right:56px}
 /* Schließen: immer sichtbar oben rechts, runder Knopf */
 html body .kt-zu{display:none;position:fixed!important;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:19600!important;width:46px;height:46px;padding:0!important;border-radius:50%!important;font-size:0!important;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 html body .kt-zu::before{content:"✕";font:400 18px/44px system-ui,sans-serif;color:#fff;display:block;text-align:center}
