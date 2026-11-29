@@ -999,6 +999,9 @@ function paintBird(c, px, noise, rng, dark) {
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        /* v49w: eigenes weißes Blatt – die Seite darunter darf nicht wegscrollen und schon das All zeigen, alles kommt nur durch die Buchstaben und den Punkt */
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         const T = (c, s0) => { c.setTransform(dpr * s0, 0, 0, dpr * s0, 0, 0); c.translate(px / s0, py / s0); c.rotate(rot); c.scale(Z, Z); c.translate(-F.x, -F.y); };
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
