@@ -993,7 +993,7 @@ function paintBird(c, px, noise, rng, dark) {
         sc.drawImage(canvas, 0, 0);
         const P = buch.find((b) => b.dot) || buch[buch.length - 1], F = { x: P.cx, y: P.cy, r: Math.max(2, P.rr) };
         const E = pplSmooth(0, 0.95, g), Y = E < 0.5 ? 4 * E * E * E : 1 - Math.pow(-2 * E + 2, 3) / 2, Zm = (Math.hypot(w, h) / (2 * F.r)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
-        const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), px = F.x + (w / 2 - F.x) * J, py = F.y + (h * 0.5 - F.y) * J, rot = (-4 * pplSmooth(0.06, 0.5, E) * (1 - pplSmooth(0.62, 0.92, E)) * Math.PI) / 180;
+        const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), px = F.x + (w / 2 - F.x) * J, py = F.y + (h * 0.5 - F.y) * J, rot = 0;
         window.__sternPunkt = { x: px, y: py };
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
@@ -1003,13 +1003,25 @@ function paintBird(c, px, noise, rng, dark) {
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         const T = (c, s0) => { c.setTransform(dpr * s0, 0, 0, dpr * s0, 0, 0); c.translate(px / s0, py / s0); c.rotate(rot); c.scale(Z, Z); c.translate(-F.x, -F.y); };
+        /* v49w: Pfau wird nicht als Bild hochgezoomt (sonst unscharf) – er wächst nur leicht mit und blendet weich aus, gezoomt werden nur die scharfen Buchstaben */
+        const pa = 1 - pplSmooth(0.0, 0.32, E), pz = Math.min(Z, 1.35);
+        if (pa > 0.002) {
+            ctx.save();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.globalAlpha = pa;
+            ctx.translate(F.x + (px - F.x), F.y + (py - F.y));
+            ctx.scale(pz, pz);
+            ctx.translate(-F.x, -F.y);
+            ctx.drawImage(szene, 0, 0, w, h);
+            ctx.restore();
+            ctx.globalAlpha = 1;
+        }
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.translate(px, py);
         ctx.rotate(rot);
         ctx.scale(Z, Z);
         ctx.translate(-F.x, -F.y);
-        ctx.drawImage(szene, 0, 0, w, h);
         ctx.globalCompositeOperation = "destination-out";
         ctx.globalAlpha = fen;
         ctx.fillStyle = "#000";
