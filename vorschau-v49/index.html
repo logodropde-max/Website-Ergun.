@@ -2306,5 +2306,75 @@ html body footer.ergun-jagd .whf-up::after{content:" ↑"}
  html body footer.ergun-jagd .whf-col:nth-of-type(1){grid-row:1}html body footer.ergun-jagd .whf-col:nth-of-type(2){grid-row:2}html body footer.ergun-jagd .whf-legal{grid-row:3}html body footer.ergun-jagd .whf-up{grid-row:4}
 }
 </style>
+<style id="v50i-anfrage">
+/* Fragebogen wie die alte ERGUN.-Seite (Sonnen-Version): Satoshi, Gold-Akzent, Linien-Felder, Wege als Kacheln, eigener Haken, Gold-Knopf, Danke-Karte */
+@font-face{font-family:"Satoshi";src:url("../schriften/Satoshi-Variable.woff2") format("woff2");font-weight:300 900;font-display:swap}
+.anfrage{--a-text:#F2EFE8;--a-muted:rgba(242,239,232,.62);--a-gold:#F2B45C;--a-line:rgba(242,239,232,.14);--a-fehler:#FF8F7A;--a-knopf:linear-gradient(120deg,#FFBE74 0%,#F2B45C 50%,#FFAA60 100%);--a-knopftext:#0C162C;
+ position:relative;width:min(100%,720px);margin:0 auto;display:grid;gap:24px;padding:clamp(24px,3.4vw,40px);text-align:left;border:1px solid rgba(242,239,232,.12);border-radius:24px;background:linear-gradient(180deg,rgba(242,239,232,.035),rgba(242,239,232,.01));color:var(--a-text);font:400 16px/1.5 "Satoshi",HjSans,system-ui,sans-serif;transition:opacity 320ms ease}
+.anfrage__punkte{height:2px;margin:-2px 0;background-image:radial-gradient(circle,rgba(242,239,232,.3) 1px,transparent 1.4px);background-size:8px 2px;background-repeat:repeat-x}
+.anfrage .field{display:grid;gap:8px}
+.anfrage .field[hidden]{display:none}
+.anfrage .field label,.anfrage__gruppe legend{font-size:14px;line-height:20px;font-weight:500;color:var(--a-muted)}
+.anfrage .field label small{font-weight:400;font-size:12px}
+.anfrage .pflicht{color:var(--a-gold)}
+.anfrage .field input:not([type=checkbox]),.anfrage .field textarea{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid var(--a-line);color:var(--a-text);font:inherit;font-size:17px;padding:10px 0;border-radius:0;outline:none;transition:border-color 300ms ease,box-shadow 300ms ease}
+.anfrage .field input:not([type=checkbox])::placeholder,.anfrage .field textarea::placeholder{color:rgba(242,239,232,.32)}
+.anfrage .field input:not([type=checkbox]):focus,.anfrage .field textarea:focus{border-color:var(--a-gold);box-shadow:0 1px 0 var(--a-gold)}
+.anfrage .field textarea{resize:vertical;min-height:96px}
+.anfrage .field.hat-fehler input,.anfrage .field.hat-fehler textarea{border-color:var(--a-fehler)}
+.anfrage .field.ist-neu{animation:aNeu .6s ease}
+@keyframes aNeu{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.anfrage .field__error{min-height:1.2em;font-size:13px;color:var(--a-fehler)}
+.anfrage .form__status{min-height:1.4em;margin:0;font-size:14px;color:var(--a-text)}
+.anfrage .form__hint{margin:0;color:var(--a-muted);font-size:13px;text-wrap:pretty}
+.anfrage .form__hint a{color:var(--a-text)}
+.anfrage__gruppe{margin:0;padding:0;min-width:0;border:0}
+.anfrage__gruppe legend{margin-bottom:10px;padding:0}
+.anfrage .weg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.anfrage .weg__option{position:relative;display:block}
+.anfrage .weg__option input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.anfrage .weg__option span{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 16px;border:1px solid var(--a-line);border-radius:12px;font-size:15px;color:var(--a-muted);transition:border-color 200ms ease,color 200ms ease,background-color 200ms ease}
+.anfrage .weg__option svg{width:20px;height:20px;flex:none}
+.anfrage .weg__option input:checked+span{border-color:var(--a-gold);color:var(--a-text);background:rgba(242,180,92,.12)}
+.anfrage .weg__option input:checked+span svg{color:var(--a-gold)}
+.anfrage .weg__option input:focus-visible+span{outline:2px solid var(--a-gold);outline-offset:3px}
+.anfrage .weg__option:hover span{border-color:rgba(242,239,232,.35);color:var(--a-text)}
+.anfrage .anfrage__gruppe.hat-fehler .weg__option span{border-color:var(--a-fehler)}
+.anfrage__haken{position:relative;display:flex!important;gap:12px;align-items:flex-start;min-height:44px;padding:10px 0;font-size:14px!important;line-height:1.5!important;color:var(--a-muted)!important;cursor:pointer}
+.anfrage__haken input{position:absolute;left:0;top:11px;width:22px;height:22px;margin:0;padding:0;opacity:0;cursor:pointer}
+.haken__box{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:6px;border:1.5px solid rgba(242,239,232,.32);background:rgba(6,10,20,.45);transition:background 200ms,border-color 200ms,transform 160ms}
+.haken__box svg{width:15px;height:15px;fill:none;stroke:var(--a-knopftext);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:21;stroke-dashoffset:21;transition:stroke-dashoffset 250ms ease 40ms}
+.anfrage__haken input:checked+.haken__box{background:var(--a-gold);border-color:var(--a-gold)}
+.anfrage__haken input:checked+.haken__box svg{stroke-dashoffset:0}
+.anfrage__haken input:focus-visible+.haken__box{border-color:var(--a-gold);box-shadow:0 0 0 3px rgba(242,180,92,.2)}
+.anfrage__haken:active .haken__box{transform:scale(.94)}
+.anfrage__haken:hover input:not(:checked)+.haken__box{border-color:rgba(242,239,232,.6)}
+.anfrage .field.hat-fehler .haken__box{border-color:var(--a-fehler)}
+.anfrage__haken a{color:var(--a-text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(242,239,232,.4)}
+.anfrage__senden{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:13px 22px;border-radius:999px;border:0;background:var(--a-knopf);color:var(--a-knopftext);font:500 16px/1 "Satoshi",HjSans,system-ui,sans-serif;letter-spacing:-.02em;cursor:pointer;transition:transform 160ms ease,filter 300ms ease}
+.anfrage__senden:hover{filter:brightness(1.05)}
+.anfrage__senden:active{transform:scale(.97)}
+.anfrage__pfeil{display:inline-flex;transition:transform 300ms ease}
+.anfrage__pfeil svg{width:18px;height:18px}
+.anfrage__senden:hover .anfrage__pfeil{transform:translateX(4px)}
+.anfrage__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.anfrage.ist-weg>*{opacity:0;transition:opacity 260ms ease}
+.anfrage.ist-gesendet>:not(.anfrage__danke){display:none}
+.anfrage__danke{display:grid;justify-items:center;gap:14px;padding:18px 0 8px;text-align:center;animation:aDanke 520ms cubic-bezier(.2,.7,.1,1) both}
+.anfrage__danke[hidden]{display:none}
+.anfrage__danke:focus{outline:none}
+.anfrage__danke p{margin:0;max-width:40ch;color:var(--a-muted)}
+.anfrage__danke-titel{margin:0;font-family:"Instrument Serif",HjSerif,Georgia,serif;font-weight:400;font-size:clamp(1.8rem,3vw,2.4rem);line-height:1.1;color:var(--a-text)}
+.anfrage__check{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;color:var(--a-knopftext);background:var(--a-text);animation:aCheck 560ms cubic-bezier(.34,1.56,.64,1) both}
+.anfrage__check svg{width:30px;height:30px}
+.anfrage__danke-knoepfe{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.anfrage__knopf{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 22px;border-radius:999px;border:1px solid var(--a-line);background:transparent;color:var(--a-text);font:500 15px/1 "Satoshi",HjSans,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.anfrage__knopf--voll{background:var(--a-gold);border-color:var(--a-gold);color:var(--a-knopftext)}
+@keyframes aDanke{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes aCheck{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:560px){.anfrage{padding:22px 16px;gap:20px;border-radius:16px}}
+@media (prefers-reduced-motion:reduce){.anfrage__danke,.anfrage__check{animation:none}.anfrage.ist-weg>*{transition:none}}
+</style>
+<script src="anfrage.js?v=1" defer></script>
 </body>
 </html>
