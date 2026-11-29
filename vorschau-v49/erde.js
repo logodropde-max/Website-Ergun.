@@ -15,15 +15,15 @@ function maskAuf(lo,cx,cy,R){var L=lo*130,a=Math.max(0,L-30);return "radial-grad
 function k(v){return v<0?0:v>1?1:v}function sm(v){v=k(v);return v*v*(3-2*v)}
 function lauf(z){requestAnimationFrame(lauf);if(!wrap&&!bau())return;
  var tr=hero.parentElement.getBoundingClientRect(),vh=innerHeight;if(tr.bottom<0||tr.top>vh){wrap.style.visibility="hidden";return}
- var l=parseFloat(hero.style.getPropertyValue("--auf-l"))||0,op=1-sm((l-.82)/.18),lo=sm(l/.9);
+ var f=parseFloat(hero.style.getPropertyValue("--auf-f"))||0,op=1-f,lo=0;
  var r=ball.getBoundingClientRect(),hr=hero.getBoundingClientRect(),cx=r.left+r.width/2-hr.left,cy=r.top+r.height/2-hr.top,R=r.width/2,ar=parseFloat(hero.style.getPropertyValue("--auf-r"))||0;
  if(ar>0){R=ar/.995;cx=parseFloat(hero.style.getPropertyValue("--auf-x"))||cx;cy=parseFloat(hero.style.getPropertyValue("--auf-y"))||cy}
  if(inv){var c=R<2||op<=0?"circle(0px at 0 0)":"circle("+(R*(1-lo*.999)).toFixed(1)+"px at "+cx.toFixed(1)+"px "+cy.toFixed(1)+"px)";
   /* Schrift über der Erde dunkel (wie Inversion Circle); folgt dem Auflösen, damit sie im Loch wieder hell ist */
-  if(lo>0)c="circle("+R.toFixed(1)+"px at "+cx.toFixed(1)+"px "+cy.toFixed(1)+"px)";
-  var cs=orig.style.cssText.replace(/clip-path:[^;]*;?/g,"");if(inv.__cs!==cs){inv.__cs=cs;inv.style.cssText=cs}
+  
+  var cs=orig.style.cssText.replace(/clip-path:[^;]*;?/g,"").replace(/opacity:[^;]*;?/g,"");if(inv.__cs!==cs){inv.__cs=cs;inv.style.cssText=cs;inv.__o=null;altC=""}var io=(op).toFixed(3);if(inv.__o!==io){inv.__o=io;inv.style.setProperty("opacity",io)}
   if(c!==altC||inv.style.clipPath===""){altC=c;inv.style.clipPath=c;inv.style.webkitClipPath=c}
-  inv.style.webkitMaskImage=lo>0?maskAuf(lo,cx,cy,R):"none";inv.style.maskImage=inv.style.webkitMaskImage}
+  }
  if(R<2||op<=0){wrap.style.visibility="hidden";return}
  wrap.style.visibility="visible";wrap.style.opacity=op.toFixed(3);
  window.__sternPunkt={x:cx+hr.left,y:cy+hr.top};

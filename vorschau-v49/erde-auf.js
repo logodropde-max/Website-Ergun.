@@ -1,6 +1,6 @@
 /* v49f: Erde wie Vorlage „Inversion Circle Scroll Animation“: Phase 1 steigt sie von unten in die Mitte (macht das Bundle, Power4 InOut),
    Phase 2 wächst sie immer schneller (ease-in², wie die Vorlage), bis sie das ganze Bild füllt – die Schrift in ihr wird dunkel (Ebene .ic-inv in erde.js).
-   Phase 3 (neu, Emres Wunsch): erst wenn sie das Bild füllt, verliert sie weich ihr Innenleben, dahinter Sterne und Formular. */
+   Ihre Farbe geht dabei unmerklich ins All über (kein Loch, kein Rand); danach erscheint das Formular auf den Sternen. */
 (function(){
   var q=function(s){return document.querySelector(s)};
   function k(v){return v<0?0:v>1?1:v}
@@ -16,8 +16,10 @@
       var ziel=Math.min(Math.max(vw,vh)*1.4,weit*1.3),e=p2*p2,r=p2<=0?0:r0+(ziel-r0)*e;
       hero.style.setProperty('--auf-r',(r*.995).toFixed(1)+'px');
       hero.style.setProperty('--auf-x',cx.toFixed(1)+'px');hero.style.setProperty('--auf-y',cy.toFixed(1)+'px');
-      hero.style.setProperty('--auf-e',e.toFixed(4));hero.style.setProperty('--auf-l',p3.toFixed(4));
-      var of=p3>.55?'1':'0';if(hero.dataset.offen!==of)hero.dataset.offen=of;
+      /* Farbe wechselt unmerklich: die Erde geht beim Wachsen weich ins All über, ganz durchsichtig genau wenn sie das Bild füllt */
+      var f=p2<=.4?0:p2>=1?1:(function(t){return t*t*(3-2*t)})((p2-.4)/.6);
+      hero.style.setProperty('--auf-e',e.toFixed(4));hero.style.setProperty('--auf-f',f.toFixed(4));hero.style.setProperty('--auf-l',f.toFixed(4));
+      var of=p3>.3?'1':'0';if(hero.dataset.offen!==of)hero.dataset.offen=of;
     }
     requestAnimationFrame(lauf);
   }
