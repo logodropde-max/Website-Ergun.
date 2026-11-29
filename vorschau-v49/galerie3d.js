@@ -6,7 +6,7 @@
    Noch 10 Platzhalter – Emres 21st-Vorlagen kommen später (PROJEKTE: titel, url, bild). */
 (function(){
 var PROJEKTE=(window.__arbeiten||[]).map(function(a){return{titel:a.titel,url:a.url,bild:a.bild}});/* v50w: die 6 Beispielseiten statt Platzhalter */
-var R=9,N_TEIL=1500,BILD=1.6;
+var R=9,N_TEIL=1500,BILD=1.6,BB=2.1,BH=1.3125;/* v50x: Bilder im Format der Vorschauen (16:10) */
 function m4(){return new Float32Array(16)}
 function persp(f,a,n,fa){var t=1/Math.tan(f/2),m=m4();m[0]=t/a;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m}
 function mul(a,b){var o=m4();for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
@@ -22,9 +22,9 @@ function platzBild(i){var c=document.createElement("canvas");c.width=c.height=51
 var sec,cv,gl,pT,pB,bufT,bufB,texs=[],vb,winkel=0,altW=0,altH=0,dpr=1,VP=null,quads=[],start=performance.now();
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o}
 function prog(v,f){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p}
-var welt=null,offen=false,yaw=0,pitch=.08,dist=14.2,ziehen=null,bewegt=0;
+var welt=null,offen=false,yaw=0,yawZ=0,yawV=0,pitch=.08,pitchZ=.08,dist=14.2,ziehen=null,bewegt=0,NQ=0;
 function bau(){if(gl)return true;welt=document.createElement("div");welt.className="welt";welt.setAttribute("role","dialog");welt.setAttribute("aria-label","Unsere Arbeiten in 3D");
- welt.innerHTML='<p class="welt-kopf">Unsere Arbeiten</p><p class="welt-hinweis">Ziehen zum Umschauen · Projekt antippen</p><button type="button" class="welt-zu">Zurück ✕</button>';
+ welt.innerHTML='<p class="welt-kopf">Unsere Arbeiten</p><p class="welt-hinweis">Ziehen zum Umschauen · Arbeit antippen</p><button type="button" class="welt-zu">Zurück ✕</button>';
  cv=document.createElement("canvas");cv.className="welt-cv";welt.insertBefore(cv,welt.firstChild);document.body.appendChild(welt);
  welt.querySelector(".welt-zu").addEventListener("click",schliesseWelt);
  gl=cv.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return true;
@@ -35,22 +35,23 @@ function bau(){if(gl)return true;welt=document.createElement("div");welt.classNa
  pT=prog("attribute vec3 p;attribute float s;attribute vec3 c;uniform mat4 M;uniform float k;varying vec3 vc;void main(){gl_Position=M*vec4(p,1.);gl_PointSize=max(2.2*1.0,s*k/gl_Position.w);vc=c;}",
   "precision mediump float;varying vec3 vc;void main(){vec2 q=gl_PointCoord-.5;float r=length(q);if(r>.5)discard;gl_FragColor=vec4(vc,smoothstep(.5,.25,r));}");
  /* Bilder im Ring, nach außen gerichtet */
- var n=PROJEKTE.length,v=[];quads=[];
- for(var j=0;j<n;j++){var a=j/n*Math.PI*2,x=R*Math.cos(a),z=R*Math.sin(a),ox=Math.cos(a),oz=Math.sin(a),tx=-oz,tz=ox,h=BILD/2;
-  var P=[[x-tx*h,-h,z-tz*h],[x+tx*h,-h,z+tz*h],[x+tx*h,h,z+tz*h],[x-tx*h,h,z-tz*h]];quads.push({P:P,n:[ox,0,oz],c:[x,0,z]});
+ var n=PROJEKTE.length,v=[];quads=[];NQ=n*Math.max(1,Math.ceil(18/n));/* wie die Vorlage: Ring voll, Arbeiten wiederholen sich */
+ for(var j=0;j<NQ;j++){var a=j/NQ*Math.PI*2,x=R*Math.cos(a),z=R*Math.sin(a),ox=Math.cos(a),oz=Math.sin(a),tx=-oz,tz=ox,h=BB/2,hv=BH/2;
+  var P=[[x-tx*h,-hv,z-tz*h],[x+tx*h,-hv,z+tz*h],[x+tx*h,hv,z+tz*h],[x-tx*h,hv,z-tz*h]];quads.push({P:P,n:[ox,0,oz],c:[x,0,z],a:a,ph:j*1.7});
   [[0,1,1],[1,0,1],[2,0,0],[0,1,1],[2,0,0],[3,1,0]].forEach(function(e){var q=P[e[0]];v.push(q[0],q[1],q[2],e[1],e[2])})}
  bufB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
- pB=prog("attribute vec3 p;attribute vec2 u;uniform mat4 M;varying vec2 vu;void main(){gl_Position=M*vec4(p,1.);vu=u;}",
+ pB=prog("attribute vec3 p;attribute vec2 u;uniform mat4 M;uniform float dy;varying vec2 vu;void main(){gl_Position=M*vec4(p+vec3(0.,dy,0.),1.);vu=u;}",
   "precision mediump float;uniform sampler2D t;uniform float hv;varying vec2 vu;void main(){vec4 c=texture2D(t,vu);gl_FragColor=vec4(c.rgb*(1.+hv*.25),1.);}");
  PROJEKTE.forEach(function(pr,i){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,platzBild(i));
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);texs.push(t);
   if(pr.bild){var im=new Image();im.onload=function(){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)};im.src=pr.bild}});
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
- cv.addEventListener("pointerdown",function(e){ziehen={x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch};bewegt=0;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointerdown",function(e){ziehen={x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch,lx:e.clientX,lt:performance.now()};yawV=0;bewegt=0;cv.setPointerCapture(e.pointerId)});
  cv.addEventListener("pointermove",function(e){if(ziehen){var dx=e.clientX-ziehen.x,dy=e.clientY-ziehen.y;bewegt=Math.max(bewegt,Math.hypot(dx,dy));
-   yaw=ziehen.yaw+dx*.005;pitch=Math.max(-.22,Math.min(.38,ziehen.pitch+dy*.003))}
+   yaw=yawZ=ziehen.yaw+dx*.005;pitch=pitchZ=Math.max(-.22,Math.min(.38,ziehen.pitch+dy*.003));var tn=performance.now();yawV=yawV*.6+((e.clientX-ziehen.lx)*.005/Math.max(8,tn-ziehen.lt))*16*.4;ziehen.lx=e.clientX;ziehen.lt=tn}
   hover=treffer(e.clientX,e.clientY);cv.style.cursor=ziehen&&bewegt>6?"grabbing":hover>=0?"pointer":"grab"});
- cv.addEventListener("pointerup",function(e){var war=ziehen;ziehen=null;if(war&&bewegt<7){var i=treffer(e.clientX,e.clientY);if(i>=0)oeffne(i,e.clientX,e.clientY)}});
+ cv.addEventListener("pointerup",function(e){var war=ziehen;ziehen=null;if(war&&bewegt<7){yawV=0;var i=treffer(e.clientX,e.clientY);if(i>=0){var pi=i%PROJEKTE.length;dreheZu(i);if(window.__linse)setTimeout(function(){window.__linse.auf(pi)},380);else oeffne(pi,e.clientX,e.clientY)}}});/* v50x: Arbeit antippen dreht sie nach vorn und öffnet das Linsen-Karussell */
+ cv.addEventListener("pointercancel",function(){ziehen=null});
  cv.addEventListener("pointerleave",function(){hover=-1});
  cv.addEventListener("wheel",function(e){e.preventDefault();dist=Math.max(11,Math.min(18,dist+e.deltaY*.01))},{passive:false});
  return true}
@@ -59,7 +60,8 @@ function treffer(x,y){var r=cv.getBoundingClientRect(),px=x-r.left,py=y-r.top,be
  sichtQ.forEach(function(q,i){if(!q)return;var c=q.s,inn=true;for(var k=0;k<4;k++){var a=c[k],b=c[(k+1)%4];if(((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))*q.dir<0){inn=false;break}}if(inn&&q.z<bz){bz=q.z;best=i}});return best}
 function zeichne(now){requestAnimationFrame(zeichne);if(!offen||!gl)return;
  if(cv.clientWidth!==altW||cv.clientHeight!==altH){altW=cv.clientWidth;altH=cv.clientHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=altW*dpr;cv.height=altH*dpr;gl.viewport(0,0,cv.width,cv.height)}
- winkel=(now-start)*0.0005*0.06+yaw;
+ if(!ziehen){if(Math.abs(yawV)>.00005){yawZ+=yawV;yawV*=.94}yaw+=(yawZ-yaw)*.08;pitch+=(pitchZ-pitch)*.08}
+ winkel=(now-start)*0.0005*0.06+yaw;var zt=(now-start)/1000;
  var asp=altW/Math.max(1,altH),dd=dist*(asp<.8?1.45:1),cam=[-dd*Math.cos(pitch)*.7071,dd*Math.sin(pitch)+1.5,dd*Math.cos(pitch)*.7071];
  var Pm=persp(50*Math.PI/180,asp,.1,100),V=look(cam,[0,0,0],[0,1,0]),Mo=rotY(winkel),M=mul(Pm,mul(V,Mo));
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -70,13 +72,13 @@ function zeichne(now){requestAnimationFrame(zeichne);if(!offen||!gl)return;
  gl.disableVertexAttribArray(ls);gl.disableVertexAttribArray(lc);
  gl.useProgram(pB);gl.bindBuffer(gl.ARRAY_BUFFER,bufB);var bp=gl.getAttribLocation(pB,"p"),bu=gl.getAttribLocation(pB,"u");gl.enableVertexAttribArray(bp);gl.enableVertexAttribArray(bu);
  gl.vertexAttribPointer(bp,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bu,2,gl.FLOAT,false,20,12);gl.uniformMatrix4fv(gl.getUniformLocation(pB,"M"),false,M);
- var uh=gl.getUniformLocation(pB,"hv");gl.activeTexture(gl.TEXTURE0);gl.uniform1i(gl.getUniformLocation(pB,"t"),0);
- for(var i=0;i<quads.length;i++){gl.bindTexture(gl.TEXTURE_2D,texs[i]);gl.uniform1f(uh,i===hover?1:0);gl.drawArrays(gl.TRIANGLES,i*6,6)}
+ var uh=gl.getUniformLocation(pB,"hv"),udy=gl.getUniformLocation(pB,"dy");gl.activeTexture(gl.TEXTURE0);gl.uniform1i(gl.getUniformLocation(pB,"t"),0);
+ for(var i=0;i<quads.length;i++){gl.bindTexture(gl.TEXTURE_2D,texs[i%texs.length]);gl.uniform1f(uh,i===hover?1:0);gl.uniform1f(udy,Math.sin(zt*.7+quads[i].ph)*.16);gl.drawArrays(gl.TRIANGLES,i*6,6)}/* schwebt sanft auf und ab */
  gl.disableVertexAttribArray(bu);
  /* Bildschirm-Ecken für das Antippen (nur vorne liegende Bilder) */
  var MV=mul(V,Mo);sichtQ=quads.map(function(q){var c=xf(MV,q.c),nn=[Mo[0]*q.n[0]+Mo[8]*q.n[2],0,Mo[2]*q.n[0]+Mo[10]*q.n[2]],cw=[q.c[0]*Mo[0]+q.c[2]*Mo[8],0,q.c[0]*Mo[2]+q.c[2]*Mo[10]],
   zu=[cam[0]-cw[0],cam[1],cam[2]-cw[2]],dot=nn[0]*zu[0]+nn[2]*zu[2];if(dot<=0)return null;
-  var s=q.P.map(function(pp){var t=xf(M,pp);return[(t[0]*.5+.5)*altW,(1-(t[1]*.5+.5))*altH]});
+  var bob=Math.sin(zt*.7+q.ph)*.16,s=q.P.map(function(pp){var t=xf(M,[pp[0],pp[1]+bob,pp[2]]);return[(t[0]*.5+.5)*altW,(1-(t[1]*.5+.5))*altH]});
   var ar=0;for(var k2=0;k2<4;k2++){var a=s[k2],b=s[(k2+1)%4];ar+=a[0]*b[1]-b[0]*a[1]}return{s:s,z:-c[2],dir:ar>0?1:-1}})}
 /* Öffnen: wächst vom angetippten Bild auf Vollbild, Ladeanimation, dann scrollbar */
 var ov=null;
@@ -95,9 +97,11 @@ function oeffne(i,x,y){var pr=PROJEKTE[i];if(ov)ov.remove();ov=document.createEl
  function esc(e){if(e.key==="Escape")zu()}
  ov.querySelector("button").addEventListener("click",zu);addEventListener("keydown",esc)}
 requestAnimationFrame(zeichne);
-function oeffneWelt(){if(!bau())return;if(!gl){return}offen=true;welt.classList.add("an");document.documentElement.classList.add("gal-offen");addEventListener("keydown",escW)}
+function oeffneWelt(i){if(!bau())return;if(!gl){if(window.__linse)window.__linse.auf(i||0);return}offen=true;if(typeof i==="number"){dreheZu(i);yaw=yawZ-.9}welt.classList.add("an");document.documentElement.classList.add("gal-offen");addEventListener("keydown",escW)}
 function schliesseWelt(){offen=false;welt.classList.remove("an");document.documentElement.classList.remove("gal-offen");removeEventListener("keydown",escW)}
-function escW(e){if(e.key==="Escape"&&!ov)schliesseWelt()}
+function escW(e){if(e.key==="Escape"&&!ov&&!document.documentElement.classList.contains("ln-offen"))schliesseWelt()}
+/* Kamera steht bei 135°: Bild j kommt nach vorn, wenn winkel = a − 135° */
+function dreheZu(j){if(!quads[j])return;var auto=(performance.now()-start)*0.0005*0.06,w=quads[j].a-Math.PI*.75-auto,d=w-yawZ;d=Math.atan2(Math.sin(d),Math.cos(d));yawZ+=d;yawV=0;pitchZ=.06}
 /* v49w: Startbildschirm nach Vorlage „Portfolio Gallery“ (21st): Titel, Knopf mit Pfeil, Karten schräg hintereinander (rotateY −45°, in der Mitte am höchsten),
    Hover hebt eine Karte an. Antippen (Karte oder Knopf) öffnet dahinter die 3D-Galaxie. Auf dem Handy läuft die Reihe als Laufband. */
 var pg=null;
@@ -109,12 +113,12 @@ function portfolio(){var sec=document.querySelector("section.gal");if(!sec)retur
  var reihe=pg.querySelector(".pg-reihe"),lauf=pg.querySelector(".pg-lauf"),n=PROJEKTE.length,mid=Math.floor(n/2),karten=[];
  function karte(i){var d=document.createElement("button");d.type="button";d.className="pg-karte";d.setAttribute("aria-label",PROJEKTE[i].titel+" ansehen");
   var inn=document.createElement("div");inn.className="pg-bild";var c;if(PROJEKTE[i].bild){c=document.createElement("img");c.src=PROJEKTE[i].bild;c.alt="";c.loading="lazy"}else c=platzBild(i);inn.appendChild(c);d.appendChild(inn);
-  d.addEventListener("click",function(){if(window.__linse)window.__linse.auf(i);else oeffneWelt()});return d}/* v50w: öffnet das Linsen-Karussell an dieser Arbeit */
+  d.addEventListener("click",function(){oeffneWelt(i)});return d}/* v50x: öffnet das 3D-Museum, die angetippte Arbeit schwebt nach vorn */
  PROJEKTE.forEach(function(pr,i){var d=karte(i),st=120-Math.abs(i-mid)*20;d.style.zIndex=String(n-i);d.__st=st;d.style.transitionDelay=(i*.05)+"s";reihe.appendChild(d);karten.push(d);
   d.addEventListener("mouseenter",function(){karten.forEach(function(k){k.dataset.h=k===d?"an":"aus"})});
   d.addEventListener("mouseleave",function(){karten.forEach(function(k){delete k.dataset.h})})});
  for(var r=0;r<4;r++){var g=document.createElement("div");g.className="pg-gruppe";PROJEKTE.forEach(function(pr,i){g.appendChild(karte(i))});lauf.appendChild(g)}
- pg.querySelector(".pg-knopf").addEventListener("click",function(){if(window.__linse)window.__linse.auf(0);else oeffneWelt()});
+ pg.querySelector(".pg-knopf").addEventListener("click",function(){oeffneWelt(0)});
  function setz(){karten.forEach(function(k){var y=k.dataset.h==="an"?-120:k.dataset.h==="aus"?0:-k.__st;k.style.setProperty("--y",(pg.classList.contains("da")?y:200)+"px")})}
  pg.__setz=setz;setz();
  new MutationObserver(setz).observe(reihe,{attributes:true,subtree:true,attributeFilter:["data-h"]});
