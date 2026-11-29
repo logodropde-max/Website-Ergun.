@@ -1736,7 +1736,7 @@ body[data-sc="k"] .sc-hint i{background:linear-gradient(180deg,#26365a,rgba(38,5
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hj-scharf" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.55 0 -0.55 3.2 -0.55 0 -0.55 0" preserveAlpha="true"/></filter></svg>
 <div id="root"></div>
-<script src="ergun-berg.js?v=1795958687"></script>
+<script src="ergun-berg.js?v=1795959297"></script>
 <script src="erde-auf.js?v=6"></script>
 <style id="nebel-v31">
 /* Galerie auf dem Nebel (Vorlage Nebula), Punkt und große Kugel als kleiner Nebel in denselben Farben */
@@ -1921,9 +1921,10 @@ html body section.ic-hero.ic-hero.ic-hero.ic-hero{background:#020308!important}
 @media (max-width:520px){.kf h3{margin-bottom:16px}.kf-form{gap:9px}.kf-form textarea{min-height:64px}}
 </style>
 <script src="sterne.js?v=6" defer></script>
-<script src="ergun-portal.js?v=6" defer></script>
+<script src="pfau.js?v=2" defer></script>
+<script src="ergun-portal.js?v=7" defer></script>
 <script src="erde.js?v=9" defer></script>
-<script src="fusswort.js?v=3" defer></script>
+<script src="fusswort.js?v=4" defer></script>
 <script src="formular.js?v=1" defer></script>
 <style id="sterne-v48">
 /* v48: ein Sternenflug überall nach den Wolken, ERGUN. als Papier mit Fenstern, scharfe Erde, Formular auf den Sternen */
@@ -1950,7 +1951,7 @@ html body .ic-track.ic-track.ic-track,html body section.ic-hero.ic-hero.ic-hero.
 </style>
 <style id="all-v49">
 /* v49: Wolken länger, bei 100 % ganz weiß, erst dann ERGUN.; überall das All; Fußzeile mit großem ERGUN. voller Wolken */
-.mg{margin-top:calc(-12lvh - 125svh)!important}
+.mg{margin-top:calc(-12lvh - 117svh)!important}
 .ac-veil,.alto-voll .ac-veil{background:#fff!important}
 html body footer.ergun-jagd.ergun-jagd.ergun-jagd{z-index:8994!important;background:linear-gradient(180deg,rgba(2,3,8,0) 0,rgba(2,3,8,.55) 14%,#020308 30%)!important;--whf-bg:#020308!important;--whf-ink:#e6ecf7!important}
 /* v49i: Wild Hunt Footer im All – Gemälde taucht oben aus dem Dunkel auf (keine Kante), zerfällt unten in Pixel ins All, Fraktur-Wortmarke durch das Wolken-ERGUN. ersetzt */
@@ -1963,7 +1964,7 @@ html body footer.ergun-jagd .whf-word{display:none!important}
 html body footer.ergun-jagd .whf-tint{background:linear-gradient(to bottom,transparent 30%,rgba(2,3,8,.55) 70%)!important}
 /* v49j: nur die Kämpfer (freigestellt) direkt im All, ohne den Himmel des Gemäldes – keine Kante mehr; kühles Mondlicht von hinten, damit die dunklen Pferde sichtbar sind */
 html body footer.ergun-jagd .whf-picture img:not(.whf-cutout),html body footer.ergun-jagd .whf-tint{display:none!important}
-html body footer.ergun-jagd .whf-picture .whf-cutout{display:block!important;object-fit:contain!important;object-position:50% 55%!important;filter:brightness(1.18) saturate(.9) drop-shadow(0 0 2px rgba(190,210,255,.55)) drop-shadow(0 0 22px rgba(120,150,230,.35))!important}
+html body footer.ergun-jagd .whf-picture .whf-cutout{display:block!important;object-fit:contain!important;object-position:50% 60%!important;content:url(bilder/footer/reiter-breit.webp);filter:brightness(1.18) saturate(.9) drop-shadow(0 0 2px rgba(190,210,255,.55)) drop-shadow(0 0 22px rgba(120,150,230,.35))!important}
 .ergun-jagd .whf-foot{z-index:6}
 .ergun-jagd,.ergun-jagd a,.ergun-jagd .whf-legal,.ergun-jagd .whf-up,.ergun-jagd .whf-col h3,.ergun-jagd .whf-vert{color:rgba(230,236,247,.86)!important}
 .ergun-jagd a:hover{color:#fff!important}
@@ -1993,6 +1994,22 @@ html body .ic-hero .ic-dark.ic-inv,html body .ic-hero .ic-dark.ic-inv h2,html bo
 .lfw-ende .sc-hint{opacity:0!important;transition:opacity .4s}
 @media (prefers-reduced-motion: reduce){.lfw-wolke{animation:none;transition:none;clip-path:none}}
 
+</style>
+<style id="pfau-v49m">
+/* v49m: Wolken bis ~40 % (dann weiß), Pfau öffnet sein Rad bis 100 %, zittert, rauscht davon; dann ERGUN. und Punkt ins All. Kürzere Sterne-Strecke */
+.mg{height:calc(250svh)!important}
+.pfau{position:fixed;inset:0;z-index:9500;display:none;pointer-events:none}
+.pfau canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pfau-ecke{position:absolute;display:flex;flex-direction:column;gap:7px;font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#141c2b;opacity:0;transition:opacity .5s ease}
+.pfau[data-hud="1"] .pfau-ecke{opacity:1}
+.pfau[data-hud="1"] .pfau-tl{opacity:.62}
+.pfau-tl{left:clamp(18px,3vw,40px);top:clamp(70px,9vh,96px)}
+.pfau-tr{right:clamp(18px,3vw,40px);top:clamp(70px,9vh,96px);text-align:right;align-items:flex-end}
+.pfau-zahl{font-size:12px;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+.pfau-zahl small{font-size:9px;opacity:.55;margin-left:2px;letter-spacing:.1em}
+.pfau-regel{display:block;width:64px;height:1px;position:relative;overflow:hidden}
+.pfau-regel::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.25}
+.pfau-regel i{position:absolute;left:0;top:0;bottom:0;width:100%;background:currentColor;transform-origin:left;transform:scaleX(var(--ppl-p,0))}
 </style>
 </body>
 </html>

@@ -21,4 +21,4 @@ function bau(){var f=document.querySelector("footer.ergun-jagd");if(!f)return fa
   f.addEventListener("pointermove",function(e){var r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;cancelAnimationFrame(raf);
    raf=requestAnimationFrame(function(){w.style.setProperty("--lfw-px",(-x*18).toFixed(1)+"px");w.style.setProperty("--lfw-py",(-y*12).toFixed(1)+"px")})})}
  return true}
-(function warte(){if(!bau())setTimeout(warte,500)})()})();
+(function warte(){if(!bau())setTimeout(warte,500);else{var c=document.querySelector("footer.ergun-jagd .whf-cutout");if(c&&c.getAttribute("src").indexOf("reiter-breit")<0)c.src="bilder/footer/reiter-breit.webp"}})()})();
