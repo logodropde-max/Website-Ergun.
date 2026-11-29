@@ -20,7 +20,7 @@
       /* Farbe wechselt unmerklich: die Erde geht beim Wachsen weich ins All über, ganz durchsichtig genau wenn sie das Bild füllt */
       var f=sm2(p3/.6);
       hero.style.setProperty('--auf-e',e.toFixed(4));hero.style.setProperty('--auf-f',f.toFixed(4));hero.style.setProperty('--auf-l',f.toFixed(4));
-      var of=p3>.55?'1':'0';if(hero.dataset.offen!==of)hero.dataset.offen=of;
+      var of='0';/* v49o: kein Formular mehr in der Erde – Kontakt kommt ganz unten */if(hero.dataset.offen!==of)hero.dataset.offen=of;
     }
     requestAnimationFrame(lauf);
   }

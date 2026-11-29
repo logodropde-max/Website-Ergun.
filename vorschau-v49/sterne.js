@@ -9,7 +9,7 @@ function lauf(z){requestAnimationFrame(lauf);
  if(!cv.parentNode){var ziel0=document.querySelector(".ergun-schluss");if(!ziel0)return;ziel0.insertBefore(cv,ziel0.firstChild)}
  var mg=document.querySelector(".mg"),tr=document.querySelector(".ic-track");if(!mg||!tr)return;
  var vh=innerHeight,m=mg.getBoundingClientRect(),t=tr.getBoundingClientRect();
- var an=k((-m.top+vh*.02)/(vh*.08)),aus=k((vh*.95-t.bottom)/(vh*.5)),op=an;/* v49: Sterne bleiben bis ganz unten (auch hinter der Fußzeile) */
+ var an=k((-m.top+vh*.02)/(vh*.08)),aus=k((vh*.95-t.bottom)/(vh*.5)),op=Math.max(an,window.__sterneTor||0);/* v49p: der Kreis des Pfaus öffnet direkt die Galaxie *//* v49: Sterne bleiben bis ganz unten (auch hinter der Fußzeile) */
  cv.style.opacity=op.toFixed(3);if(op<=0){altY=scrollY;letzt=0;return}
  var d=Math.min(1.5,devicePixelRatio||1),W=Math.round(innerWidth*d),H=Math.round(vh*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  var dt=letzt?Math.min(50,z-letzt):16;letzt=z;schub+=(Math.min(3,Math.abs(scrollY-altY)/40)-schub)*.08;altY=scrollY;

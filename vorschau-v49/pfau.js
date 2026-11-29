@@ -830,16 +830,16 @@ function paintBird(c, px, noise, rng, dark) {
         rowCache = [];
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
-        const textH = Math.min(70, h * 0.08), top = Math.max(10, h * 0.03), avail = Math.max(120, h - textH - top);
+        const textH = Math.min(170, h * 0.2), top = Math.max(10, h * 0.03), avail = Math.max(120, h - textH - top);
         const R = Math.min(avail / 1.62, (w / 2) * 1.02);
         r0 = R / PPL_REACH;
         cx = w / 2;
         cy = top + R + Math.max(0, (avail - R * 1.62) * 0.62);
         const pb = Math.max(18, Math.min(48, h * 0.045));
         root.style.setProperty("--ppl-poster-bottom", pb + "px");
-        textCy = 0;
-        textRx = 0;
-        textRy = 0;
+        textCy = h - pb - textH * 0.5;
+        textRx = Math.min(w * 0.42, 420);
+        textRy = textH * 0.62;
         paper = document.createElement("canvas");
         paper.width = canvas.width;
         paper.height = canvas.height;
@@ -881,8 +881,12 @@ function paintBird(c, px, noise, rng, dark) {
         const tr = document.createElement("div");
         tr.className = "pfau-ecke pfau-tr";
         tr.innerHTML = '<span class="pfau-zahl">000<small>%</small></span>';
+        const poster = document.createElement("div");
+        poster.className = "pfau-poster";
+        poster.innerHTML = '<p class="pfau-titel">' + "ERGUN.".split("").map((c, i) => '<span style="--i:' + i + '">' + c + "</span>").join("") + '</p><p class="pfau-sub">WEBDESIGN</p>';
         root.appendChild(tl);
         root.appendChild(tr);
+        root.appendChild(poster);
         document.body.appendChild(root);
         zahl = tr.querySelector(".pfau-zahl");
         regel = tl.querySelector(".pfau-regel i");
@@ -919,6 +923,7 @@ function paintBird(c, px, noise, rng, dark) {
         /* Hero-Zeit: Weiß ab ~2,6 (= 40 %), Rad öffnet bis 5,0 (= 100 %), Zittern 5,0–5,4, dann rauscht das Rad davon bis 6,2 */
         const pT = k01((t - 2.6) / 2.4), hT = k01((t - 5.0) / 0.4), gT = k01((t - 5.4) / 0.8);
         const sicht = t > 2.25 && gT < 1 && t < 6.9;
+        window.__sterneTor = gT >= 1 ? 1 : gT > 0 ? 1 : 0;
         root.style.display = sicht ? "block" : "none";
         if (!sicht)
             return;
@@ -929,6 +934,7 @@ function paintBird(c, px, noise, rng, dark) {
             regel.style.setProperty("--ppl-p", String(pct / 100));
         }
         root.dataset.hud = t > 2.45 && gT <= 0.02 ? "1" : "0";
+        root.dataset.bereit = t > 2.9 ? "1" : "0";
         if (!gebaut) {
             gebaut = true;
             paintAll();
@@ -953,7 +959,10 @@ function paintBird(c, px, noise, rng, dark) {
         const rattleEnv = reduced ? 0 : pplSmooth(0, 0.15, hS) * (1 - pplSmooth(0.55, 1, hS));
         const sweepK = hS <= 0 ? -1 : gS > 0 ? 1 : pplSmooth(0.3, 0.95, hS);
         const m = gate ? "radial-gradient(circle at " + cx + "px " + cy + "px, transparent " + Math.max(0, gate.hole - 1) + "px, #000 " + (gate.hole + 1) + "px)" : "none";
-        root.style.opacity = String(1 - pplSmooth(0.55, 1, gS));
+        root.dataset.tor = gS > 0.02 ? "1" : "0";
+        window.__sterneTor = gS > 0.001 ? 1 : 0;
+        if (gS > 0.001)
+            window.__sternPunkt = { x: cx, y: cy };
         if (root.dataset.m !== m) {
             root.dataset.m = m;
             root.style.setProperty("-webkit-mask-image", m);

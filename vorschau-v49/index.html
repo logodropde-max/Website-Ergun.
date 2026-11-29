@@ -1737,7 +1737,7 @@ body[data-sc="k"] .sc-hint i{background:linear-gradient(180deg,#26365a,rgba(38,5
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hj-scharf" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.55 0 -0.55 3.2 -0.55 0 -0.55 0" preserveAlpha="true"/></filter></svg>
 <div id="root"></div>
 <script src="ergun-berg.js?v=1795959297"></script>
-<script src="erde-auf.js?v=7"></script>
+<script src="erde-auf.js?v=8"></script>
 <style id="nebel-v31">
 /* Galerie auf dem Nebel (Vorlage Nebula), Punkt und große Kugel als kleiner Nebel in denselben Farben */
 .mg-himmel,.hj-root .mg-himmel{background:#1a0b2e!important}
@@ -1920,12 +1920,12 @@ html body section.ic-hero.ic-hero.ic-hero.ic-hero{background:#020308!important}
 .kf.gesendet .kf-form{display:none}
 @media (max-width:520px){.kf h3{margin-bottom:16px}.kf-form{gap:9px}.kf-form textarea{min-height:64px}}
 </style>
-<script src="sterne.js?v=6" defer></script>
-<script src="pfau.js?v=2" defer></script>
-<script src="ergun-portal.js?v=7" defer></script>
+<script src="sterne.js?v=7" defer></script>
+<script src="pfau.js?v=3" defer></script>
 <script src="erde.js?v=10" defer></script>
 <script src="fusswort.js?v=4" defer></script>
-<script src="formular.js?v=1" defer></script>
+<script src="abschluss.js?v=1" defer></script>
+<script src="galerie3d.js?v=1" defer></script>
 <style id="sterne-v48">
 /* v48: ein Sternenflug überall nach den Wolken, ERGUN. als Papier mit Fenstern, scharfe Erde, Formular auf den Sternen */
 .sterne-cv{position:fixed;inset:0;width:100%;height:100%;z-index:8990;pointer-events:none;opacity:0;display:block}
@@ -1997,7 +1997,8 @@ html body .ic-hero .ic-dark.ic-inv,html body .ic-hero .ic-dark.ic-inv h2,html bo
 </style>
 <style id="pfau-v49m">
 /* v49m: Wolken bis ~40 % (dann weiß), Pfau öffnet sein Rad bis 100 %, zittert, rauscht davon; dann ERGUN. und Punkt ins All. Kürzere Sterne-Strecke */
-.mg{height:calc(250svh)!important}
+.mg{height:calc(70svh)!important}
+.ep-papier{display:none!important}
 .pfau{position:fixed;inset:0;z-index:9500;display:none;pointer-events:none}
 .pfau canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pfau-ecke{position:absolute;display:flex;flex-direction:column;gap:7px;font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#141c2b;opacity:0;transition:opacity .5s ease}
@@ -2009,7 +2010,88 @@ html body .ic-hero .ic-dark.ic-inv,html body .ic-hero .ic-dark.ic-inv h2,html bo
 .pfau-zahl small{font-size:9px;opacity:.55;margin-left:2px;letter-spacing:.1em}
 .pfau-regel{display:block;width:64px;height:1px;position:relative;overflow:hidden}
 .pfau-regel::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.25}
+.pfau-poster{position:absolute;left:0;right:0;bottom:var(--ppl-poster-bottom,28px);text-align:center;display:flex;flex-direction:column;align-items:center;transition:opacity .45s ease,transform .7s cubic-bezier(.2,.7,.1,1)}
+.pfau-titel{margin:0;font-family:"Bodoni Moda",Didot,"Bodoni 72",HjSerif,"Playfair Display",Georgia,serif;font-weight:700;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:.015em;color:#141c2b;white-space:nowrap}
+.pfau-titel span{display:inline-block;opacity:0;transform:translateY(.42em);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.75,.1,1);transition-delay:calc(var(--i) * 55ms)}
+.pfau-sub{margin:10px 0 0;font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.55em;text-indent:.55em;color:#141c2b;opacity:0;transition:opacity .9s ease .4s}
+.pfau[data-bereit="1"] .pfau-titel span{opacity:1;transform:none}
+.pfau[data-bereit="1"] .pfau-sub{opacity:.8}
+.pfau[data-tor="1"] .pfau-poster,.pfau[data-tor="1"] .pfau-ecke{opacity:0!important}
 .pfau-regel i{position:absolute;left:0;top:0;bottom:0;width:100%;background:currentColor;transform-origin:left;transform:scaleX(var(--ppl-p,0))}
+</style>
+<style id="abschluss-v49o">
+/* v49o: Galerie mit 10 Platzhaltern, Kontakt mit Nachricht oder Termin, beides im All */
+.gal,.kt{position:relative;z-index:8993;color:#eef2fa;font-family:HjSans,"Inter Tight",Inter,system-ui,sans-serif}
+.gal{height:340svh}
+.gal-buehne{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.gal-kopf{padding:0 clamp(20px,5vw,72px);margin-bottom:clamp(20px,4vh,44px)}
+.gal-k,.kt-k{margin:0 0 12px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:.6}
+.gal h2,.kt h2{margin:0;font-family:HjSerif,"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(36px,5.6vw,78px);line-height:1;letter-spacing:-.03em}
+.gal h2 em,.kt h2 em{font-style:italic}
+.gal-reihe{display:flex;gap:clamp(14px,2vw,28px);padding:0 clamp(20px,5vw,72px);will-change:transform}
+.gal-karte{flex:none;width:clamp(260px,34vw,520px);margin:0}
+.gal-bild{position:relative;aspect-ratio:4/3;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center}
+.gal-nr{position:absolute;left:18px;top:14px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.14em;opacity:.6}
+.gal-platz{font-size:12px;letter-spacing:.24em;text-transform:uppercase;opacity:.45}
+.gal-name{margin:12px 2px 0;font-size:14px;opacity:.8}
+.gal-hinweis{position:absolute;right:clamp(20px,5vw,72px);bottom:clamp(18px,4vh,36px);margin:0;font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.45}
+@media (max-width:720px){.gal-karte{width:76vw}}
+.kt{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:14vh 20px 10vh}
+.kt-innen{width:min(640px,100%);text-align:center}
+.kt-sub{margin:18px auto 0;max-width:30em;font-size:15px;line-height:1.55;opacity:.75}
+.kt-wege{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:32px}
+.kt-weg{display:inline-flex;align-items:center;gap:12px;font:inherit;font-size:16px;font-weight:600;color:#0c1220;background:#fff;border:0;border-radius:999px;padding:16px 22px 16px 26px;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
+.kt-weg svg,.kt-senden svg{width:20px;height:20px;transition:transform .25s ease}
+.kt-weg:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(140,170,255,.25)}
+.kt-weg:hover svg,.kt-senden:hover svg{transform:translateX(4px)}
+.kt-weg2{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.kt-weg.an{box-shadow:0 0 0 3px rgba(140,170,255,.55)}
+.kt-karte{margin:28px auto 0;text-align:left;display:grid;gap:12px;padding:22px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(10,14,28,.55);backdrop-filter:blur(6px)}
+.kt-karte[hidden]{display:none}
+.kt-schritt{margin:6px 0 0;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.65}
+.kt-schritt small{letter-spacing:.05em;text-transform:none;opacity:.8}
+.kt-tage,.kt-zeiten{display:flex;flex-wrap:wrap;gap:8px}
+.kt-tag,.kt-zeit{font:inherit;font-size:13px;color:#eef2fa;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:baseline}
+.kt-tag b{font-weight:700}
+.kt-tag.an,.kt-zeit.an{background:#fff;color:#0c1220;border-color:#fff}
+.kt-karte label{display:grid;gap:6px}
+.kt-karte label>span{font-size:12px;opacity:.65}
+.kt-karte input:not([type=checkbox]),.kt-karte textarea{font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;outline:none;resize:vertical}
+.kt-karte input:focus,.kt-karte textarea:focus{border-color:rgba(255,255,255,.55)}
+.kt-ok{display:flex!important;gap:10px;align-items:flex-start;font-size:12px;line-height:1.45;opacity:.8}
+.kt-ok input{margin-top:2px;accent-color:#fff}
+.kt-ok a{color:#fff}
+.kt-f{margin:0;min-height:1em;font-size:12.5px;color:#ffb4a8}
+.kt-f.ok{color:#bfe3c8}
+.kt-senden{justify-self:start;display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:15px;font-weight:600;color:#0c1220;background:#fff;border:0;border-radius:999px;padding:13px 20px;cursor:pointer}
+</style>
+<style id="galerie3d-v49o">
+.gal{height:300svh}
+.gal-buehne{justify-content:flex-start}
+.gal-kopf{position:relative;z-index:2;padding-top:clamp(70px,11vh,110px)}
+.gal-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+.gal-hinweis{z-index:2}
+.gal-ov{position:fixed;inset:0;z-index:20000;background:#0b0f1c;color:#eef2fa;transition:clip-path .65s cubic-bezier(.65,0,.2,1),opacity .45s ease;display:flex;flex-direction:column;font-family:HjSans,"Inter Tight",Inter,system-ui,sans-serif}
+.gal-ov.zu{opacity:0}
+.gal-ov-leiste{display:flex;align-items:center;gap:16px;padding:14px clamp(16px,3vw,28px);border-bottom:1px solid rgba(255,255,255,.1);font-size:13px;letter-spacing:.06em}
+.gal-ov-leiste span{flex:1;font-weight:600}
+.gal-ov-leiste a,.gal-ov-leiste button{font:inherit;color:#eef2fa;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none}
+.gal-ov-laden{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:16px;transition:opacity .4s ease}
+.gal-ov-punkt{width:10px;height:10px;border-radius:50%;background:#fff;animation:galpuls 1s ease-in-out infinite}
+@keyframes galpuls{50%{transform:scale(1.8);opacity:.5}}
+.gal-ov-balken{width:140px;height:2px;background:rgba(255,255,255,.15);overflow:hidden}
+.gal-ov-balken b{display:block;height:100%;width:100%;background:#fff;transform-origin:left;animation:galbalken 1.4s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes galbalken{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.gal-ov.geladen .gal-ov-laden{opacity:0;pointer-events:none}
+.gal-ov-inhalt{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;opacity:0;transition:opacity .5s ease}
+.gal-ov.geladen .gal-ov-inhalt{opacity:1}
+.gal-ov-inhalt iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.gal-ov-platz{max-width:760px;margin:0 auto;padding:12vh 24px 20vh}
+.gal-ov-nr{font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:.6}
+.gal-ov-platz h3{font-family:HjSerif,Georgia,serif;font-size:clamp(32px,5vw,60px);margin:10px 0 16px;line-height:1.05}
+.gal-ov-platz p{opacity:.75;line-height:1.6}
+.gal-ov-block{height:38vh;margin-top:24px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
+html.gal-offen,html.gal-offen body{overflow:hidden}
 </style>
 </body>
 </html>
