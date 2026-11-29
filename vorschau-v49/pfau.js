@@ -967,6 +967,7 @@ function paintBird(c, px, noise, rng, dark) {
         const mx = cx + (w / 2 - cx) * pplSmooth(0, 0.6, gS), my = cy + (h / 2 - cy) * pplSmooth(0, 0.6, gS), weich = gate ? Math.max(30, gate.hole * 0.35) : 0;
         const m = gate ? "radial-gradient(circle at " + mx.toFixed(1) + "px " + my.toFixed(1) + "px, transparent " + Math.max(0, gate.hole - weich).toFixed(1) + "px, #000 " + (gate.hole + 2).toFixed(1) + "px)" : "none";
         root.dataset.tor = gS > 0.02 ? "1" : "0";
+        root.style.opacity = String(1 - pplSmooth(0.2, 0.8, gS));
         window.__sterneTor = gS > 0.001 ? 1 : 0;
         if (gS > 0.001)
             window.__sternPunkt = { x: mx, y: my };
