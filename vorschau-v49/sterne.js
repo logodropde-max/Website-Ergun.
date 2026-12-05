@@ -30,7 +30,7 @@ function lauf(z){requestAnimationFrame(lauf);
  cv.style.opacity=op.toFixed(3);if(op<=0&&!window.__sterneTitel){altY=scrollY;letzt=0;return}
  var d=Math.min(1.25,devicePixelRatio||1),W=Math.round(innerWidth*d),H=Math.round(vh*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  var dt=letzt?Math.min(50,z-letzt):16;letzt=z;schub+=(Math.min(2,Math.abs(scrollY-altY)/45)-schub)*.1;/* v52: Tempo kommt vom Scrollen */altY=scrollY;
- var ziel=window.__sternPunkt||{x:innerWidth/2,y:vh/2};if(ox<0){ox=ziel.x*d;oy=ziel.y*d}ox+=(ziel.x*d-ox)*.12;oy+=(ziel.y*d-oy)*.12;
+ var ziel=(window.__sterneTitel&&window.__sternPunkt)||{x:innerWidth/2,y:vh/2};/* v55: im All ein fester Blickwinkel (Mitte), nur in ERGUN. und im Punkt folgt er dem Punkt */if(ox<0){ox=ziel.x*d;oy=ziel.y*d}ox+=(ziel.x*d-ox)*.12;oy+=(ziel.y*d-oy)*.12;
  var f=Math.max(W,H)*.55,sp=(.0006+.002*schub)*tempo()*dt/16;
  cx.fillStyle="#020308";cx.fillRect(0,0,W,H);
  var g=cx.createRadialGradient(ox,oy,0,ox,oy,Math.max(W,H)*.7);g.addColorStop(0,"rgba(30,50,110,.2)");g.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.lineCap="round";

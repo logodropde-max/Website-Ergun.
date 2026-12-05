@@ -834,10 +834,11 @@ function paintBird(c, px, noise, rng, dark) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
         const textH = Math.min(170, h * 0.2), top = Math.max(10, h * 0.03), avail = Math.max(120, h - textH - top);
-        const R = Math.min(avail / 1.62, (w / 2) * 1.02);
-        r0 = R / PPL_REACH;
+        /* v56: Rad füllt das ganze Bild – reicht bis in die Ecken, Mitte leicht unter der Bildmitte */
         cx = w / 2;
-        cy = top + R + Math.max(0, (avail - R * 1.62) * 0.62);
+        cy = h * 0.55;
+        const R = Math.hypot(w / 2, cy) * 1.0;
+        r0 = R / PPL_REACH;
         const pb = Math.max(18, Math.min(48, h * 0.045));
         root.style.setProperty("--ppl-poster-bottom", pb + "px");
         textCy = h - pb - textH * 0.5;
@@ -941,6 +942,17 @@ function paintBird(c, px, noise, rng, dark) {
     let tc = null;
     let plus = null;
     let tZeit = 0, mess = null;
+    /* v56: Ist ERGUN. fertig und man scrollt weiter, fliegt die Seite von allein in den Punkt (1,7 s), Eingaben sind solange gesperrt */
+    let flug = null, scharf = true, vorY = scrollY;
+    const sperre = (e) => { if (flug) e.preventDefault(); };
+    addEventListener("wheel", sperre, { passive: false });
+    addEventListener("touchmove", sperre, { passive: false });
+    addEventListener("keydown", (e) => { if (flug && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(e.key)) e.preventDefault(); });
+    function flugSchritt(now) {
+        const k = Math.min(1, (now - flug.t0) / flug.dauer), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        window.scrollTo({ top: flug.von + (flug.bis - flug.von) * e, behavior: "instant" });
+        if (k >= 1) flug = null;
+    }
     function titelSterne(al) {
         messeTitel();
         if (!buch.length)
@@ -1117,7 +1129,16 @@ function paintBird(c, px, noise, rng, dark) {
         const heroEl = document.querySelector(".ac-hero"), uPx = heroEl ? (heroEl.offsetHeight - innerHeight) / 7 : innerHeight * 0.43;
         /* v49w: Portal hat eigene Scrollstrecke (1,6 Bildschirme ab Zeit 5,3), damit man in Ruhe in die Buchstaben und den Punkt fliegt – wie im Glyph-Portal-Template */
         const gP = k01((scrollY - uPx * 5.3) / (innerHeight * 1.15)); /* v53: kurzer Weg in den Punkt */
-        const pT = k01((tp - 2.45) / 2.55), hT = k01((tp - 5.0) / 0.3), gT = k01((gP - 0.04) / 0.96);
+        if (flug) flugSchritt(now);
+        else {
+            if (gP <= 0.005) scharf = true;
+            if (scharf && t >= 5.3 && gP > 0.01 && gP < 0.9 && scrollY > vorY && !reduced) {
+                scharf = false;
+                flug = { t0: now, dauer: 1700, von: scrollY, bis: uPx * 5.3 + innerHeight * 1.15 + 4 };
+            }
+        }
+        vorY = scrollY;
+        const pT = k01((t - 2.6) / 2.4), hT = k01((t - 5.0) / 0.3) /* v54: Federn folgen dem Scrollen in beide Richtungen, erste Reihe erst kurz nach dem Pfau */, gT = k01((gP - 0.04) / 0.96);
         const sicht = t > 2.1 && gP < 1;
         const trk = document.querySelector(".ic-track");
         if (trk) {
