@@ -787,7 +787,7 @@ function paintBird(c, px, noise, rng, dark) {
     let lean = 0, leanT = 0, parX = 0, parY = 0, parXT = 0, parYT = 0, pointer = null;
     let pS = 0, hS = 0, gS = 0, gebaut = false, altW = 0, altH = 0, tMax = 0, elter = null;
     /* v52: mehr Scrollweg im Hero, damit der Pfau Feder für Feder mit dem Scrollen kommt */
-    (function () { const st = document.createElement("style"); st.textContent = "html body .ac-hero{height:calc(var(--h) * 5.6)!important}.pfau-titel span{transform:none!important;transition:none!important}.pfau .pfau-sub{transition:none!important;color:#0b0d12;font-size:11px;font-weight:600}"; document.head.appendChild(st);
+    (function () { const st = document.createElement("style"); st.textContent = "html body .ac-hero{height:calc(var(--h) * 5.1)!important}.pfau-titel span{transform:none!important;transition:none!important}.pfau .pfau-sub{transition:none!important;color:#0b0d12;font-size:11px;font-weight:600}"; document.head.appendChild(st);
         const auf = () => { try { window.ScrollTrigger && window.ScrollTrigger.refresh(); } catch (e) { } }; setTimeout(auf, 60); addEventListener("load", auf); })();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     function paintAll() {
@@ -829,7 +829,7 @@ function paintBird(c, px, noise, rng, dark) {
     function layout() {
         w = innerWidth;
         h = innerHeight;
-        dpr = Math.min(devicePixelRatio || 1, 2);
+        dpr = Math.min(devicePixelRatio || 1, 1.5); /* v53: weniger Pixel je Bild = flüssiger */
         rowCache = [];
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -940,7 +940,7 @@ function paintBird(c, px, noise, rng, dark) {
     /* v49v: „ERGUN.“ zeigt von Anfang an live das All – derselbe Sternenflug wie danach, nur in den Buchstaben */
     let tc = null;
     let plus = null;
-    let tZeit = 0;
+    let tZeit = 0, mess = null;
     function titelSterne(al) {
         messeTitel();
         if (!buch.length)
@@ -964,7 +964,7 @@ function paintBird(c, px, noise, rng, dark) {
         const fsz = parseFloat((buch[0].font.match(/([\d.]+)px/) || [0, "60"])[1]) || 60;
         /* v52: jeder Buchstabe steigt einzeln mit dem Scrollen hoch (statt Zeit-Animation) – sauber auf derselben Linie wie WEBDESIGN */
         buch.forEach((b, i) => {
-            const a = pplSmooth(2.7 + i * 0.07, 3.1 + i * 0.07, tZeit);
+            const a = pplSmooth(2.3 + i * 0.05, 2.62 + i * 0.05, tZeit); /* v53: ERGUN. kommt gleich mit dem Pfau */
             if (a <= 0.002) { b.a = 0; return; }
             b.a = a;
             if (b.dot)
@@ -1009,7 +1009,7 @@ function paintBird(c, px, noise, rng, dark) {
         /* v49y wie Vorlage „Glyph Portal“: erst wächst „ERGUN.“ gerade in die Bildmitte (groß, Buchstaben = Fenster ins All), dann Flug durch den Punkt */
         const fs = parseFloat((buch[0].font.match(/([\d.]+)px/) || [0, "60"])[1]) || 60;
         let x0 = 1e9, x1 = -1e9;
-        const mm = document.createElement("canvas").getContext("2d");
+        const mm = mess || (mess = document.createElement("canvas").getContext("2d"));
         for (const b of buch) {
             if (b.dot) {
                 x0 = Math.min(x0, F.x - F.r);
@@ -1022,9 +1022,9 @@ function paintBird(c, px, noise, rng, dark) {
         }
         const tcx = (x0 + x1) / 2, tcy = buch[0].base - fs * 0.34, Sb = Math.max(1, Math.min((w * 0.84) / Math.max(1, x1 - x0), (h * 0.34) / (fs * 0.75)));
         const ea = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
-        const a = ea(pplSmooth(0, 0.3, g)), s1 = 1 + (Sb - 1) * a, Cx = tcx + (w / 2 - tcx) * a, Cy = tcy + (h * 0.46 - tcy) * a;
+        const a = ea(pplSmooth(0, 0.22, g)), s1 = 1 + (Sb - 1) * a, Cx = tcx + (w / 2 - tcx) * a, Cy = tcy + (h * 0.46 - tcy) * a;
         const D1x = w / 2 + (F.x - tcx) * Sb, D1y = h * 0.46 + (F.y - tcy) * Sb, rB = F.r * Sb;
-        const Y = ea(pplSmooth(0.66, 1, g)), Zm = (Math.hypot(w, h) / (2 * rB)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
+        const Y = ea(pplSmooth(0.45, 1, g)), Zm = (Math.hypot(w, h) / (2 * rB)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
         const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), Px = D1x + (w / 2 - D1x) * J, Py = D1y + (h / 2 - D1y) * J;
         /* Bildschirmpunkt des Titels: erst T1 (Wachsen in die Mitte), danach Zoom Z um den Punkt */
         const T = (c) => { c.setTransform(dpr, 0, 0, dpr, 0, 0); if (Y > 0) {
@@ -1041,7 +1041,7 @@ function paintBird(c, px, noise, rng, dark) {
             root.appendChild(plus);
         }
         /* v50f: die Versprechen setzen sich nacheinander weich an ihren Platz rund um „ERGUN.“ und bleiben stehen, bis man in den Punkt fliegt */
-        const raus = pplSmooth(0.6, 0.68, g), wh = fs * s1 * 0.75, n = plus.children.length, A0 = 0.24, A1 = 0.56, st = (A1 - A0) / n, rand = Math.max(18, w * 0.06), schmal = w < 700;
+        const raus = pplSmooth(0.42, 0.5, g), wh = fs * s1 * 0.75, n = plus.children.length, A0 = 0.1, A1 = 0.38, st = (A1 - A0) / n, rand = Math.max(18, w * 0.06), schmal = w < 700;
         plus.style.top = "0px";
         plus.style.display = "block";
         const ziel = [
@@ -1074,7 +1074,7 @@ function paintBird(c, px, noise, rng, dark) {
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         /* Pfau wird nicht hochgezoomt (unscharf), er blendet beim Wachsen der Schrift weich aus */
-        const pa = 1 - pplSmooth(0, 0.26, g);
+        const pa = 1 - pplSmooth(0, 0.18, g);
         if (pa > 0.002) {
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.globalAlpha = pa;
@@ -1116,8 +1116,8 @@ function paintBird(c, px, noise, rng, dark) {
         /* Hero-Zeit: Weiß ab ~2,6 (= 40 %), Rad öffnet bis 5,0 (= 100 %), Zittern 5,0–5,4, dann rauscht das Rad davon bis 6,2 */
         const heroEl = document.querySelector(".ac-hero"), uPx = heroEl ? (heroEl.offsetHeight - innerHeight) / 7 : innerHeight * 0.43;
         /* v49w: Portal hat eigene Scrollstrecke (1,6 Bildschirme ab Zeit 5,3), damit man in Ruhe in die Buchstaben und den Punkt fliegt – wie im Glyph-Portal-Template */
-        const gP = k01((scrollY - uPx * 5.3) / (innerHeight * 2.4));
-        const pT = k01((tp - 2.45) / 2.55), hT = k01((tp - 5.0) / 0.3), gT = k01((gP - 0.16) / 0.84);
+        const gP = k01((scrollY - uPx * 5.3) / (innerHeight * 1.15)); /* v53: kurzer Weg in den Punkt */
+        const pT = k01((tp - 2.45) / 2.55), hT = k01((tp - 5.0) / 0.3), gT = k01((gP - 0.04) / 0.96);
         const sicht = t > 2.1 && gP < 1;
         const trk = document.querySelector(".ic-track");
         if (trk) {
@@ -1146,7 +1146,7 @@ function paintBird(c, px, noise, rng, dark) {
             return;
         pS += (pT - pS) * 0.18;
         hS += (hT - hS) * 0.2;
-        gS += (gT - gS) * 0.12;
+        gS += (gT - gS) * 0.16;
         if (Math.abs(pT - pS) < 0.0005)
             pS = pT;
         if (Math.abs(gT - gS) < 0.0005)
@@ -1162,7 +1162,7 @@ function paintBird(c, px, noise, rng, dark) {
         const rattleEnv = reduced ? 0 : pplSmooth(0, 0.15, hS) * (1 - pplSmooth(0, 0.35, gS)); /* v50n: bei 100 % wackelt er dauerhaft weiter, bis man in den Punkt fliegt */
         const sweepK = hS <= 0 ? -1 : gS > 0 ? 1 : pplSmooth(0.3, 0.95, hS);
         /* v49v: „ERGUN.“ unter dem Pfau wird zum Fenster: ab 5,3 sind die Buchstaben Löcher ins All, dann Flug durch den Punkt (wie Glyph Portal) */
-        const fen = t < 5.3 ? 0 : pplSmooth(0.02, 0.12, gP);
+        const fen = t < 5.3 ? 0 : pplSmooth(0.0, 0.06, gP);
         if (t >= 5.3 && root.parentElement !== document.body)
             document.body.appendChild(root);
         if (t < 5.3 && buehneRef && root.parentElement === document.body)
@@ -1277,7 +1277,7 @@ function paintBird(c, px, noise, rng, dark) {
         }
         ctx.globalAlpha = 1;
         tZeit = tp;
-        const tal = pplSmooth(2.7, 2.75, tp);
+        const tal = pplSmooth(2.3, 2.35, tp);
         window.__sterneTitel = tal > 0;
         if (fen > 0.001)
             fenster(fen, gS);
@@ -1286,7 +1286,7 @@ function paintBird(c, px, noise, rng, dark) {
         /* v49z: „WEBDESIGN“ verschwindet weich (Abstand wächst, wird unscharf) statt hart weg */
         const sub = root.querySelector(".pfau-sub");
         if (sub) {
-            const rein = pplSmooth(3.05, 3.5, tp), v = Math.max(pplSmooth(4.85, 5.3, t), fen);
+            const rein = pplSmooth(2.6, 2.95, tp), v = Math.max(pplSmooth(4.85, 5.3, t), fen);
             const ls = 0.55 + (1 - rein) * 0.5 + v * 0.6;
             sub.style.opacity = (0.9 * rein * (1 - v)).toFixed(3);
             sub.style.letterSpacing = ls.toFixed(3) + "em";
