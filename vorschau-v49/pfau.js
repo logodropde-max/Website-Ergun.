@@ -81,7 +81,7 @@ function pplRows(density, spread) {
 /** How far row `row` of `rows` has opened at progress p (0–1). Inner rows lead. */
 function pplOpen(p, row, rows) {
     const n = Math.max(1, rows);
-    const width = 0.4;
+    const width = 0.26; /* v52: Reihen öffnen nacheinander, jede braucht eigenes Scrollen */
     const start = n > 1 ? ((1 - width) * Math.max(0, Math.min(n - 1, row))) / (n - 1) : 0;
     return pplSmooth(start, start + width, p);
 }
@@ -785,7 +785,10 @@ function paintBird(c, px, noise, rng, dark) {
     let ringA, ringK, buehneRef = null, altRef = null, root, canvas, ctx, zahl, regel;
     let w = 1, h = 1, dpr = 1, cx = 0, cy = 0, r0 = 60, paper = null, textCy = 0, textRx = 0, textRy = 0;
     let lean = 0, leanT = 0, parX = 0, parY = 0, parXT = 0, parYT = 0, pointer = null;
-    let pS = 0, hS = 0, gS = 0, gebaut = false, altW = 0, altH = 0;
+    let pS = 0, hS = 0, gS = 0, gebaut = false, altW = 0, altH = 0, tMax = 0, elter = null;
+    /* v52: mehr Scrollweg im Hero, damit der Pfau Feder für Feder mit dem Scrollen kommt */
+    (function () { const st = document.createElement("style"); st.textContent = "html body .ac-hero{height:calc(var(--h) * 5.6)!important}.pfau-titel span{transform:none!important;transition:none!important}.pfau .pfau-sub{transition:none!important;color:#0b0d12;font-size:11px;font-weight:600}"; document.head.appendChild(st);
+        const auf = () => { try { window.ScrollTrigger && window.ScrollTrigger.refresh(); } catch (e) { } }; setTimeout(auf, 60); addEventListener("load", auf); })();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     function paintAll() {
         const want = Math.round(r0 * Math.max(1.5, dpr * 1.25));
@@ -937,6 +940,7 @@ function paintBird(c, px, noise, rng, dark) {
     /* v49v: „ERGUN.“ zeigt von Anfang an live das All – derselbe Sternenflug wie danach, nur in den Buchstaben */
     let tc = null;
     let plus = null;
+    let tZeit = 0;
     function titelSterne(al) {
         messeTitel();
         if (!buch.length)
@@ -957,18 +961,27 @@ function paintBird(c, px, noise, rng, dark) {
         t2.clearRect(0, 0, tc.width, tc.height);
         t2.setTransform(dpr, 0, 0, dpr, 0, 0);
         t2.fillStyle = "#000";
-        for (const b of buch) {
+        const fsz = parseFloat((buch[0].font.match(/([\d.]+)px/) || [0, "60"])[1]) || 60;
+        /* v52: jeder Buchstabe steigt einzeln mit dem Scrollen hoch (statt Zeit-Animation) – sauber auf derselben Linie wie WEBDESIGN */
+        buch.forEach((b, i) => {
+            const a = pplSmooth(2.7 + i * 0.07, 3.1 + i * 0.07, tZeit);
+            if (a <= 0.002) { b.a = 0; return; }
+            b.a = a;
             if (b.dot)
-                continue;
+                return;
+            t2.globalAlpha = a;
             t2.font = b.font;
             t2.textBaseline = "alphabetic";
-            t2.fillText(b.ch, b.x, b.base);
-        }
+            t2.fillText(b.ch, b.x, b.base + (1 - a) * fsz * 0.32);
+        });
+        t2.globalAlpha = 1;
         const P = buch.find((b) => b.dot);
-        if (P) {
+        if (P && P.a > 0) {
+            t2.globalAlpha = P.a;
             t2.beginPath();
-            t2.arc(P.cx, P.cy, Math.max(2, P.rr) * 1.02, 0, Math.PI * 2);
+            t2.arc(P.cx, P.cy + (1 - P.a) * fsz * 0.32, Math.max(2, P.rr) * 1.02, 0, Math.PI * 2);
             t2.fill();
+            t2.globalAlpha = 1;
         }
         t2.globalCompositeOperation = "source-in";
         t2.drawImage(sv, 0, 0, w, h);
@@ -1088,7 +1101,6 @@ function paintBird(c, px, noise, rng, dark) {
         ctx.globalCompositeOperation = "source-over";
         ctx.globalAlpha = 1;
     }
-    let tMax = 0;
     function frame(now) {
         requestAnimationFrame(frame);
         if (!root && !bau())
@@ -1099,13 +1111,13 @@ function paintBird(c, px, noise, rng, dark) {
             layout();
         }
         const t = window.__altoT || 0;
-        /* v50s: Aufgebautes bleibt beim Zurückscrollen stehen (Rad und Prozent laufen nicht rückwärts), erst ganz oben wieder von vorn */
-        if (scrollY < 5) tMax = t; else if (t > tMax) tMax = t;
+        if (scrollY < 5) tMax = 0; else if (t > tMax) tMax = t;
+        const tp = Math.max(t, tMax); /* v50s: Aufgebautes bleibt beim Zurückscrollen stehen */
         /* Hero-Zeit: Weiß ab ~2,6 (= 40 %), Rad öffnet bis 5,0 (= 100 %), Zittern 5,0–5,4, dann rauscht das Rad davon bis 6,2 */
         const heroEl = document.querySelector(".ac-hero"), uPx = heroEl ? (heroEl.offsetHeight - innerHeight) / 7 : innerHeight * 0.43;
         /* v49w: Portal hat eigene Scrollstrecke (1,6 Bildschirme ab Zeit 5,3), damit man in Ruhe in die Buchstaben und den Punkt fliegt – wie im Glyph-Portal-Template */
         const gP = k01((scrollY - uPx * 5.3) / (innerHeight * 2.4));
-        const pT = k01((tMax - 2.45) / 2.55), hT = k01((t - 5.0) / 0.3), gT = k01((gP - 0.16) / 0.84);
+        const pT = k01((tp - 2.45) / 2.55), hT = k01((tp - 5.0) / 0.3), gT = k01((gP - 0.16) / 0.84);
         const sicht = t > 2.1 && gP < 1;
         const trk = document.querySelector(".ic-track");
         if (trk) {
@@ -1118,7 +1130,7 @@ function paintBird(c, px, noise, rng, dark) {
             window.__sterneTitel = false;
             return;
         }
-        const pct = Math.round(Math.max(0, Math.min(100, ((tMax - 1) / 4) * 100)));
+        const pct = Math.round(Math.max(0, Math.min(100, ((tp - 1) / 4) * 100)));
         if (zahl.__p !== pct) {
             zahl.__p = pct;
             zahl.innerHTML = pct + "<small>%</small>";
@@ -1155,6 +1167,7 @@ function paintBird(c, px, noise, rng, dark) {
             document.body.appendChild(root);
         if (t < 5.3 && buehneRef && root.parentElement === document.body)
             buehneRef.insertBefore(root, altRef);
+        if (root.parentElement !== elter) { elter = root.parentElement; fontK = ""; }
         window.__sterneTor = t >= 5.3 ? 1 : 0;
         root.dataset.tor = fen > 0.5 ? "1" : "0";
         if (root.dataset.m !== "none") {
@@ -1263,7 +1276,8 @@ function paintBird(c, px, noise, rng, dark) {
             ctx.drawImage(bird.canvas, -bird.ox, -bird.oy);
         }
         ctx.globalAlpha = 1;
-        const tal = pplSmooth(2.85, 3.3, t);
+        tZeit = tp;
+        const tal = pplSmooth(2.7, 2.75, tp);
         window.__sterneTitel = tal > 0;
         if (fen > 0.001)
             fenster(fen, gS);
@@ -1272,11 +1286,13 @@ function paintBird(c, px, noise, rng, dark) {
         /* v49z: „WEBDESIGN“ verschwindet weich (Abstand wächst, wird unscharf) statt hart weg */
         const sub = root.querySelector(".pfau-sub");
         if (sub) {
-            const v = Math.max(pplSmooth(4.85, 5.3, t), fen);
-            sub.style.opacity = (0.8 * (1 - v)).toFixed(3);
-            sub.style.letterSpacing = (0.55 + v * 0.6).toFixed(3) + "em";
-            sub.style.filter = "blur(" + (v * 5).toFixed(2) + "px)";
-            sub.style.transform = "translateY(" + (v * 6).toFixed(1) + "px)";
+            const rein = pplSmooth(3.05, 3.5, tp), v = Math.max(pplSmooth(4.85, 5.3, t), fen);
+            const ls = 0.55 + (1 - rein) * 0.5 + v * 0.6;
+            sub.style.opacity = (0.9 * rein * (1 - v)).toFixed(3);
+            sub.style.letterSpacing = ls.toFixed(3) + "em";
+            sub.style.textIndent = ls.toFixed(3) + "em"; /* gleicher Einzug wie Abstand: bleibt genau mittig unter ERGUN. */
+            sub.style.filter = "blur(" + ((1 - rein) * 4 + v * 5).toFixed(2) + "px)";
+            sub.style.transform = "translateY(" + ((1 - rein) * 8 + v * 6).toFixed(1) + "px)";
         }
         if (tal > 0 && fen < 0.999) {
             titelSterne(tal * (1 - fen));
