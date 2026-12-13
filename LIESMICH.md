@@ -1,6 +1,6 @@
 # Agentur-Website ERGUN. · Webdesign
 
-## Vorschau v57 (13.12.2026, `vorschau-v50/`, Basis `vorschau-v49/` bleibt als Rückweg)
+## v57 LIVE seit 13.12.2026 (Emres OK): Inhalt von `vorschau-v50/` liegt im Hauptordner. Rückweg Tag `vor-v57-live`. Basis `vorschau-v49/`
 - Pfau: ganzes Rad auf einem Bildschirm (`layout()` in `pfau.js`: Mitte 0,56 h, Reichweite min(0,47 w, 0,44 h)).
 - „ERGUN.“ steht im Halbkreis innen am oberen Rand des Kreises über dem Pfau (`messeTitel()`/`zeichneZeichen()`), kommt Buchstabe für Buchstabe mit dem Pfau. Unten kein ERGUN./WEBDESIGN mehr.
 - Flug geht direkt vom Bogen in den Punkt (kein Wachsen in die Mitte, keine Versprechen); der Pfau fliegt mit und blendet aus.
