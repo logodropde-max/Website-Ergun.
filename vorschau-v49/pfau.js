@@ -835,15 +835,16 @@ function paintBird(c, px, noise, rng, dark) {
         canvas.height = Math.round(h * dpr);
         const textH = Math.min(170, h * 0.2), top = Math.max(10, h * 0.03), avail = Math.max(120, h - textH - top);
         /* v56: Rad füllt das ganze Bild – reicht bis in die Ecken, Mitte leicht unter der Bildmitte */
+        /* v57: ganzes Rad auf einem Bildschirm (alle Federn sichtbar) */
         cx = w / 2;
-        cy = h * 0.55;
-        const R = Math.hypot(w / 2, cy) * 1.0;
+        cy = h * 0.56;
+        const R = Math.min(w * 0.47, h * 0.44);
         r0 = R / PPL_REACH;
         const pb = Math.max(18, Math.min(48, h * 0.045));
         root.style.setProperty("--ppl-poster-bottom", pb + "px");
         textCy = h - pb - textH * 0.5;
         textRx = Math.min(w * 0.42, 420);
-        textRy = textH * 0.62;
+        textRy = 0; /* v57: ERGUN. steht im Kreis, kein Lichtfleck unten mehr */
         paper = document.createElement("canvas");
         paper.width = canvas.width;
         paper.height = canvas.height;
@@ -920,23 +921,42 @@ function paintBird(c, px, noise, rng, dark) {
         return true;
     }
     let szene = null, buch = [], fontK = "";
+    /* v57: „ERGUN.“ steht im Halbkreis innen am oberen Rand des Kreises über dem Pfau; der Punkt sitzt am Ende des Bogens */
     function messeTitel() {
-        const sp = Array.from(root.querySelectorAll(".pfau-titel span"));
-        if (!sp.length)
+        const sp = root.querySelector(".pfau-titel span");
+        if (!sp)
             return;
-        const cs = getComputedStyle(sp[0]), font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-        const k = font + "|" + w + "|" + h;
+        const cs = getComputedStyle(sp), fam = cs.fontFamily, fw = cs.fontWeight;
+        const fs = Math.max(14, r0 * 0.42), font = fw + " " + fs.toFixed(2) + "px " + fam;
+        const k = font + "|" + w + "|" + h + "|" + r0.toFixed(2);
         if (k === fontK && buch.length)
             return;
         fontK = k;
         const m = document.createElement("canvas").getContext("2d");
         m.font = font;
-        buch = sp.map((el) => {
-            const r = el.getBoundingClientRect(), ch = el.textContent || "", mt = m.measureText(ch);
-            const asc = mt.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8, des = mt.fontBoundingBoxDescent || parseFloat(cs.fontSize) * 0.2;
-            const lh = r.height, base = r.top + (lh - (asc + des)) / 2 + asc;
-            return { ch, x: r.left, base, font, dot: ch === ".", cx: r.left + (mt.actualBoundingBoxRight - mt.actualBoundingBoxLeft) / 2 + mt.actualBoundingBoxLeft * 0, cy: base - (mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2, rr: (mt.actualBoundingBoxAscent + mt.actualBoundingBoxDescent) / 2 };
+        const cap = (m.measureText("E").actualBoundingBoxAscent || fs * 0.7);
+        const rb = r0 * 0.85 - cap, gap = fs * 0.06, dotR = fs * 0.075;
+        const zs = "ERGUN".split("").map((ch) => ({ ch, cw: m.measureText(ch).width }));
+        const total = zs.reduce((a, z) => a + z.cw, 0) + gap * (zs.length - 1) + fs * 0.1 + dotR * 2;
+        let s0 = -total / 2;
+        buch = zs.map((z) => {
+            const mitte = s0 + z.cw / 2, phi = mitte / rb;
+            s0 += z.cw + gap;
+            return { ch: z.ch, cw: z.cw, font, fs, phi, px: cx + Math.sin(phi) * rb, py: cy - Math.cos(phi) * rb, dot: false };
         });
+        s0 += fs * 0.1 - gap;
+        const phiD = (s0 + dotR) / rb, rd = rb + dotR * 1.05;
+        buch.push({ ch: ".", font, fs, phi: phiD, dot: true, cx: cx + Math.sin(phiD) * rd, cy: cy - Math.cos(phiD) * rd, rr: dotR });
+    }
+    /* zeichnet einen Buchstaben auf dem Bogen; hoch = Versatz nach innen beim Auftauchen */
+    function zeichneZeichen(c, b, hoch) {
+        c.save();
+        c.translate(b.px, b.py);
+        c.rotate(b.phi);
+        c.font = b.font;
+        c.textBaseline = "alphabetic";
+        c.fillText(b.ch, -b.cw / 2, hoch || 0);
+        c.restore();
     }
     /* v49v: „ERGUN.“ zeigt von Anfang an live das All – derselbe Sternenflug wie danach, nur in den Buchstaben */
     let tc = null;
@@ -975,26 +995,26 @@ function paintBird(c, px, noise, rng, dark) {
         t2.fillStyle = "#000";
         const fsz = parseFloat((buch[0].font.match(/([\d.]+)px/) || [0, "60"])[1]) || 60;
         /* v52: jeder Buchstabe steigt einzeln mit dem Scrollen hoch (statt Zeit-Animation) – sauber auf derselben Linie wie WEBDESIGN */
+        t2.translate(parX * 1.15, parY * 1.15);
         buch.forEach((b, i) => {
-            const a = pplSmooth(2.3 + i * 0.05, 2.62 + i * 0.05, tZeit); /* v53: ERGUN. kommt gleich mit dem Pfau */
+            const a = pplSmooth(2.3 + i * 0.05, 2.62 + i * 0.05, tZeit); /* v57: ERGUN. kommt gleichzeitig mit dem Pfau, Buchstabe für Buchstabe am Bogen */
             if (a <= 0.002) { b.a = 0; return; }
             b.a = a;
             if (b.dot)
                 return;
             t2.globalAlpha = a;
-            t2.font = b.font;
-            t2.textBaseline = "alphabetic";
-            t2.fillText(b.ch, b.x, b.base + (1 - a) * fsz * 0.32);
+            zeichneZeichen(t2, b, (1 - a) * fsz * 0.32);
         });
         t2.globalAlpha = 1;
         const P = buch.find((b) => b.dot);
         if (P && P.a > 0) {
             t2.globalAlpha = P.a;
             t2.beginPath();
-            t2.arc(P.cx, P.cy + (1 - P.a) * fsz * 0.32, Math.max(2, P.rr) * 1.02, 0, Math.PI * 2);
+            t2.arc(P.cx, P.cy, Math.max(2, P.rr) * 1.02 * (0.4 + 0.6 * P.a), 0, Math.PI * 2);
             t2.fill();
             t2.globalAlpha = 1;
         }
+        t2.setTransform(dpr, 0, 0, dpr, 0, 0);
         t2.globalCompositeOperation = "source-in";
         t2.drawImage(sv, 0, 0, w, h);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1017,97 +1037,43 @@ function paintBird(c, px, noise, rng, dark) {
         sc.setTransform(1, 0, 0, 1, 0, 0);
         sc.clearRect(0, 0, szene.width, szene.height);
         sc.drawImage(canvas, 0, 0);
-        const P = buch.find((b) => b.dot) || buch[buch.length - 1], F = { x: P.cx, y: P.cy, r: Math.max(2, P.rr) };
-        /* v49y wie Vorlage „Glyph Portal“: erst wächst „ERGUN.“ gerade in die Bildmitte (groß, Buchstaben = Fenster ins All), dann Flug durch den Punkt */
-        const fs = parseFloat((buch[0].font.match(/([\d.]+)px/) || [0, "60"])[1]) || 60;
-        let x0 = 1e9, x1 = -1e9;
-        const mm = mess || (mess = document.createElement("canvas").getContext("2d"));
-        for (const b of buch) {
-            if (b.dot) {
-                x0 = Math.min(x0, F.x - F.r);
-                x1 = Math.max(x1, F.x + F.r);
-                continue;
-            }
-            mm.font = b.font;
-            x0 = Math.min(x0, b.x);
-            x1 = Math.max(x1, b.x + mm.measureText(b.ch).width);
-        }
-        const tcx = (x0 + x1) / 2, tcy = buch[0].base - fs * 0.34, Sb = Math.max(1, Math.min((w * 0.84) / Math.max(1, x1 - x0), (h * 0.34) / (fs * 0.75)));
+        const P = buch.find((b) => b.dot) || buch[buch.length - 1], ox = parX * 1.15, oy = parY * 1.15;
+        const F = { x: P.cx + ox, y: P.cy + oy, r: Math.max(2, P.rr) };
+        /* v57: kein Zwischenschritt mehr – vom Bogen aus geht es direkt in den Punkt von ERGUN. (wo er gerade am Kreis sitzt) */
         const ea = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
-        const a = ea(pplSmooth(0, 0.22, g)), s1 = 1 + (Sb - 1) * a, Cx = tcx + (w / 2 - tcx) * a, Cy = tcy + (h * 0.46 - tcy) * a;
-        const D1x = w / 2 + (F.x - tcx) * Sb, D1y = h * 0.46 + (F.y - tcy) * Sb, rB = F.r * Sb;
-        const Y = ea(pplSmooth(0.45, 1, g)), Zm = (Math.hypot(w, h) / (2 * rB)) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
-        const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), Px = D1x + (w / 2 - D1x) * J, Py = D1y + (h / 2 - D1y) * J;
-        /* Bildschirmpunkt des Titels: erst T1 (Wachsen in die Mitte), danach Zoom Z um den Punkt */
-        const T = (c) => { c.setTransform(dpr, 0, 0, dpr, 0, 0); if (Y > 0) {
-            c.translate(Px, Py);
-            c.scale(Z, Z);
-            c.translate(-D1x, -D1y);
-        } c.translate(Cx, Cy); c.scale(s1, s1); c.translate(-tcx, -tcy); };
-        window.__sternPunkt = { x: Y > 0 ? Px : Cx + (F.x - tcx) * s1, y: Y > 0 ? Py : Cy + (F.y - tcy) * s1 };
-        /* v49z: unter dem großen „ERGUN.“ kommen beim Scrollen nacheinander die Versprechen – und gehen, bevor man in den Punkt fliegt */
-        if (!plus) {
-            plus = document.createElement("div");
-            plus.className = "pfau-plus";
-            plus.innerHTML = ["Antwort in 24 Stunden", "Erstgespräch kostenlos", "Individuell, kein Baukasten", "100 % Ihre Seite."].map((x, i) => '<span class="pfau-plus-w' + (i === 3 ? " pfau-plus-end" : "") + '">' + x + "</span>").join("");
-            root.appendChild(plus);
-        }
-        /* v50f: die Versprechen setzen sich nacheinander weich an ihren Platz rund um „ERGUN.“ und bleiben stehen, bis man in den Punkt fliegt */
-        const raus = pplSmooth(0.42, 0.5, g), wh = fs * s1 * 0.75, n = plus.children.length, A0 = 0.1, A1 = 0.38, st = (A1 - A0) / n, rand = Math.max(18, w * 0.06), schmal = w < 700;
-        plus.style.top = "0px";
-        plus.style.display = "block";
-        const ziel = [
-            { x: rand, y: Cy - wh * 0.62 - 54, a: "l" },
-            { x: w - rand, y: Cy - wh * 0.62 - 54, a: "r" },
-            { x: rand, y: Cy + wh * 0.5 + 30, a: "l" },
-            { x: w - rand, y: Cy + wh * 0.5 + 30, a: "r" },
-        ];
-        if (schmal) {
-            ziel[0].y -= 24;
-            ziel[1].y += 4;
-            ziel[2].y += 0;
-            ziel[3].y += 28;
-        }
-        Array.from(plus.children).forEach((el, i) => {
-            const s0 = A0 + i * st, rein = pplSmooth(s0, s0 + st * 0.9, g), z = ziel[i] || ziel[0], dx = (z.a === "l" ? -1 : 1) * (1 - rein) * 40;
-            el.style.left = z.a === "l" ? z.x.toFixed(1) + "px" : "auto";
-            el.style.right = z.a === "r" ? (w - z.x).toFixed(1) + "px" : "auto";
-            el.style.top = z.y.toFixed(1) + "px";
-            el.style.textAlign = z.a === "l" ? "left" : "right";
-            el.style.opacity = (rein * (1 - raus)).toFixed(3);
-            el.style.transform = "translate(" + dx.toFixed(1) + "px," + ((1 - rein) * 14 - raus * 8).toFixed(1) + "px)";
-            el.style.filter = "blur(" + ((1 - rein) * 8 + raus * 6).toFixed(2) + "px)";
-        });
+        const Y = ea(pplSmooth(0.02, 1, g)), Zm = (Math.hypot(w, h) / F.r) * 1.04, Z = Math.exp(Math.log(Zm) * Y);
+        const J = Zm === 1 ? 0 : (1 / Z - 1) / (1 / Zm - 1), Px = F.x + (w / 2 - F.x) * J, Py = F.y + (h / 2 - F.y) * J;
+        const T = (c) => { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.translate(Px, Py); c.scale(Z, Z); c.translate(-F.x, -F.y); };
+        window.__sternPunkt = { x: Px, y: Py };
+        if (plus)
+            plus.style.display = "none";
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        /* eigenes weißes Blatt – die Seite darunter scrollt nicht sichtbar weg, das All kommt nur durch die Buchstaben */
         ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        /* Pfau wird nicht hochgezoomt (unscharf), er blendet beim Wachsen der Schrift weich aus */
-        const pa = 1 - pplSmooth(0, 0.18, g);
+        /* der Pfau fliegt mit in den Punkt und blendet dabei weich aus */
+        const pa = 1 - pplSmooth(0.08, 0.5, g);
         if (pa > 0.002) {
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            T(ctx);
             ctx.globalAlpha = pa;
-            ctx.drawImage(szene, 0, 0);
+            ctx.drawImage(szene, 0, 0, w, h);
             ctx.globalAlpha = 1;
         }
         ctx.save();
         T(ctx);
+        ctx.translate(ox, oy);
         ctx.globalCompositeOperation = "destination-out";
         ctx.globalAlpha = fen;
         ctx.fillStyle = "#000";
         if (Z < 40)
             for (const b of buch) {
-                if (b.dot)
-                    continue;
-                ctx.font = b.font;
-                ctx.textBaseline = "alphabetic";
-                ctx.fillText(b.ch, b.x, b.base);
+                if (!b.dot)
+                    zeichneZeichen(ctx, b, 0);
             }
         ctx.beginPath();
-        ctx.arc(F.x, F.y, F.r * 1.02, 0, Math.PI * 2);
+        ctx.arc(P.cx, P.cy, P.rr * 1.02, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
         ctx.globalCompositeOperation = "source-over";
@@ -1319,7 +1285,7 @@ function paintBird(c, px, noise, rng, dark) {
             titelSterne(tal * (1 - fen));
             const P = buch.find((b) => b.dot);
             if (P && fen <= 0.001)
-                window.__sternPunkt = { x: P.cx, y: P.cy };
+                window.__sternPunkt = { x: P.cx + parX * 1.15, y: P.cy + parY * 1.15 };
         }
     }
     requestAnimationFrame(frame);
