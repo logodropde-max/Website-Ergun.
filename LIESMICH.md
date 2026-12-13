@@ -1,5 +1,11 @@
 # Agentur-Website ERGUN. · Webdesign
 
+## Vorschau v57 (13.12.2026, `vorschau-v50/`, Basis `vorschau-v49/` bleibt als Rückweg)
+- Pfau: ganzes Rad auf einem Bildschirm (`layout()` in `pfau.js`: Mitte 0,56 h, Reichweite min(0,47 w, 0,44 h)).
+- „ERGUN.“ steht im Halbkreis innen am oberen Rand des Kreises über dem Pfau (`messeTitel()`/`zeichneZeichen()`), kommt Buchstabe für Buchstabe mit dem Pfau. Unten kein ERGUN./WEBDESIGN mehr.
+- Flug geht direkt vom Bogen in den Punkt (kein Wachsen in die Mitte, keine Versprechen); der Pfau fliegt mit und blendet aus.
+- All: Lücke weg, man landet direkt im All und sieht die Erde unten am Rand (`erde-takt.js` setzt `margin-top` der `.ic-track` auf das Flug-Ende, `ergun-berg.js`: Startlage `p/2+oi*.1`). Beim Scrollen steigt die Erde, Überschrift kommt bei 35–75 %, Knopf ↗ bei 82–100 % des Aufstiegs.
+
 ## Zurückgeholte Stände (28.11.2026 abends, auf Emres Wunsch)
 - `vorschau-v24/` = Stand v43 (27.11., 16:35): Punkt in der Mitte, Kugel, echte Erde, noch ohne automatisches Weiterscrollen.
 - `vorschau-v25/` = Stand v71 (28.11., 15:27): letzter Stand vor v72 (ohne automatisches Weiterscrollen). Auf Emres Wunsch ohne die Halbkreise von oben nach der Galerie (`.mg-welle` aus), ohne die Kreise von unten beim Kontakt (`.ic-welle1/2` aus, `.ic-welle3` ohne Kreis) und die Erde ohne Ring außen herum (`.ic-halo` aus, ruhigere Schattierung). Die Erde geht auf wie der Punkt: `erde-auf.js` lässt den Sternenhimmel als Kreis aus der Erde wachsen (`--auf-r/x/y` auf `.ic-welle3` und `.ic-light2`), die Erde blendet dabei aus. Teilchen nach den Wolken länger sichtbar, die Kugel bildet sich langsam aus ihnen (in `ergun-berg.js`: Formen 2.75–4.2 statt 2.2–3.5, Verdichten 3.85–4.45, Teilchen weg 4.25–4.65, fester Kern 4.1–4.6).
