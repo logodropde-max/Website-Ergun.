@@ -2,19 +2,246 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ERGUN. – Webdesign aus Elmshorn</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERGUN. – Webdesign</title>
+<meta name="description" content="ERGUN. gestaltet Websites, die auffallen und verkaufen. Individuell, mobil perfekt, schnell. Design, Entwicklung und Betreuung aus einer Hand.">
 <link rel="canonical" href="https://ergun-webdesign.de/">
-<!-- Startseite zeigt die aktuelle Version v65 (Scroll-Comic). Alle vorschau-Ordner bleiben unter ihren Pfaden erreichbar. -->
-<meta http-equiv="refresh" content="0; url=./vorschau-v65/">
-<script>location.replace("./vorschau-v65/" + location.search + location.hash);</script>
+<meta property="og:title" content="ERGUN. – Webdesign">
+<meta property="og:description" content="Websites, die auffallen. Und verkaufen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ergun-webdesign.de/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="fonts/f2.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/f4.woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-html,body{margin:0;height:100%;background:#efe8da;color:#0b0a09;font-family:"Special Elite","Courier New",Courier,monospace}
-.m{height:100%;display:flex;align-items:center;justify-content:center;font-weight:400;letter-spacing:.04em;font-size:15px}
-.m a{color:#0b0a09;text-decoration:none}
+:root{
+  --isc-paper:#efe8da; --isc-ink:#0b0a09; --isc-ochre:#a07b41; --isc-red:#711a11; --isc-cream:#f6ecd6;
+  --isc-serif:"IM Fell English","Iowan Old Style",Georgia,serif;
+  --isc-type:"Special Elite","Courier New",Courier,monospace;
+  --isc-ink-ui:#0b0a09;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-anchor:none}
+body{background:var(--isc-paper);color:var(--isc-ink);font-family:var(--isc-type);-webkit-font-smoothing:antialiased}
+.isc-root,.isc-stage,.ink-zone,.ink-stage{overflow-anchor:none}
+
+/* ---- Comic-Bühne (Vorlage, auf Seiten-Scroll umgestellt) ---- */
+.isc-root{position:relative;width:100%;overflow:visible}
+.isc-root *,.isc-root *::before,.isc-root *::after{box-sizing:border-box}
+.isc-stage{position:sticky;top:0;width:100%;height:var(--isc-h,100svh);overflow:hidden;perspective:1400px;background:var(--isc-paper)}
+
+/* ---- Ink-Reveal: roter Schluss zerläuft wie Tinte zum Papier/Formular ---- */
+.ink-zone{position:relative;width:100%;height:180svh;background:var(--isc-paper)}
+.ink-stage{position:sticky;top:0;width:100%;height:var(--isc-h,100svh);overflow:hidden;background:var(--isc-paper)}
+.ink-grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(60,40,10,.06) 1px,transparent 1px);background-size:3px 3px}
+.ink-red{position:absolute;inset:0;z-index:2;background:var(--isc-red)}
+#ink-canvas{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block}
+.ink-outro{position:absolute;left:0;right:0;z-index:3;margin:0;padding:0 clamp(16px,3vw,32px);text-align:center;color:var(--isc-cream);pointer-events:none}
+.ink-outro-t{display:block;font-family:var(--isc-serif);font-style:italic;font-weight:400;line-height:1.02;letter-spacing:-.01em;font-size:clamp(30px,7vw,64px)}
+.isc-grain{position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(60,40,10,.06) 1px,transparent 1px);background-size:3px 3px}
+.isc-panel{position:absolute;left:0;top:0;transform-origin:50% 0%}
+.isc-frame{position:absolute;inset:0;overflow:hidden;background:var(--isc-ink);border:2.5px solid var(--isc-ink);box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 40px -24px rgba(40,25,5,.35)}
+.isc-cam{position:absolute;left:0;top:0}
+.isc-img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.isc-inset{position:absolute;left:0;top:0;overflow:hidden;background:var(--isc-paper);border:2.5px solid var(--isc-ink);box-shadow:6px 6px 0 rgba(11,10,9,.18);z-index:4}
+.isc-cap{position:absolute;left:0;top:0;z-index:6;display:grid;margin:0;padding:9px 12px 10px;background:var(--isc-cream);border:1.5px solid var(--isc-ink);color:var(--isc-ink);font-size:var(--isc-cap-fs);line-height:1.45;box-shadow:3px 3px 0 rgba(11,10,9,.15)}
+.isc-cap>span{grid-area:1 / 1}
+.isc-cap .isc-ghost{visibility:hidden}
+.isc-caret{display:inline-block;width:.55em;height:1em;margin-left:1px;vertical-align:-.12em;background:var(--isc-ink);animation:isc-blink .9s steps(1) infinite}
+@keyframes isc-blink{50%{opacity:0}}
+.isc-title{position:absolute;left:0;top:0;z-index:5;margin:0;font-family:var(--isc-serif);font-style:italic;font-weight:400;line-height:.9;letter-spacing:-.01em;color:var(--isc-cream);white-space:nowrap}
+.isc-title-ch{display:inline-block}
+.isc-disc{position:absolute;left:0;top:0;border-radius:50%;background:var(--isc-red);z-index:40;pointer-events:none}
+.isc-outro{position:absolute;left:0;right:0;z-index:50;margin:0;padding:0 var(--isc-g);text-align:center;color:var(--isc-cream)}
+.isc-outro-t{display:block;font-family:var(--isc-serif);font-style:italic;font-weight:400;line-height:1.02;letter-spacing:-.01em}
+.isc-outro-s{display:block;margin-top:18px;font-family:var(--isc-type);font-size:14px;opacity:.85}
+
+/* ---- Feste Navigation + Hinweis (über allem, außerhalb der Perspektive) ---- */
+.isc-nav{position:fixed;left:0;right:0;top:0;height:64px;display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:0 clamp(16px,3vw,32px);z-index:1200}
+.isc-prog{font-size:12px;letter-spacing:.12em;color:var(--isc-ink-ui);opacity:.7;transition:color .5s}
+.isc-cta{display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 18px;border:1.5px solid var(--isc-ink);background:var(--isc-ink);color:var(--isc-paper);font-family:var(--isc-type);font-size:14px;text-decoration:none;border-radius:2px;box-shadow:3px 3px 0 rgba(11,10,9,.25);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s cubic-bezier(.2,.8,.2,1)}
+.isc-cta:hover,.isc-cta:focus-visible{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(11,10,9,.3)}
+.isc-cta:focus-visible{outline:2px solid var(--isc-ochre);outline-offset:3px}
+.isc-hint{position:fixed;left:50%;bottom:14px;z-index:1200;transform:translateX(-50%);font-size:12px;letter-spacing:.12em;color:var(--isc-ink);opacity:0;pointer-events:none}
+.isc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---- Kontakt + Footer im Comic-Stil ---- */
+.kk-wrap{position:relative;background:var(--isc-paper);padding:clamp(48px,8vw,110px) clamp(16px,4vw,32px) 0}
+.kk-wrap::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(60,40,10,.06) 1px,transparent 1px);background-size:3px 3px}
+.kk-inner{position:relative;max-width:720px;margin:0 auto}
+.kk-h{font-family:var(--isc-serif);font-style:italic;font-weight:400;font-size:clamp(30px,6vw,52px);line-height:1.04;letter-spacing:-.01em;margin:0 0 14px;color:var(--isc-ink)}
+.kk-sub{font-family:var(--isc-type);font-size:15px;line-height:1.5;opacity:.85;margin:0 0 34px}
+.kk-panel{position:relative;background:var(--isc-cream);border:2.5px solid var(--isc-ink);box-shadow:8px 8px 0 rgba(11,10,9,.18);padding:clamp(22px,4vw,38px)}
+.kk-row{display:flex;flex-wrap:wrap;gap:16px}
+.kk-field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;flex:1 1 220px}
+.kk-field label{font-family:var(--isc-type);font-size:13px;letter-spacing:.04em;color:var(--isc-ink)}
+.kk-field input,.kk-field textarea{font-family:var(--isc-type);font-size:15px;color:var(--isc-ink);background:var(--isc-paper);border:1.8px solid var(--isc-ink);border-radius:2px;padding:11px 13px;width:100%;outline:none}
+.kk-field input:focus,.kk-field textarea:focus{box-shadow:3px 3px 0 rgba(11,10,9,.2);border-color:var(--isc-ochre)}
+.kk-field textarea{min-height:120px;resize:vertical}
+.kk-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.kk-check{display:flex;align-items:flex-start;gap:10px;font-family:var(--isc-type);font-size:13px;line-height:1.5;margin:4px 0 22px}
+.kk-check input{margin-top:3px;width:17px;height:17px;accent-color:var(--isc-red)}
+.kk-check a{color:var(--isc-red)}
+.kk-btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--isc-type);font-size:16px;color:var(--isc-cream);background:var(--isc-red);border:2px solid var(--isc-ink);border-radius:2px;padding:13px 26px;cursor:pointer;box-shadow:5px 5px 0 rgba(11,10,9,.3);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s cubic-bezier(.2,.8,.2,1)}
+.kk-btn:hover,.kk-btn:focus-visible{transform:translate(-1px,-1px);box-shadow:7px 7px 0 rgba(11,10,9,.34)}
+.kk-btn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:5px 5px 0 rgba(11,10,9,.3)}
+.kk-status{min-height:1.2em;margin-top:16px;font-family:var(--isc-type);font-size:14px;line-height:1.5}
+.kk-status.err{color:var(--isc-red)}
+.kk-status.err a{color:var(--isc-red)}
+.kk-danke{position:relative;text-align:left}
+.kk-danke h3{font-family:var(--isc-serif);font-style:italic;font-weight:400;font-size:clamp(24px,5vw,38px);margin:0 0 6px}
+.kk-alt{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+.kk-alt a{display:inline-flex;align-items:center;gap:8px;font-family:var(--isc-type);font-size:14px;color:var(--isc-ink);text-decoration:none;border:1.6px solid var(--isc-ink);border-radius:2px;padding:9px 15px;background:var(--isc-paper);box-shadow:3px 3px 0 rgba(11,10,9,.15)}
+.kk-alt a svg{width:18px;height:18px}
+.kk-alt a.wa{color:#0b6b3a}
+.kk-foot{position:relative;max-width:720px;margin:0 auto;padding:56px 0 40px;margin-top:60px;border-top:2.5px solid var(--isc-ink);font-family:var(--isc-type);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.kk-foot a{color:var(--isc-ink);text-decoration:none;opacity:.8}
+.kk-foot a:hover{opacity:1;text-decoration:underline}
+.kk-foot .c{opacity:.6}
+
+/* ---- Reduced-Motion: statischer, ruhiger Comic ---- */
+.isc-still{display:none}
+@media (prefers-reduced-motion: reduce){
+  .isc-root{display:none !important}
+  .ink-zone{display:none !important}
+  .isc-hint{display:none}
+  .isc-still{display:block;padding:84px clamp(16px,4vw,32px) 0}
+  .isc-still .s-inner{max-width:760px;margin:0 auto}
+  .isc-still .s-title{font-family:var(--isc-serif);font-style:italic;font-size:clamp(54px,16vw,120px);line-height:.9;margin:0 0 8px;color:var(--isc-ink)}
+  .isc-still figure{margin:0 0 30px}
+  .isc-still img{display:block;width:100%;height:auto;border:2.5px solid var(--isc-ink);box-shadow:8px 8px 0 rgba(11,10,9,.18)}
+  .isc-still figcaption{background:var(--isc-cream);border:1.5px solid var(--isc-ink);border-top:0;padding:10px 13px;font-size:14px;line-height:1.45}
+  .isc-still .s-outro{background:var(--isc-red);color:var(--isc-cream);text-align:center;padding:60px 20px;margin:10px 0 0}
+  .isc-still .s-outro .t{font-family:var(--isc-serif);font-style:italic;font-size:clamp(28px,8vw,52px);line-height:1.04}
+  .isc-still .s-outro .s{font-size:14px;opacity:.85;margin-top:14px}
+}
 </style>
 </head>
 <body>
-<div class="m"><a href="./vorschau-v65/">ERGUN. wird geladen …</a></div>
+
+<nav class="isc-nav" aria-label="Hauptnavigation">
+  <span class="isc-prog" id="isc-prog" aria-hidden="true">01 / 04</span>
+  <a class="isc-cta" id="isc-cta" href="#kontakt">Projekt anfragen</a>
+</nav>
+<span class="isc-hint" id="isc-hint" aria-hidden="true">scrollen</span>
+
+<!-- ===== Scroll-Comic (animiert) ===== -->
+<section class="isc-root" id="comic" aria-label="ERGUN. – was wir für Sie tun, als Scroll-Comic">
+  <div class="isc-stage" id="isc-stage">
+    <div class="isc-grain" aria-hidden="true"></div>
+
+    <!-- Panel I: der Weg -->
+    <div class="isc-panel" id="isc-a" role="img" aria-label="Bild: Eine Gestalt wandert unter schwarzem Himmel über eine weite, rissige Ebene.">
+      <div class="isc-frame">
+        <div class="isc-cam"><img class="isc-img" src="img/panel-walk.webp" alt="" width="1536" height="1024"></div>
+        <h1 class="isc-title" id="isc-title" aria-label="ERGUN."></h1>
+      </div>
+      <div class="isc-inset" data-isc-hand style="visibility:hidden">
+        <img class="isc-img" src="img/inset-hand.webp" alt="" width="1024" height="1024">
+      </div>
+    </div>
+
+    <!-- Panel II: das Gesicht (Emres Zeichnung) -->
+    <div class="isc-panel" id="isc-b" role="img" aria-label="Zeichnung: ein Mann mit Cap entspannt im Holzstuhl, die Augen geschlossen" style="visibility:hidden;z-index:8">
+      <div class="isc-frame" style="background:#efe8da">
+        <div class="isc-cam"><img class="isc-img" src="img/panel-face.webp" alt="Zeichnung: ein Mann mit Cap entspannt im Holzstuhl, die Augen geschlossen" width="1024" height="1536"></div>
+      </div>
+    </div>
+
+    <!-- Panel III: die Stufen; der Mond ist eine eigene Ebene hinter dem Monolithen -->
+    <div class="isc-panel" id="isc-c" role="img" aria-label="Bild: Aufstieg über Steinstufen zu einem Monolithen mit rotem Kreis, unter vollem Mond." style="visibility:hidden;z-index:9">
+      <div class="isc-frame">
+        <div class="isc-cam">
+          <img class="isc-img" data-isc-moon src="img/moon.webp" alt="" width="1536" height="1024">
+          <img class="isc-img" data-isc-steps src="img/panel-steps.webp" alt="" width="1536" height="1024">
+        </div>
+      </div>
+      <div class="isc-inset" data-isc-boot style="visibility:hidden">
+        <img class="isc-img" src="img/inset-boot.webp" alt="" width="1024" height="1024">
+      </div>
+    </div>
+
+    <div class="isc-disc" id="isc-disc" style="visibility:hidden" aria-hidden="true"></div>
+    <p class="isc-outro" id="isc-outro" style="visibility:hidden">
+      <span class="isc-outro-t">Bereit für mehr Kunden?</span>
+      <span class="isc-outro-s">ERGUN. &middot; Websites, die verkaufen</span>
+    </p>
+  </div>
+</section>
+
+<!-- ===== Ink-Reveal: roter Schluss zerläuft wie Tinte zum Papier/Formular ===== -->
+<section class="ink-zone" id="ink" aria-hidden="true">
+  <div class="ink-stage" id="ink-stage">
+    <div class="ink-grain"></div>
+    <div class="ink-red" id="ink-red" style="display:none"></div>
+    <canvas id="ink-canvas"></canvas>
+    <p class="ink-outro" id="ink-outro"><span class="ink-outro-t">Bereit für mehr Kunden?</span></p>
+  </div>
+</section>
+
+<!-- ===== Statischer Comic für prefers-reduced-motion ===== -->
+<div class="isc-still" aria-label="ERGUN. – was wir für Sie tun">
+  <div class="s-inner">
+    <p class="s-title">ERGUN.</p>
+    <figure><img src="img/panel-walk.webp" alt="Eine Gestalt wandert unter schwarzem Himmel über eine rissige Ebene."><figcaption>Websites, die auffallen. Und verkaufen.</figcaption></figure>
+    <figure><img src="img/panel-face.webp" alt="Zeichnung: ein Mann mit Cap entspannt im Holzstuhl, die Augen geschlossen"><figcaption>Ihre Kunden entscheiden in Sekunden. Wir sorgen dafür, dass sie bleiben.</figcaption></figure>
+    <figure><img src="img/panel-steps.webp" alt="Aufstieg über Steinstufen zu einem Monolithen mit rotem Kreis unter vollem Mond."><figcaption>Design, Entwicklung und Betreuung. Alles aus einer Hand. Mobil perfekt, schnell geladen, für Google vorbereitet.</figcaption></figure>
+    <div class="s-outro"><div class="t">Bereit für mehr Kunden?</div><div class="s">ERGUN. · Websites, die verkaufen</div></div>
+  </div>
+</div>
+
+<!-- ===== Kontakt ===== -->
+<section class="kk-wrap" id="kontakt" aria-label="Kontakt">
+  <div class="kk-inner">
+    <h2 class="kk-h">Lassen Sie uns über Ihr Projekt sprechen.</h2>
+    <p class="kk-sub">Unverbindlich anfragen, Antwort innerhalb von 24&nbsp;Stunden.</p>
+    <div class="kk-panel">
+      <form id="kk-form" novalidate>
+        <div class="kk-row">
+          <div class="kk-field">
+            <label for="kk-name">Name</label>
+            <input id="kk-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="kk-field">
+            <label for="kk-email">E-Mail</label>
+            <input id="kk-email" name="email" type="email" autocomplete="email" required>
+          </div>
+        </div>
+        <div class="kk-field">
+          <label for="kk-tel">Telefon <span style="opacity:.6">(optional)</span></label>
+          <input id="kk-tel" name="telefon" type="tel" autocomplete="tel">
+        </div>
+        <div class="kk-field">
+          <label for="kk-msg">Nachricht</label>
+          <textarea id="kk-msg" name="nachricht" placeholder="Erzählen Sie kurz von Ihrem Vorhaben."></textarea>
+        </div>
+        <div class="kk-hp" aria-hidden="true">
+          <label>Bitte frei lassen<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <label class="kk-check">
+          <input type="checkbox" name="datenschutz" required>
+          <span>Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin einverstanden.</span>
+        </label>
+        <button type="submit" class="kk-btn">Unverbindlich anfragen</button>
+        <p class="kk-status" data-status role="status" aria-live="polite"></p>
+        <div class="kk-alt" data-alt style="margin-top:22px"></div>
+      </form>
+    </div>
+  </div>
+  <footer class="kk-foot">
+    <span class="c">© ERGUN. · Websites, die verkaufen</span>
+    <span>
+      <a href="impressum.html">Impressum</a> ·
+      <a href="datenschutz.html">Datenschutz</a>
+    </span>
+  </footer>
+</section>
+
+<script src="v65.js"></script>
+<script src="ink.js"></script>
+<script src="kontakt.js"></script>
 </body>
 </html>
