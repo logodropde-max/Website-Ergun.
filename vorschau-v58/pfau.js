@@ -873,6 +873,26 @@ function paintBird(c, px, noise, rng, dark) {
         if (gebaut)
             paintAll();
     }
+    /* v58: Himmel ueber den Wolken statt reinem Weiss – zartes Blau oben, Wolken unten, die beim Scrollen weiter aufsteigen */
+    const _m = matchMedia("(pointer: coarse), (max-width: 820px)").matches ? "-m" : "";
+    const wolkeA = new Image(), wolkeB = new Image();
+    wolkeA.src = "bilder/berg/wolke-vorn3" + _m + ".webp"; wolkeB.src = "bilder/berg/wolke-mitte2" + _m + ".webp";
+    let wolkeBoden = null;
+    function himmel(t, now) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, "#a8c8ea"); g.addColorStop(0.45, "#d3e3f3"); g.addColorStop(0.8, "#eaf1f8"); g.addColorStop(1, "#f4f7fb");
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        const k = Math.min(3.5, Math.max(0, t - 1.85)), drift = reduced ? 0 : Math.sin(now / 9000) * w * 0.02;
+        /* mittlere Schicht: ruhig, leicht durchsichtig, hinter dem Wolkenmeer */
+        if (wolkeB.complete && wolkeB.naturalWidth) { const cw = w * 1.9, ch = cw * wolkeB.naturalHeight / wolkeB.naturalWidth, y = h * 0.6 - k * h * 0.045;
+            ctx.globalAlpha = 0.6; ctx.drawImage(wolkeB, w / 2 - cw / 2 - drift, y, cw, ch); }
+        /* Wolkenmeer vorne: bis ganz unten dicht, steigt mit dem Scrollen weiter auf */
+        if (wolkeA.complete && wolkeA.naturalWidth) { const cw = Math.max(w * 2.2, h * 0.62 * wolkeA.naturalWidth / wolkeA.naturalHeight), ch = cw * wolkeA.naturalHeight / wolkeA.naturalWidth, y = h * 0.68 - k * h * 0.07; /* reicht immer bis ganz unten */
+            ctx.globalAlpha = 1; ctx.drawImage(wolkeA, w / 2 - cw / 2 + drift, y, cw, ch); }
+        ctx.globalAlpha = 1;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
     function bau() {
         if (!document.querySelector(".ac-hero-stage"))
             return false;
@@ -949,8 +969,8 @@ function paintBird(c, px, noise, rng, dark) {
         buch.push({ ch: ".", font, fs, phi: 0, dot: true, cx: x + gap + dotR, cy: base - dotR, rr: dotR });
         /* „WEBDESIGN“ mittig darunter */
         const poster = root.querySelector(".pfau-poster"), sub = root.querySelector(".pfau-sub");
-        if (poster) { poster.style.bottom = "auto"; poster.__top = base + fs * 0.22; poster.style.top = poster.__top.toFixed(1) + "px"; }
-        if (sub) { sub.style.fontFamily = fam; sub.style.fontWeight = "600"; sub.style.fontSize = Math.max(12, Math.min(22, fs * 0.13)).toFixed(1) + "px"; sub.style.color = "#141c2b"; }
+        if (poster) { poster.style.bottom = "auto"; poster.__top = base + fs * 0.42; poster.style.top = poster.__top.toFixed(1) + "px"; }
+        if (sub) { sub.style.fontFamily = fam; sub.style.fontWeight = "600"; sub.style.fontSize = Math.max(13, Math.min(24, fs * 0.145)).toFixed(1) + "px"; sub.style.color = "#141c2b"; }
     }
     /* zeichnet einen Buchstaben auf dem Bogen; hoch = Versatz nach innen beim Auftauchen */
     function zeichneZeichen(c, b, hoch) {
@@ -1002,13 +1022,13 @@ function paintBird(c, px, noise, rng, dark) {
         t2.translate(parX * 1.15, parY * 1.15);
         { const W0 = window.__wGrow || 1, mx = window.__wMx || 0, my = window.__wMy || 0; t2.translate(mx, my); t2.scale(W0, W0); t2.translate(-mx, -my); }
         buch.forEach((b, i) => {
-            const a = pplSmooth(2.3 + i * 0.05, 2.62 + i * 0.05, tZeit); /* v57: ERGUN. kommt gleichzeitig mit dem Pfau, Buchstabe für Buchstabe am Bogen */
+            const a = pplSmooth(2.35 + i * 0.03, 3.25 + i * 0.03, tZeit); /* v58: ERGUN. gleitet ruhig als Ganzes herein */
             if (a <= 0.002) { b.a = 0; return; }
             b.a = a;
             if (b.dot)
                 return;
             t2.globalAlpha = a;
-            zeichneZeichen(t2, b, (1 - a) * fsz * 0.32);
+            zeichneZeichen(t2, b, (1 - a) * fsz * 0.18);
         });
         t2.globalAlpha = 1;
         const P = buch.find((b) => b.dot);
@@ -1021,7 +1041,9 @@ function paintBird(c, px, noise, rng, dark) {
         }
         t2.setTransform(dpr, 0, 0, dpr, 0, 0);
         t2.globalCompositeOperation = "source-in";
-        t2.drawImage(sv, 0, 0, w, h);
+        t2.fillStyle = "#0b0f1a"; t2.fillRect(0, 0, w, h); /* v58: ruhige, klare Schrift */
+        const ins = pplSmooth(4.85, 5.3, window.__altoT || 0); /* kurz vor dem Flug: Buchstaben werden zu Fenstern ins All */
+        if (ins > 0.001) { t2.globalCompositeOperation = "source-atop"; t2.globalAlpha = ins; t2.drawImage(sv, 0, 0, w, h); t2.globalAlpha = 1; }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = al;
         ctx.drawImage(tc, 0, 0);
@@ -1056,7 +1078,7 @@ function paintBird(c, px, noise, rng, dark) {
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#fff";
+        ctx.fillStyle = "#dce9f5";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         /* der Pfau fliegt mit in den Punkt und blendet dabei weich aus */
         const pa = 1 - pplSmooth(0.08, 0.5, g);
@@ -1172,8 +1194,7 @@ function paintBird(c, px, noise, rng, dark) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
-        if (paper)
-            ctx.drawImage(paper, 0, 0);
+        himmel(t, now); /* v58: statt weissem Papier */
         const nr = 0, zb = zoom * breath; /* v58: kein Pfau */
         for (let r = nr - 1; r >= 0; r--) {
             const open = pplOpen(p01, r, nr), idx = rowIdx[r];
@@ -1284,7 +1305,7 @@ function paintBird(c, px, noise, rng, dark) {
         /* v49z: „WEBDESIGN“ verschwindet weich (Abstand wächst, wird unscharf) statt hart weg */
         const sub = root.querySelector(".pfau-sub");
         if (sub) {
-            const rein = pplSmooth(2.6, 2.95, tp), v = Math.max(pplSmooth(4.85, 5.3, t), fen);
+            const rein = pplSmooth(3.0, 3.6, tp), v = Math.max(pplSmooth(4.85, 5.3, t), fen);
             const ls = 0.55 + (1 - rein) * 0.5 + v * 0.6;
             sub.style.opacity = (0.9 * rein * (1 - v)).toFixed(3);
             sub.style.letterSpacing = ls.toFixed(3) + "em";
