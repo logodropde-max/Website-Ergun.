@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ERGUN. – Varianten zum Vergleich</title>
+<meta name="theme-color" content="#04060c">
+<style>
+@font-face{font-family:Satoshi;src:url("../schriften/Satoshi-Variable.woff2") format("woff2");font-weight:300 900;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--sans:Satoshi,"Inter Tight",Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--blau:#104783}
+body{background:#04060c;color:#eef3fb;font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100svh}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(40px,8vh,90px) clamp(18px,4vw,40px) 80px}
+header h1{font-weight:700;font-size:clamp(28px,4.4vw,46px);letter-spacing:-.02em}
+header p{margin-top:10px;opacity:.72;font-size:16px;line-height:1.5;max-width:44rem}
+.grid{margin-top:clamp(28px,5vh,52px);display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:clamp(16px,2.4vw,26px)}
+.karte{display:block;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.karte:hover{transform:translateY(-4px);border-color:rgba(159,195,255,.5);background:rgba(255,255,255,.07)}
+.karte__bild{aspect-ratio:16/9;background:#0a0f1a center/cover no-repeat;display:block}
+.karte__text{padding:16px 18px 20px}
+.karte__nr{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9ec3ff;text-transform:uppercase}
+.karte__name{margin-top:6px;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.karte__sub{margin-top:4px;font-size:14px;opacity:.65}
+.karte__go{margin-top:14px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#cfe0ff}
+.hinweis{margin-top:40px;font-size:13px;opacity:.5}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.karte__text{padding:16px 18px 22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ERGUN. – Varianten zum Vergleich</h1>
+    <p>Sechs Scroll-Film-Varianten, gleiche Technik und gleiches Formular, nur anderer Startfilm und Formular-Hintergrund. Tippen Sie eine an, scrollen Sie den Film durch und entscheiden Sie, welche am schönsten ist.</p>
+  </header>
+  <div class="grid">
+    <a class="karte" href="../vorschau-v59/"><span class="karte__bild" style="background-image:url(bilder/v59.webp)"></span><div class="karte__text"><div class="karte__nr">v59</div><div class="karte__name">Höhle und Erde</div><div class="karte__sub">Höhle → Milchstraße → Erde mit Sonnenaufgang</div><div class="karte__go">Ansehen →</div></div></a>
+    <a class="karte" href="../vorschau-v60/"><span class="karte__bild" style="background-image:url(bilder/v60.webp)"></span><div class="karte__text"><div class="karte__nr">v60</div><div class="karte__name">Tür ins Licht</div><div class="karte__sub">Tür öffnet sich → Formular über Sonnenaufgang</div><div class="karte__go">Ansehen →</div></div></a>
+    <a class="karte" href="../vorschau-v61/"><span class="karte__bild" style="background-image:url(bilder/v61.webp)"></span><div class="karte__text"><div class="karte__nr">v61</div><div class="karte__name">Wolkenflug</div><div class="karte__sub">Flug durch Wolken → Formular über dem Fuji</div><div class="karte__go">Ansehen →</div></div></a>
+    <a class="karte" href="../vorschau-v62/"><span class="karte__bild" style="background-image:url(bilder/v62.webp)"></span><div class="karte__text"><div class="karte__nr">v62</div><div class="karte__name">Stadt bei Nacht</div><div class="karte__sub">Stadt von oben → Formular über Nordlicht</div><div class="karte__go">Ansehen →</div></div></a>
+    <a class="karte" href="../vorschau-v63/"><span class="karte__bild" style="background-image:url(bilder/v63.webp)"></span><div class="karte__text"><div class="karte__nr">v63</div><div class="karte__name">Höhle und Nordlicht</div><div class="karte__sub">Höhle → Milchstraße → Formular über Nordlicht</div><div class="karte__go">Ansehen →</div></div></a>
+    <a class="karte" href="../vorschau-v64/"><span class="karte__bild" style="background-image:url(bilder/v64.webp)"></span><div class="karte__text"><div class="karte__nr">v64</div><div class="karte__name">Meer bei Sonnenuntergang</div><div class="karte__sub">Flug über das Meer → Formular über Sonnenaufgang</div><div class="karte__go">Ansehen →</div></div></a>
+  </div>
+  <p class="hinweis">Nur zur Ansicht für Emre, nicht von der Live-Seite verlinkt. Live bleibt v58, bis du entscheidest.</p>
+</div>
+</body>
+</html>
