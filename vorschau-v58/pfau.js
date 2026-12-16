@@ -1125,7 +1125,7 @@ function paintBird(c, px, noise, rng, dark) {
         if (flug) flugSchritt(now);
         else {
             if (gP <= 0.005) scharf = true;
-            if (scharf && t >= 5.3 && gP > 0.01 && gP < 0.9 && scrollY > vorY && !reduced) {
+            if (scharf && !window.__szenen && t >= 5.3 && gP > 0.01 && gP < 0.9 && scrollY > vorY && !reduced) {
                 scharf = false;
                 flug = { t0: now, dauer: 1700, von: scrollY, bis: uPx * 5.3 + innerHeight * 1.15 + 4 };
             }
