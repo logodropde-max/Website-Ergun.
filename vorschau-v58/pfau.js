@@ -906,8 +906,8 @@ function paintBird(c, px, noise, rng, dark) {
             return false;
         ctx = c2;
         addEventListener("pointermove", (e) => {
-            if (root.style.display === "none")
-                return;
+            if (root.style.display === "none" || e.pointerType !== "mouse")
+                return; /* v58: am Handy keine Parallaxe – Wischen liess den Schriftzug zittern */
             const x = e.clientX, y = e.clientY;
             pointer = { x, y };
             leanT = ((x - cx) / Math.max(1, w)) * 2 * 1.8;
@@ -925,7 +925,10 @@ function paintBird(c, px, noise, rng, dark) {
     /* v57: „ERGUN.“ steht im Halbkreis innen am oberen Rand des Kreises über dem Pfau; der Punkt sitzt am Ende des Bogens */
     function messeTitel() {
         /* v58: „ERGUN.“ in einer Zeile, gross und deutlich (ca. 80 % der Breite), Punkt direkt hinter dem N */
-        const k = w + "|" + h;
+        /* v58: Hoehe nur bei echter Aenderung (Drehen/Fenster) neu nehmen – das Ein-/Ausklappen der Safari-Leiste verschiebt ERGUN. nicht */
+        if (!window.__wHf || window.__wHw !== w || Math.abs(h - window.__wHf) > 180) { window.__wHf = h; window.__wHw = w; }
+        const hf = window.__wHf;
+        const k = w + "|" + hf;
         if (k === fontK && buch.length)
             return;
         fontK = k;
@@ -933,20 +936,20 @@ function paintBird(c, px, noise, rng, dark) {
         const m = document.createElement("canvas").getContext("2d");
         m.font = "700 100px " + fam;
         const roh = m.measureText("ERGUN").width + 100 * (0.04 + 0.17);
-        const fs = Math.min((Math.min(w * 0.82, 980) / roh) * 100, h * 0.24);
+        const fs = Math.min((Math.min(w * 0.82, 980) / roh) * 100, hf * 0.24);
         const font = "700 " + fs.toFixed(2) + "px " + fam;
         m.font = font;
         const cap = (m.measureText("E").actualBoundingBoxAscent || fs * 0.7);
         const dotR = fs * 0.085, gap = fs * 0.04;
         const zs = "ERGUN".split("").map((ch) => ({ ch, cw: m.measureText(ch).width }));
         const total = zs.reduce((a2, z) => a2 + z.cw, 0) + gap + dotR * 2;
-        const base = h * 0.47 + cap / 2;
+        const base = hf * 0.47 + cap / 2;
         let x = w / 2 - total / 2;
         buch = zs.map((z) => { const o = { ch: z.ch, cw: z.cw, font, fs, phi: 0, px: x + z.cw / 2, py: base, dot: false }; x += z.cw; return o; });
         buch.push({ ch: ".", font, fs, phi: 0, dot: true, cx: x + gap + dotR, cy: base - dotR, rr: dotR });
         /* „WEBDESIGN“ mittig darunter */
         const poster = root.querySelector(".pfau-poster"), sub = root.querySelector(".pfau-sub");
-        if (poster) { poster.style.bottom = "auto"; poster.style.top = (base + fs * 0.22).toFixed(1) + "px"; }
+        if (poster) { poster.style.bottom = "auto"; poster.__top = base + fs * 0.22; poster.style.top = poster.__top.toFixed(1) + "px"; }
         if (sub) { sub.style.fontFamily = fam; sub.style.fontWeight = "600"; sub.style.fontSize = Math.max(12, Math.min(22, fs * 0.13)).toFixed(1) + "px"; sub.style.color = "#141c2b"; }
     }
     /* zeichnet einen Buchstaben auf dem Bogen; hoch = Versatz nach innen beim Auftauchen */
@@ -997,6 +1000,7 @@ function paintBird(c, px, noise, rng, dark) {
         const fsz = parseFloat((buch[0].font.match(/([\d.]+)px/) || [0, "60"])[1]) || 60;
         /* v52: jeder Buchstabe steigt einzeln mit dem Scrollen hoch (statt Zeit-Animation) – sauber auf derselben Linie wie WEBDESIGN */
         t2.translate(parX * 1.15, parY * 1.15);
+        { const W0 = window.__wGrow || 1, mx = window.__wMx || 0, my = window.__wMy || 0; t2.translate(mx, my); t2.scale(W0, W0); t2.translate(-mx, -my); }
         buch.forEach((b, i) => {
             const a = pplSmooth(2.3 + i * 0.05, 2.62 + i * 0.05, tZeit); /* v57: ERGUN. kommt gleichzeitig mit dem Pfau, Buchstabe für Buchstabe am Bogen */
             if (a <= 0.002) { b.a = 0; return; }
@@ -1106,7 +1110,7 @@ function paintBird(c, px, noise, rng, dark) {
         }
         vorY = scrollY;
         const pT = k01((t - 2.6) / 2.4), hT = k01((t - 5.0) / 0.3) /* v54: Federn folgen dem Scrollen in beide Richtungen, erste Reihe erst kurz nach dem Pfau */, gT = k01((gP - 0.04) / 0.96);
-        const sicht = t > 2.1 && gP < 1;
+        const sicht = t > 1.85 && gP < 1;
         const trk = document.querySelector(".ic-track");
         if (trk) {
             const o = gP >= 0.93 ? "1" : "0";
@@ -1114,6 +1118,8 @@ function paintBird(c, px, noise, rng, dark) {
                 trk.style.opacity = o;
         }
         root.style.display = sicht ? "block" : "none";
+        /* v58: Weiss blendet weich ueber die Wolken ein statt hart umzuschalten */
+        { const ein = t >= 5.3 ? 1 : pplSmooth(1.85, 2.55, t), eo = ein.toFixed(3); if (root.__eo !== eo) { root.__eo = eo; root.style.opacity = eo; } }
         if (!sicht) {
             window.__sterneTitel = false;
             return;
@@ -1265,6 +1271,10 @@ function paintBird(c, px, noise, rng, dark) {
         }
         ctx.globalAlpha = 1;
         tZeit = tp;
+        /* v58: Wachstum ERGUN. (eased), bei 5,0 fertig = Groesse fuer den Flug in den Punkt */
+        { messeTitel(); const gg = pplSmooth(2.45, 5.0, t), gw = 0.8 + 0.2 * gg; window.__wGrow = gw;
+          const Pd = buch.find((b) => b.dot); if (Pd) { window.__wMx = w / 2; window.__wMy = Pd.cy - Pd.rr * 0 - (Pd.rr / 0.085) * 0.35; }
+          const po = root.querySelector(".pfau-poster"); if (po && po.__top != null) { const tt = window.__wMy + (po.__top - window.__wMy) * gw; po.style.top = tt.toFixed(1) + "px"; } }
         const tal = pplSmooth(2.3, 2.35, tp);
         window.__sterneTitel = tal > 0;
         if (fen > 0.001)
@@ -1286,7 +1296,7 @@ function paintBird(c, px, noise, rng, dark) {
             titelSterne(tal * (1 - fen));
             const P = buch.find((b) => b.dot);
             if (P && fen <= 0.001)
-                window.__sternPunkt = { x: P.cx + parX * 1.15, y: P.cy + parY * 1.15 };
+                window.__sternPunkt = { x: (window.__wMx || 0) + (P.cx - (window.__wMx || 0)) * (window.__wGrow || 1) + parX * 1.15, y: (window.__wMy || 0) + (P.cy - (window.__wMy || 0)) * (window.__wGrow || 1) + parY * 1.15 };
         }
     }
     requestAnimationFrame(frame);
