@@ -20,6 +20,7 @@
 
   /* Bildgrößen und die Brennpunkte, die die Kamera ansteuert (in Bild-Anteilen). */
   var WALK = { w: 1536, h: 1024, fx: 0.52, fy: 0.72 };
+  var HERO = { fx: 0.47, fy: 0.7 };   // Vollbild-Hero: Figur samt Umhang mittig
   var FACE = { w: 1024, h: 1536, fx: 0.675, fy: 0.34 };   // Emres Zeichnung
   var STEPS = { w: 1536, h: 1024, fx: 0.5, fy: 0.62 };
   var MOON = { x: 596 / 1536, y: 19 / 1024, s: 341 / 1536 };
@@ -36,10 +37,10 @@
   var B = {
     // zoom: Kamera fährt aus dem randlosen Vollbild in den Comic-Rahmen; gleichzeitig
     // fliegen Hand (links), Gesicht (rechts) und zweite Caption (links) ein.
-    zoom: [0, 0.1], shrink: [0.1, 0.19],
+    shrink: [0, 0.18],
     cap: [[0, 0.05], [0.19, 0.27], [0.42, 0.47], [0.47, 0.53], [0.68, 0.73], [0.75, 0.8]],
-    cap1In: [0.17, 0.24],
-    handIn: [0.13, 0.2], faceIn: [0.15, 0.22], aOut: [0.28, 0.38], faceGrow: [0.3, 0.42],
+    cap1In: [0.14, 0.23],
+    handIn: [0.1, 0.18], faceIn: [0.12, 0.2], aOut: [0.28, 0.38], faceGrow: [0.3, 0.42],
     bOut: [0.55, 0.61], cIn: [0.6, 0.68], moonRise: [0.61, 0.74], bootIn: [0.71, 0.77],
     push: [0.8, 0.93], flood: [0.88, 0.96]
   };
@@ -64,6 +65,7 @@
     var prog = document.getElementById("isc-prog"), hint = document.getElementById("isc-hint");
     var cta = document.getElementById("isc-cta");
     var nav = document.querySelector(".isc-nav");
+    var heroShade = document.getElementById("isc-hero-shade");
 
     // CTA scrollt sanft zum Formular
     if (cta) cta.addEventListener("click", function (e) {
@@ -117,7 +119,14 @@
     function measureH() {
       // iOS: die große sichtbare Höhe (Adressleiste eingefahren) nehmen, damit die
       // angepinnte Bühne den Bildschirm immer voll füllt; einmal gemessen, überall gleich.
-      H0 = Math.round(Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0)) || 800;
+      // innerHeight ist beim Laden mit ausgefahrener Leiste die KLEINE Höhe – daher
+      // zusätzlich 100lvh messen (große Höhe, Leiste eingefahren) und das Größere nehmen.
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none";
+      document.body.appendChild(probe);
+      var lvh = probe.offsetHeight || 0;
+      document.body.removeChild(probe);
+      H0 = Math.round(Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, lvh)) || 800;
       docEl.style.setProperty("--isc-h", H0 + "px");
     }
 
@@ -236,34 +245,34 @@
       var aOut = easeInOut(span(p, B.aOut[0], B.aOut[1]));
       A.style.clipPath = open < 1 ? "inset(0 0 " + ((1 - open) * 100).toFixed(2) + "% 0)" : "";
 
-      // Großer Einstieg (3b): Panel I selbst wird groß – gleicher Bildausschnitt wie im
-      // kleinen Rahmen, nur so groß wie möglich (contain, Rahmen knapp außerhalb, im
-      // Hochformat lieber Papier oben/unten als Bild abschneiden). Phase 1: Bühne bleibt
-      // groß, nur die Kamera fährt leicht zurück bis zur ganzen Komposition. Phase 2:
-      // das Panel schrumpft weich in seinen Platz auf der Comic-Seite.
-      // Echte Breite/Höhe statt scale, damit das Bild scharf gerendert wird.
-      var Sb = Math.max(1, Math.min((W + 6) / wide.w, (H + 6) / wide.h));
-      var big = { w: wide.w * Sb, h: wide.h * Sb };
-      big.x = (W - big.w) / 2; big.y = (H - big.h) / 2;
-      var zIn = easeInOut(span(p, B.zoom[0], B.zoom[1]));      // Kamera fährt im großen Bild zurück
-      var zE = easeInOut(span(p, B.shrink[0], B.shrink[1]));   // Panel schrumpft in den Rahmen
+      // Vollbild-Hero (3c): Panel I füllt beim Öffnen den ganzen Bildschirm randlos
+      // (cover, Rahmen liegt knapp außerhalb), Fokus auf der Figur. Beim Scrollen
+      // schrumpft es weich in seinen Platz im Comic-Raster; Rahmen und Papier kommen ins
+      // Bild. Echte Breite/Höhe statt scale, damit das Bild scharf gerendert wird.
+      var zE = easeInOut(span(p, B.shrink[0], B.shrink[1]));
+      var big = { x: -3, y: -3, w: W + 6, h: H + 6 };
       var R = { x: lerp(big.x, wide.x, zE), y: lerp(big.y, wide.y, zE), w: lerp(big.w, wide.w, zE), h: lerp(big.h, wide.h, zE) };
-      var k = R.w / wide.w;                                     // Maßstab gegenüber dem kleinen Panel
       A.style.width = R.w.toFixed(2) + "px"; A.style.height = R.h.toFixed(2) + "px";
-      place(A, R.x, R.y - aOut * (R.y + R.h + 40), " rotateX(" + (aOut * 32).toFixed(2) + "deg)");
+      place(A, R.x, R.y - aOut * (R.y + R.h + 40), aOut > 0 ? " rotateX(" + (aOut * 32).toFixed(2) + "deg)" : "");
       A.style.visibility = aOut >= 1 ? "hidden" : "visible";
+      if (heroShade) heroShade.style.opacity = (1 - span(zE, 0, 0.6)).toFixed(3);
       var Yz = R.y;
       var pin = function (el, sx, sy, sc, extra) {
         el.style.transform = "translate3d(" + (sx - R.x).toFixed(2) + "px," + (sy - R.y).toFixed(2) + "px,0)" + (Math.abs(sc - 1) > 0.0005 ? " scale(" + sc.toFixed(4) + ")" : "") + (extra || "");
       };
-      // Start etwas näher dran, Ende = ganze Komposition wie im kleinen Panel (Zoom 1,0)
-      var zA = lerp(1.3, 1.12, easeOut(span(intro, 0.05, 0.9))) + 0.18 * (1 - zIn) - 0.12 * zIn + 0.06 * span(p, B.shrink[1], B.aOut[1]);
-      cam(aCam, aImg, WALK, R.w, R.h, zA, WALK.fx, WALK.fy);
+      // Hero ruht kurz nach (leichtes Heranfahren beim Öffnen), dann gleitet die Kamera
+      // vom Hero-Ausschnitt zur ganzen Komposition des kleinen Panels.
+      var zA = lerp(lerp(1.06, 1.0, easeOut(span(intro, 0.05, 1))), 1.0, zE) + 0.06 * span(p, B.shrink[1], B.aOut[1]);
+      cam(aCam, aImg, WALK, R.w, R.h, zA, lerp(HERO.fx, WALK.fx, zE), lerp(HERO.fy, WALK.fy, zE));
 
-      // Titel und erste Caption: gleiche Lage im Panel, nur mitvergrößert
-      pin(title, R.x + titleX0 * k, R.y + titleY0 * k, k);
+      // Titel und erste Caption bleiben an ihrem Platz im Bildschirm; das Bild schrumpft um sie herum
+      pin(title, wide.x + titleX0, wide.y + titleY0, 1);
       var c0 = capEls[0];
-      if (c0 && c0._w) pin(c0, R.x + c0._x * k, R.y + c0._y * k, k);
+      if (c0 && c0._w) {
+        pin(c0, wide.x + c0._x, wide.y + c0._y, 1);
+        var heroCap = zE < 0.45;
+        if (c0._hero !== heroCap) { c0._hero = heroCap; c0.classList.toggle("auf-bild", heroCap); }
+      }
       // zweite Caption fliegt von links ein (leicht gedreht, rastet weich ein)
       var c1 = capEls[1], cap1K = easeOut(span(p, B.cap1In[0], B.cap1In[1]));
       if (c1 && c1._w) {
@@ -329,7 +338,7 @@
       outroEl.style.opacity = outO.toFixed(3);
       outroEl.style.visibility = outO > 0.001 ? "visible" : "hidden";
 
-      var onImg = Yz < 30 && zE < 0.5 && aOut <= 0;   // Bild liegt noch unter der Navigation
+      var onImg = Yz < 22 && aOut <= 0;   // Bild liegt noch unter der Navigation
       if (nav && nav._img !== onImg) { nav._img = onImg; nav.classList.toggle("auf-bild", onImg); }
       var uiColor = (flood >= 0.5 || onImg) ? CREAM : INK;
       if (inForm) uiColor = (window.__ergunRev || 0) < 0.55 ? CREAM : INK;
