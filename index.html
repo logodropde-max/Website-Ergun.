@@ -75,11 +75,15 @@ body{background:var(--isc-paper);color:var(--isc-ink);font-family:var(--isc-type
 .reveal-track{position:relative;z-index:3;height:150lvh;pointer-events:none}
 .reveal-pin{position:sticky;top:0;height:var(--isc-h,100lvh);overflow:hidden;opacity:0}
 .finale-aktiv .reveal-pin{opacity:1}
-/* Rotes Schluss-Bild, bildschirmfüllend und seitlich übergezogen (nie ein heller Rand).
-   Klare Kante am Papier-Hügel: nur 2px Übergang = Kantenglättung, kein Verlauf, kein Blur. */
-.reveal-red{position:absolute;top:0;bottom:0;left:-7%;right:-7%;background:var(--isc-red);--rev:0;will-change:mask-image;
-  -webkit-mask-image:radial-gradient(160% 106% at 50% 100%, transparent calc(var(--rev)*120%), #000 calc(var(--rev)*120% + 2px));
-          mask-image:radial-gradient(160% 106% at 50% 100%, transparent calc(var(--rev)*120%), #000 calc(var(--rev)*120% + 2px))}
+/* Roter Schluss: vollflächiges Rot (seitlich übergezogen, nie ein heller Rand). Darüber steigt
+   eine deckende Papier-Ebene über die volle Breite auf – nur per transform. Obere Kante = flacher
+   Bogen (border-radius, kantengeglättet, keine Unschärfe), der links und rechts weit über den
+   Bildschirmrand reicht. Erst wenn das Papier den Bildschirm füllt, blendet es aus und gibt das
+   darunterliegende Formular frei (gleiches Papier, gleiches Korn). */
+.reveal-red{position:absolute;top:0;bottom:0;left:-7%;right:-7%;background:var(--isc-red)}
+.reveal-paper{position:absolute;left:-25%;right:-25%;top:0;height:calc(var(--isc-h,100lvh) + 30%);z-index:60;
+  background-color:var(--isc-paper);background-image:radial-gradient(rgba(60,40,10,.03) 1px,transparent 1px);background-size:3px 3px;
+  border-radius:50% 50% 0 0 / 22% 22% 0 0;transform:translate3d(0,102%,0);will-change:transform,opacity}
 .kk-inner{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:clamp(40px,7vw,90px) clamp(16px,4vw,32px) 0}
 .kk-h{font-family:var(--isc-serif);font-style:italic;font-weight:400;font-size:clamp(30px,6vw,52px);line-height:1.04;letter-spacing:-.01em;margin:0 0 14px;color:var(--isc-ink)}
 .kk-sub{font-family:var(--isc-type);font-size:15px;line-height:1.5;opacity:.85;margin:0 0 34px}
@@ -198,6 +202,7 @@ body{background:var(--isc-paper);color:var(--isc-ink);font-family:var(--isc-type
     <div class="reveal-pin" id="reveal-pin">
       <div class="reveal-red" id="reveal-red"></div>
       <p class="reveal-outro" id="reveal-outro"><span class="isc-outro-t">Bereit für mehr Kunden?</span></p>
+      <div class="reveal-paper" id="reveal-paper" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -246,8 +251,8 @@ body{background:var(--isc-paper);color:var(--isc-ink);font-family:var(--isc-type
   </footer>
 </section>
 
-<script src="v65.js?v=66"></script>
-<script src="reveal.js?v=66"></script>
+<script src="v65.js?v=67"></script>
+<script src="reveal.js?v=67"></script>
 <script src="kontakt.js"></script>
 </body>
 </html>

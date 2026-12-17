@@ -36,10 +36,10 @@
   var B = {
     // zoom: Kamera fährt aus dem randlosen Vollbild in den Comic-Rahmen; gleichzeitig
     // fliegen Hand (links), Gesicht (rechts) und zweite Caption (links) ein.
-    zoom: [0, 0.16], pullBack: [0, 0.1],
-    cap: [[0, 0.05], [0.13, 0.22], [0.42, 0.47], [0.47, 0.53], [0.68, 0.73], [0.75, 0.8]],
-    cap1In: [0.12, 0.2],
-    handIn: [0.06, 0.14], faceIn: [0.1, 0.18], aOut: [0.28, 0.38], faceGrow: [0.3, 0.42],
+    zoom: [0, 0.1], shrink: [0.1, 0.19],
+    cap: [[0, 0.05], [0.19, 0.27], [0.42, 0.47], [0.47, 0.53], [0.68, 0.73], [0.75, 0.8]],
+    cap1In: [0.17, 0.24],
+    handIn: [0.13, 0.2], faceIn: [0.15, 0.22], aOut: [0.28, 0.38], faceGrow: [0.3, 0.42],
     bOut: [0.55, 0.61], cIn: [0.6, 0.68], moonRise: [0.61, 0.74], bootIn: [0.71, 0.77],
     push: [0.8, 0.93], flood: [0.88, 0.96]
   };
@@ -138,7 +138,7 @@
       tall = { x: (W - tw) / 2, y: top + (ah - th) / 2, w: tw, h: th };
       insetW = Math.max(92, Math.min(wide.w * (portrait ? 0.3 : 0.2), 230));
       docEl.style.setProperty("--isc-cap-fs", (W < 640 ? 12 : W < 1100 ? 13 : 14) + "px");
-      [A, C].forEach(function (P) { P.style.width = wide.w + "px"; P.style.height = wide.h + "px"; });
+      [C].forEach(function (P) { P.style.width = wide.w + "px"; P.style.height = wide.h + "px"; });
       [[hand, handImg], [boot, bootImg]].forEach(function (pair) {
         pair[0].style.width = insetW + "px"; pair[0].style.height = (insetW * 1.035) + "px";
         pair[1].style.width = "100%"; pair[1].style.height = "100%"; pair[1].style.objectFit = "cover";
@@ -236,42 +236,34 @@
       var aOut = easeInOut(span(p, B.aOut[0], B.aOut[1]));
       A.style.clipPath = open < 1 ? "inset(0 0 " + ((1 - open) * 100).toFixed(2) + "% 0)" : "";
 
-      // Großer Einstieg: Panel I deckt randlos den ganzen Bildschirm (Rahmen liegt
-      // außerhalb), beim Scrollen schrumpft es per scale (nur transform) in seinen Rahmen.
-      var zE = easeInOut(span(p, B.zoom[0], B.zoom[1]));
-      var Sf = Math.max(W / (wide.w - 12), H / (wide.h - 12));
-      var S = Math.pow(Sf, 1 - zE);
-      var X = lerp(W / 2, wide.x + wide.w / 2, zE) - wide.w / 2;
-      var Yz = lerp(H / 2, wide.y + wide.h / 2, zE) - wide.h * S / 2;
-      place(A, X, Yz - aOut * (wide.y + wide.h + 40), (S !== 1 ? " scale(" + S.toFixed(4) + ")" : "") + " rotateX(" + (aOut * 32).toFixed(2) + "deg)");
+      // Großer Einstieg (3b): Panel I selbst wird groß – gleicher Bildausschnitt wie im
+      // kleinen Rahmen, nur so groß wie möglich (contain, Rahmen knapp außerhalb, im
+      // Hochformat lieber Papier oben/unten als Bild abschneiden). Phase 1: Bühne bleibt
+      // groß, nur die Kamera fährt leicht zurück bis zur ganzen Komposition. Phase 2:
+      // das Panel schrumpft weich in seinen Platz auf der Comic-Seite.
+      // Echte Breite/Höhe statt scale, damit das Bild scharf gerendert wird.
+      var Sb = Math.max(1, Math.min((W + 6) / wide.w, (H + 6) / wide.h));
+      var big = { w: wide.w * Sb, h: wide.h * Sb };
+      big.x = (W - big.w) / 2; big.y = (H - big.h) / 2;
+      var zIn = easeInOut(span(p, B.zoom[0], B.zoom[1]));      // Kamera fährt im großen Bild zurück
+      var zE = easeInOut(span(p, B.shrink[0], B.shrink[1]));   // Panel schrumpft in den Rahmen
+      var R = { x: lerp(big.x, wide.x, zE), y: lerp(big.y, wide.y, zE), w: lerp(big.w, wide.w, zE), h: lerp(big.h, wide.h, zE) };
+      var k = R.w / wide.w;                                     // Maßstab gegenüber dem kleinen Panel
+      A.style.width = R.w.toFixed(2) + "px"; A.style.height = R.h.toFixed(2) + "px";
+      place(A, R.x, R.y - aOut * (R.y + R.h + 40), " rotateX(" + (aOut * 32).toFixed(2) + "deg)");
       A.style.visibility = aOut >= 1 ? "hidden" : "visible";
-      // Bildschirm-Punkt -> Panel-Koordinate (Ursprung des Panels: 50% 0%)
-      var toLocal = function (sx, sy) { return [wide.w / 2 + (sx - X - wide.w / 2) / S, (sy - Yz) / S]; };
+      var Yz = R.y;
       var pin = function (el, sx, sy, sc, extra) {
-        var l = toLocal(sx, sy);
-        el.style.transform = "translate3d(" + l[0].toFixed(2) + "px," + l[1].toFixed(2) + "px,0) scale(" + (sc / S).toFixed(4) + ")" + (extra || "");
+        el.style.transform = "translate3d(" + (sx - R.x).toFixed(2) + "px," + (sy - R.y).toFixed(2) + "px,0)" + (Math.abs(sc - 1) > 0.0005 ? " scale(" + sc.toFixed(4) + ")" : "") + (extra || "");
       };
-      var zA = lerp(1.3, 1.12, easeOut(span(intro, 0.05, 0.9))) + 0.22 * (1 - zE) - 0.12 * easeInOut(span(p, B.pullBack[0], B.pullBack[1])) + 0.06 * span(p, B.pullBack[1], B.aOut[1]);
-      cam(aCam, aImg, WALK, wide.w, wide.h, zA, WALK.fx, WALK.fy);
+      // Start etwas näher dran, Ende = ganze Komposition wie im kleinen Panel (Zoom 1,0)
+      var zA = lerp(1.3, 1.12, easeOut(span(intro, 0.05, 0.9))) + 0.18 * (1 - zIn) - 0.12 * zIn + 0.06 * span(p, B.shrink[1], B.aOut[1]);
+      cam(aCam, aImg, WALK, R.w, R.h, zA, WALK.fx, WALK.fy);
 
-      // Titel groß über dem Vollbild, gleitet mit an seinen Platz im Rahmen
-      var mapX = function (u) { return W / 2 + (u - wide.w / 2) * Sf; };
-      var mapY = function (v) { return H / 2 - wide.h * Sf / 2 + v * Sf; };
-      var Ft = Math.max(1, Math.min(1.3, (W - G * 2 - 8) / (titleW || 1)));
-      var tFx = clamp(mapX(titleX0), G, Math.max(G, W - G - titleW * Ft));
-      var tFy = clamp(mapY(titleY0), 76, Math.max(76, H - 60 - titleH * Ft));
-      pin(title, lerp(tFx, wide.x + titleX0, zE), lerp(tFy, wide.y + titleY0, zE), lerp(Ft, 1, zE));
+      // Titel und erste Caption: gleiche Lage im Panel, nur mitvergrößert
+      pin(title, R.x + titleX0 * k, R.y + titleY0 * k, k);
       var c0 = capEls[0];
-      if (c0 && c0._w) {
-        var Fc = Math.max(1, Math.min(W < 640 ? 1.25 : 1.4, (W - G * 2) / c0._w));
-        var cFx, cFy;
-        if (portrait) { cFx = tFx; cFy = tFy + titleH * Ft + 12; }
-        else {
-          cFx = clamp(mapX(c0._x), G, Math.max(G, W - G - c0._w * Fc));
-          cFy = clamp(mapY(c0._y), 76, Math.max(76, H - 60 - c0._h * Fc));
-        }
-        pin(c0, lerp(cFx, wide.x + c0._x, zE), lerp(cFy, wide.y + c0._y, zE), lerp(Fc, 1, zE));
-      }
+      if (c0 && c0._w) pin(c0, R.x + c0._x * k, R.y + c0._y * k, k);
       // zweite Caption fliegt von links ein (leicht gedreht, rastet weich ein)
       var c1 = capEls[1], cap1K = easeOut(span(p, B.cap1In[0], B.cap1In[1]));
       if (c1 && c1._w) {
@@ -337,7 +329,7 @@
       outroEl.style.opacity = outO.toFixed(3);
       outroEl.style.visibility = outO > 0.001 ? "visible" : "hidden";
 
-      var onImg = Yz < 12 && zE < 1 && aOut <= 0;   // Bild liegt noch unter der Navigation
+      var onImg = Yz < 30 && zE < 0.5 && aOut <= 0;   // Bild liegt noch unter der Navigation
       if (nav && nav._img !== onImg) { nav._img = onImg; nav.classList.toggle("auf-bild", onImg); }
       var uiColor = (flood >= 0.5 || onImg) ? CREAM : INK;
       if (inForm) uiColor = (window.__ergunRev || 0) < 0.55 ? CREAM : INK;

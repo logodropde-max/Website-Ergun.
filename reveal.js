@@ -16,6 +16,7 @@
     var pin = document.getElementById("reveal-pin");
     var red = document.getElementById("reveal-red");
     var outro = document.getElementById("reveal-outro");
+    var paper = document.getElementById("reveal-paper");
     if (still || !track || !pin || !red) return;  // reduced-motion: Strecke ausgeblendet, Formular direkt
 
     var H0 = 0, lastW = -1, rev = 0, last = performance.now(), raf = 0, aktiv = false;
@@ -31,9 +32,15 @@
       // genau über der letzten Comic-Bühne (gleiche Höhe, gleicher Satz an gleicher
       // Stelle) und das Formular liegt schon UNTER dem Rot – der steigende Hügel gibt
       // es direkt frei.
-      track.style.height = Math.round(H0 * 1.5) + "px";
+      track.style.height = Math.round(H0 * 1.6) + "px";
       track.style.marginBottom = (-H0) + "px";
       if (finale) finale.style.marginTop = (-H0) + "px";
+      // flacher Bogen: Höhe der Wölbung an die Breite gekoppelt (am Handy nicht kuppelig)
+      if (paper) {
+        var arc = Math.round(Math.min(H0 * 0.3 * 0.75, window.innerWidth * 1.5 * 0.16));
+        paper.style.height = (H0 + arc + 40) + "px";
+        paper.style.borderRadius = "50% 50% 0 0 / " + arc + "px " + arc + "px 0 0";
+      }
     }
 
     function targetRev() {
@@ -49,9 +56,21 @@
       if (st !== aktiv) { aktiv = st; docEl.classList.toggle("finale-aktiv", st); }
       rev = rev + (targetRev() - rev) * (1 - Math.exp(-dt / 0.05));  // direkt ab dem 1. Pixel, kein Überschwingen
       window.__ergunRev = rev;
-      red.style.setProperty("--rev", rev.toFixed(4));
+      // 0–0,78: Papier steigt über die volle Breite auf · 0,82–1: Papier blendet aus,
+      // das Formular darunter erscheint (vorher komplett verdeckt). Rückwärts genauso.
+      var rise = rev < 0.78 ? rev / 0.78 : 1;
+      rise = rise < 0.5 ? 2 * rise * rise : 1 - Math.pow(-2 * rise + 2, 2) / 2;
+      var fade = clamp((rev - 0.82) / 0.18);
+      if (paper) {
+        var ph = paper.offsetHeight || H0 * 1.3;
+        // Start: Bogen-Oberkante knapp unter dem Bildschirm · Ende: Bogen über dem oberen Rand
+        var y = (H0 + 2) + (-(ph - H0) - (H0 + 2)) * rise;
+        paper.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
+        paper.style.opacity = (1 - fade).toFixed(3);
+      }
+      red.style.opacity = rise >= 1 ? "0" : "1";
       if (outro) {
-        var o = clamp(1 - rev * 2.1);
+        var o = clamp(1 - rev * 1.6);
         outro.style.opacity = String(o);
         outro.style.visibility = o > 0.01 ? "visible" : "hidden";
       }
