@@ -31,7 +31,7 @@ body{background:var(--isc-paper);color:var(--isc-ink);font-family:var(--isc-type
 /* ---- Comic-Bühne (Vorlage, auf Seiten-Scroll umgestellt) ---- */
 .isc-root{position:relative;width:100%;overflow:visible}
 .isc-root *,.isc-root *::before,.isc-root *::after{box-sizing:border-box}
-.isc-stage{position:sticky;top:0;width:100%;height:var(--isc-h,100svh);overflow:hidden;perspective:1400px;background:var(--isc-paper)}
+.isc-stage{position:sticky;top:0;width:100%;height:var(--isc-h,100lvh);overflow:hidden;perspective:1400px;background:var(--isc-paper)}
 
 .isc-grain{position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(60,40,10,.06) 1px,transparent 1px);background-size:3px 3px}
 .isc-panel{position:absolute;left:0;top:0;transform-origin:50% 0%}
@@ -61,16 +61,18 @@ body{background:var(--isc-paper);color:var(--isc-ink);font-family:var(--isc-type
 .isc-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ---- Finale: EIN Blatt (Scroll-Reveal + Kontakt), nahtlos, keine Kante ---- */
-.finale{position:relative;background:var(--isc-paper)}
+/* überlappt den Comic minimal, damit zwischen Comic-Rot und Reveal-Rot nie eine Linie entsteht */
+.finale{position:relative;background:var(--isc-paper);margin-top:-2px}
 /* durchgehendes Papier-Korn über Reveal UND Formular – eine einzige Ebene */
 .finale::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(60,40,10,.06) 1px,transparent 1px);background-size:3px 3px}
-.reveal-track{position:relative;z-index:1;height:200svh}
-.reveal-pin{position:sticky;top:0;height:var(--isc-h,100svh);overflow:hidden}
-/* Rotes Schluss-Bild; ein weicher Papier-Hügel steigt von unten (Maske) und gibt das Blatt frei */
-.reveal-red{position:absolute;inset:0;background:var(--isc-red);--rev:0;filter:blur(3px);will-change:mask-image;
-  -webkit-mask-image:radial-gradient(150% 125% at 50% 112%, transparent 0, transparent calc(var(--rev)*132% - 16%), #000 calc(var(--rev)*132%));
-          mask-image:radial-gradient(150% 125% at 50% 112%, transparent 0, transparent calc(var(--rev)*132% - 16%), #000 calc(var(--rev)*132%))}
-.reveal-outro{position:absolute;left:0;right:0;top:38%;z-index:2;margin:0;padding:0 clamp(16px,3vw,32px);text-align:center;color:var(--isc-cream);pointer-events:none}
+.reveal-track{position:relative;z-index:1;height:200lvh}
+.reveal-pin{position:sticky;top:0;height:var(--isc-h,100lvh);overflow:hidden}
+/* Rotes Schluss-Bild, bildschirmfüllend und seitlich übergezogen (nie ein heller Rand).
+   Weiche Kante NUR oben am Papier-Hügel – über den Masken-Verlauf, kein filter:blur. */
+.reveal-red{position:absolute;top:0;bottom:0;left:-7%;right:-7%;background:var(--isc-red);--rev:0;will-change:mask-image;
+  -webkit-mask-image:radial-gradient(160% 106% at 50% 100%, transparent calc(var(--rev)*120% - 8%), #000 calc(var(--rev)*120% + 6%));
+          mask-image:radial-gradient(160% 106% at 50% 100%, transparent calc(var(--rev)*120% - 8%), #000 calc(var(--rev)*120% + 6%))}
+.reveal-outro{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;margin:0;padding:0 clamp(16px,3vw,32px);text-align:center;color:var(--isc-cream);pointer-events:none}
 .reveal-outro .isc-outro-t{font-size:clamp(30px,7vw,64px)}
 .kk-inner{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:clamp(40px,7vw,90px) clamp(16px,4vw,32px) 0}
 .kk-h{font-family:var(--isc-serif);font-style:italic;font-weight:400;font-size:clamp(30px,6vw,52px);line-height:1.04;letter-spacing:-.01em;margin:0 0 14px;color:var(--isc-ink)}

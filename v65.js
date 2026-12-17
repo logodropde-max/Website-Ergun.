@@ -38,7 +38,7 @@
     cap: [[0, 0.05], [0.19, 0.25], [0.42, 0.47], [0.47, 0.53], [0.68, 0.73], [0.75, 0.8]],
     handIn: [0.07, 0.13], faceIn: [0.14, 0.2], aOut: [0.28, 0.38], faceGrow: [0.3, 0.42],
     bOut: [0.55, 0.61], cIn: [0.6, 0.68], moonRise: [0.61, 0.74], bootIn: [0.71, 0.77],
-    push: [0.8, 0.93], flood: [0.88, 0.95], outro: [0.94, 0.995]
+    push: [0.8, 0.93], flood: [0.9, 0.995], outro: [0.94, 0.995]
   };
 
   function iscCover(iw, ih, fw, fh, z, fx, fy) {
@@ -110,7 +110,9 @@
     // Höhe einmal messen und festhalten – damit die Bühne auf dem Handy nicht
     // springt, wenn die Adressleiste ein- oder ausblendet (nur Breite löst neu aus).
     function measureH() {
-      H0 = Math.round(window.innerHeight) || 800;
+      // iOS: die große sichtbare Höhe (Adressleiste eingefahren) nehmen, damit die
+      // angepinnte Bühne den Bildschirm immer voll füllt; einmal gemessen, überall gleich.
+      H0 = Math.round(Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0)) || 800;
       docEl.style.setProperty("--isc-h", H0 + "px");
     }
 
@@ -194,13 +196,13 @@
     window.addEventListener("resize", onResize);
     window.addEventListener("orientationchange", function () { measureH(); layout(); onScroll(); });
 
-    // Fortschritt "04" sobald das Formular sichtbar ist
+    // Fortschritt "04", sobald der rote Schluss / das Finale beginnt
     var inForm = false;
-    var kontakt = document.getElementById("kontakt");
-    if (kontakt && "IntersectionObserver" in window) {
+    var finale = document.querySelector(".finale");
+    if (finale && "IntersectionObserver" in window) {
       new IntersectionObserver(function (ents) {
-        inForm = ents[0].isIntersecting && ents[0].intersectionRatio > 0.05;
-      }, { threshold: [0, 0.06, 0.2] }).observe(kontakt);
+        inForm = ents[0].isIntersecting;
+      }, { threshold: [0] }).observe(finale);
     }
 
     lastW = window.innerWidth;

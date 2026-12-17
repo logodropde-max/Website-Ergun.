@@ -22,9 +22,12 @@
     var H0 = 0, lastW = -1, rev = 0, last = performance.now(), raf = 0;
 
     function measure() {
-      H0 = Math.round(window.innerHeight) || 800;
+      // DIESELBE einmal gemessene Höhe wie der Comic (--isc-h, von v65.js gesetzt) –
+      // keine zweite, abweichende Messung, damit Comic-Rot und Reveal-Rot deckungsgleich sind.
+      var v = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--isc-h"), 10);
+      H0 = v || Math.round(Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0)) || 800;
       pin.style.height = H0 + "px";
-      track.style.height = (H0 * 2) + "px";   // Reveal über genau 1 Bildschirmhöhe Scroll
+      track.style.height = (H0 * 2) + "px";   // Reveal über ~1 Bildschirmhöhe Scroll
     }
 
     function targetRev() {
@@ -35,7 +38,7 @@
 
     function frame(now) {
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      rev = rev + (targetRev() - rev) * (1 - Math.exp(-dt / 0.09));  // weich, kein Überschwingen
+      rev = rev + (targetRev() - rev) * (1 - Math.exp(-dt / 0.05));  // direkt ab dem 1. Pixel, kein Überschwingen
       red.style.setProperty("--rev", rev.toFixed(4));
       if (outro) {
         var o = clamp(1 - rev * 2.1);
