@@ -34,11 +34,14 @@
   var typed = function (len, t) { return Math.round(len * clamp(t, 0, 1)); };
 
   var B = {
-    pullBack: [0, 0.1],
-    cap: [[0, 0.05], [0.19, 0.25], [0.42, 0.47], [0.47, 0.53], [0.68, 0.73], [0.75, 0.8]],
-    handIn: [0.07, 0.13], faceIn: [0.14, 0.2], aOut: [0.28, 0.38], faceGrow: [0.3, 0.42],
+    // zoom: Kamera fährt aus dem randlosen Vollbild in den Comic-Rahmen; gleichzeitig
+    // fliegen Hand (links), Gesicht (rechts) und zweite Caption (links) ein.
+    zoom: [0, 0.16], pullBack: [0, 0.1],
+    cap: [[0, 0.05], [0.13, 0.22], [0.42, 0.47], [0.47, 0.53], [0.68, 0.73], [0.75, 0.8]],
+    cap1In: [0.12, 0.2],
+    handIn: [0.06, 0.14], faceIn: [0.1, 0.18], aOut: [0.28, 0.38], faceGrow: [0.3, 0.42],
     bOut: [0.55, 0.61], cIn: [0.6, 0.68], moonRise: [0.61, 0.74], bootIn: [0.71, 0.77],
-    push: [0.8, 0.93], flood: [0.9, 0.995], outro: [0.94, 0.995]
+    push: [0.8, 0.93], flood: [0.88, 0.96]
   };
 
   function iscCover(iw, ih, fw, fh, z, fx, fy) {
@@ -60,6 +63,7 @@
     var title = document.getElementById("isc-title");
     var prog = document.getElementById("isc-prog"), hint = document.getElementById("isc-hint");
     var cta = document.getElementById("isc-cta");
+    var nav = document.querySelector(".isc-nav");
 
     // CTA scrollt sanft zum Formular
     if (cta) cta.addEventListener("click", function (e) {
@@ -106,6 +110,7 @@
 
     var W = 0, H = 0, G = 32, portrait = false, H0 = 0, lastW = -1;
     var wide = { x: 0, y: 0, w: 0, h: 0 }, tall = { x: 0, y: 0, w: 0, h: 0 }, insetW = 0;
+    var titleX0 = 0, titleY0 = 0, titleW = 0, titleH = 0;
 
     // Höhe einmal messen und festhalten – damit die Bühne auf dem Handy nicht
     // springt, wenn die Adressleiste ein- oder ausblendet (nur Breite löst neu aus).
@@ -142,10 +147,10 @@
       var tw0 = title.getBoundingClientRect().width || 300;
       title.style.fontSize = Math.min((wide.w * (portrait ? 0.78 : 0.5) * 100) / tw0, wide.h * 0.3) + "px";
       var ts = parseFloat(title.style.fontSize);
-      title.style.transform = "translate3d(" + (wide.w * 0.05).toFixed(1) + "px," + (wide.h * 0.06 + ts * 0.08).toFixed(1) + "px,0)";
-      outroEl.style.top = (H * 0.36) + "px";
-      var ot = q(outroEl, ".isc-outro-t");
-      ot.style.fontSize = Math.min(W * (portrait ? 0.1 : 0.062), H * 0.11) + "px";
+      title.style.transformOrigin = "0 0";
+      titleX0 = wide.w * 0.05; titleY0 = wide.h * 0.06 + ts * 0.08;
+      titleW = title.offsetWidth; titleH = title.offsetHeight;
+      title.style.transform = "translate3d(" + titleX0.toFixed(1) + "px," + titleY0.toFixed(1) + "px,0)";
       placeCaps();
       onScroll();
     }
@@ -178,16 +183,22 @@
           var fs = parseFloat(title.style.fontSize) || 60;
           x = pw * 0.05; y = ph * 0.06 + fs * 0.08 + fs * 1.0 + 10;
         }
+        el._x = x; el._y = y; el._w = bw; el._h = bh;
+        el.style.transformOrigin = "0 0";
         el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
       });
     }
 
+    var inForm = false;
+    var finale = document.querySelector(".finale");
     var target = 0, p = 0, t0 = performance.now(), last = t0, raf = 0, started = false;
     function onScroll() {
       var total = section.offsetHeight - stage.offsetHeight;
       var scrolled = clamp(-section.getBoundingClientRect().top, 0, total);
       target = total > 0 ? scrolled / total : 0;
       if (target > 0.0015) started = true;   // erster Scroll: Eröffnung sofort fertig, Scroll übernimmt
+      // „04 / 04“, sobald der rote Schluss angepinnt ist (Finale liegt genau über der Bühne)
+      inForm = finale ? finale.getBoundingClientRect().top <= 1 : false;
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     function onResize() {
@@ -197,13 +208,6 @@
     window.addEventListener("orientationchange", function () { measureH(); layout(); onScroll(); });
 
     // Fortschritt "04", sobald der rote Schluss / das Finale beginnt
-    var inForm = false;
-    var finale = document.querySelector(".finale");
-    if (finale && "IntersectionObserver" in window) {
-      new IntersectionObserver(function (ents) {
-        inForm = ents[0].isIntersecting;
-      }, { threshold: [0] }).observe(finale);
-    }
 
     lastW = window.innerWidth;
     measureH();
@@ -231,17 +235,58 @@
       var open = easeOut(span(intro, 0.02, 0.4));
       var aOut = easeInOut(span(p, B.aOut[0], B.aOut[1]));
       A.style.clipPath = open < 1 ? "inset(0 0 " + ((1 - open) * 100).toFixed(2) + "% 0)" : "";
-      place(A, wide.x, wide.y - aOut * (wide.y + wide.h + 40), " rotateX(" + (aOut * 32).toFixed(2) + "deg)");
+
+      // Großer Einstieg: Panel I deckt randlos den ganzen Bildschirm (Rahmen liegt
+      // außerhalb), beim Scrollen schrumpft es per scale (nur transform) in seinen Rahmen.
+      var zE = easeInOut(span(p, B.zoom[0], B.zoom[1]));
+      var Sf = Math.max(W / (wide.w - 12), H / (wide.h - 12));
+      var S = Math.pow(Sf, 1 - zE);
+      var X = lerp(W / 2, wide.x + wide.w / 2, zE) - wide.w / 2;
+      var Yz = lerp(H / 2, wide.y + wide.h / 2, zE) - wide.h * S / 2;
+      place(A, X, Yz - aOut * (wide.y + wide.h + 40), (S !== 1 ? " scale(" + S.toFixed(4) + ")" : "") + " rotateX(" + (aOut * 32).toFixed(2) + "deg)");
       A.style.visibility = aOut >= 1 ? "hidden" : "visible";
-      var zA = lerp(1.3, 1.12, easeOut(span(intro, 0.05, 0.9))) - 0.12 * easeInOut(span(p, B.pullBack[0], B.pullBack[1])) + 0.06 * span(p, B.pullBack[1], B.aOut[1]);
+      // Bildschirm-Punkt -> Panel-Koordinate (Ursprung des Panels: 50% 0%)
+      var toLocal = function (sx, sy) { return [wide.w / 2 + (sx - X - wide.w / 2) / S, (sy - Yz) / S]; };
+      var pin = function (el, sx, sy, sc, extra) {
+        var l = toLocal(sx, sy);
+        el.style.transform = "translate3d(" + l[0].toFixed(2) + "px," + l[1].toFixed(2) + "px,0) scale(" + (sc / S).toFixed(4) + ")" + (extra || "");
+      };
+      var zA = lerp(1.3, 1.12, easeOut(span(intro, 0.05, 0.9))) + 0.22 * (1 - zE) - 0.12 * easeInOut(span(p, B.pullBack[0], B.pullBack[1])) + 0.06 * span(p, B.pullBack[1], B.aOut[1]);
       cam(aCam, aImg, WALK, wide.w, wide.h, zA, WALK.fx, WALK.fy);
+
+      // Titel groß über dem Vollbild, gleitet mit an seinen Platz im Rahmen
+      var mapX = function (u) { return W / 2 + (u - wide.w / 2) * Sf; };
+      var mapY = function (v) { return H / 2 - wide.h * Sf / 2 + v * Sf; };
+      var Ft = Math.max(1, Math.min(1.3, (W - G * 2 - 8) / (titleW || 1)));
+      var tFx = clamp(mapX(titleX0), G, Math.max(G, W - G - titleW * Ft));
+      var tFy = clamp(mapY(titleY0), 76, Math.max(76, H - 60 - titleH * Ft));
+      pin(title, lerp(tFx, wide.x + titleX0, zE), lerp(tFy, wide.y + titleY0, zE), lerp(Ft, 1, zE));
+      var c0 = capEls[0];
+      if (c0 && c0._w) {
+        var Fc = Math.max(1, Math.min(W < 640 ? 1.25 : 1.4, (W - G * 2) / c0._w));
+        var cFx, cFy;
+        if (portrait) { cFx = tFx; cFy = tFy + titleH * Ft + 12; }
+        else {
+          cFx = clamp(mapX(c0._x), G, Math.max(G, W - G - c0._w * Fc));
+          cFy = clamp(mapY(c0._y), 76, Math.max(76, H - 60 - c0._h * Fc));
+        }
+        pin(c0, lerp(cFx, wide.x + c0._x, zE), lerp(cFy, wide.y + c0._y, zE), lerp(Fc, 1, zE));
+      }
+      // zweite Caption fliegt von links ein (leicht gedreht, rastet weich ein)
+      var c1 = capEls[1], cap1K = easeOut(span(p, B.cap1In[0], B.cap1In[1]));
+      if (c1 && c1._w) {
+        var c1x = wide.x + c1._x;
+        pin(c1, c1x - (1 - cap1K) * (c1x + c1._w + 40), wide.y + c1._y + (1 - cap1K) * 18, 1, " rotate(" + ((1 - cap1K) * -4).toFixed(2) + "deg)");
+      }
+
       titleChars.forEach(function (ch, i) {
         var k = easeOut(span(intro, 0.3 + i * 0.05, 0.6 + i * 0.05));
         ch.style.opacity = String(k);
         ch.style.transform = "translate3d(0," + ((1 - k) * 0.25).toFixed(3) + "em,0)";
       });
       var handK = easeOut(span(p, B.handIn[0], B.handIn[1]));
-      place(hand, -Math.min(insetW * 0.22, wide.x - 8) - (1 - handK) * (wide.x + insetW * 1.2), wide.h * 0.5, " rotate(" + ((1 - handK) * -10 - 2).toFixed(2) + "deg)");
+      hand.style.transformOrigin = "0 0";
+      pin(hand, wide.x - Math.min(insetW * 0.22, wide.x - 8) - (1 - handK) * (wide.x + insetW * 1.2), wide.y + wide.h * 0.5, 1, " rotate(" + ((1 - handK) * -6 - 2).toFixed(2) + "deg)");
       hand.style.visibility = handK > 0 ? "visible" : "hidden";
 
       var faceK = easeOut(span(p, B.faceIn[0], B.faceIn[1]));
@@ -253,7 +298,7 @@
       var bx = lerp(ix, tall.x, grow), by = lerp(iy, tall.y, grow) - bOut * (tall.y + tall.h + 40);
       var bw = lerp(iw, tall.w, grow), bh = lerp(ih, tall.h, grow);
       Bp.style.width = bw + "px"; Bp.style.height = bh + "px";
-      place(Bp, bx, by, " rotate(" + ((1 - grow) * 3).toFixed(2) + "deg) rotateX(" + (bOut * 28).toFixed(2) + "deg)");
+      place(Bp, bx, by, " rotate(" + ((1 - grow) * 3 + (1 - faceK) * 6).toFixed(2) + "deg) rotateX(" + (bOut * 28).toFixed(2) + "deg)");
       Bp.style.visibility = (faceK > 0 && bOut < 1) ? "visible" : "hidden";
       var zB = lerp(2.1, 1.0, grow) + 0.05 * span(p, B.faceGrow[1], B.bOut[0]);
       cam(bCam, bImg, FACE, bw, bh, zB, lerp(0.62, FACE.fx, grow), lerp(0.3, FACE.fy, grow));
@@ -286,12 +331,16 @@
         place(disc, cx - r, cy - r);
         disc.style.visibility = "visible";
       } else disc.style.visibility = "hidden";
-      // Der Schluss-Text „Bereit für mehr Kunden?" lebt jetzt in der Ink-Zone
-      // (nahtloser Rot→Papier-Übergang), die Comic-Bühne endet auf Vollrot ohne Text.
-      outroEl.style.visibility = "hidden";
+      // „Bereit für mehr Kunden?“ blendet sofort mit dem steigenden Rot ein (gleiche
+      // Lage wie im angepinnten Finale, damit die Übergabe unsichtbar ist).
+      var outO = disc.style.visibility === "visible" ? easeOut(span(flood, 0.1, 0.45)) : 0;
+      outroEl.style.opacity = outO.toFixed(3);
+      outroEl.style.visibility = outO > 0.001 ? "visible" : "hidden";
 
-      var uiColor = flood >= 1 ? CREAM : INK;
-      if (inForm) uiColor = INK;
+      var onImg = Yz < 12 && zE < 1 && aOut <= 0;   // Bild liegt noch unter der Navigation
+      if (nav && nav._img !== onImg) { nav._img = onImg; nav.classList.toggle("auf-bild", onImg); }
+      var uiColor = (flood >= 0.5 || onImg) ? CREAM : INK;
+      if (inForm) uiColor = (window.__ergunRev || 0) < 0.55 ? CREAM : INK;
       docEl.style.setProperty("--isc-ink-ui", uiColor);
 
       capEls.forEach(function (el, i) {
@@ -299,6 +348,7 @@
         var ab = B.cap[i], t = span(p, ab[0], ab[1]);
         if (i === 0) t = Math.max(t, span(intro, 0.55, 1));
         if (i === 2 || i === 3) t = grow >= 1 ? t : 0;
+        var vis = i === 1 ? cap1K > 0 : t > 0;
         var text = CAPTIONS[i] || "";
         var n = typed(text.length, t);
         if (sp.dataset.n !== String(n)) {
@@ -308,7 +358,7 @@
         }
         var caret = sp.nextElementSibling;
         if (caret) caret.style.display = (t > 0 && t < 1) ? "inline-block" : "none";
-        el.style.visibility = t > 0 ? "visible" : "hidden";
+        el.style.visibility = vis ? "visible" : "hidden";
       });
 
       if (prog) {
