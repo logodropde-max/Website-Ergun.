@@ -22,7 +22,6 @@
     var H0 = 0, PH = 0, lastW = -1, formZu = null, rev = 0, last = performance.now(), raf = 0, aktiv = false;
     var docEl = document.documentElement, finale = track.parentElement;
     var form = document.getElementById("kontakt");
-    docEl.classList.add("form-zu");
 
     function measure() {
       // DIESELBE einmal gemessene Höhe wie der Comic (--isc-h, von v65.js gesetzt) –
@@ -37,7 +36,7 @@
       // genau über der letzten Comic-Bühne (gleiche Höhe, gleicher Satz an gleicher
       // Stelle) und das Formular liegt schon UNTER dem Rot – der steigende Hügel gibt
       // es direkt frei.
-      track.style.height = Math.round(H0 * 0.6 + PH) + "px";
+      track.style.height = Math.round(H0 * 0.9 + PH) + "px";
       track.style.marginBottom = (-PH) + "px";
       if (finale) finale.style.marginTop = (-H0) + "px";
       // flacher Bogen: Höhe der Wölbung an die Breite gekoppelt (am Handy nicht kuppelig)
@@ -61,23 +60,21 @@
       if (st !== aktiv) { aktiv = st; docEl.classList.toggle("finale-aktiv", st); }
       rev = rev + (targetRev() - rev) * (1 - Math.exp(-dt / 0.05));  // direkt ab dem 1. Pixel, kein Überschwingen
       window.__ergunRev = rev;
-      // 0–0,78: Papier steigt über die volle Breite auf · 0,82–1: Papier blendet aus,
-      // das Formular darunter erscheint (vorher komplett verdeckt). Rückwärts genauso.
-      var rise = rev < 0.78 ? rev / 0.78 : 1;
-      rise = rise < 0.5 ? 2 * rise * rise : 1 - Math.pow(-2 * rise + 2, 2) / 2;
-      var fade = clamp((rev - 0.82) / 0.18);
-      if (paper) {
-        var ph = paper.offsetHeight || PH * 1.3;
-        // Start: Bogen-Oberkante knapp unter der Bühne · Ende: Bogen über dem oberen Rand
-        var y = (PH + 2) + (-(ph - PH) - (PH + 2)) * rise;
-        paper.style.transform = "translate3d(0," + y.toFixed(1) + "px,0)";
-        paper.style.opacity = (1 - fade).toFixed(3);
+      // Kreis-Reveal: von unten geht ein Kreis auf und schneidet das Rot auf.
+      // Darunter liegt direkt das Formular. Bei 0 ist der Kreis unsichtbar (kein Rand, kein Balken).
+      var p = rev < 0.92 ? rev / 0.92 : 1;
+      p = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      var W = window.innerWidth || 400;
+      var diag = Math.sqrt(W * W + PH * PH);
+      var r = p * diag * 1.15;
+      var cy = PH * (1.05 - 0.55 * p);
+      if (r < 0.5) {
+        red.style.webkitMaskImage = red.style.maskImage = "none";
+      } else {
+        var m = "radial-gradient(circle " + r.toFixed(1) + "px at 50% " + cy.toFixed(1) + "px, transparent " + (r - 0.5).toFixed(1) + "px, #000 " + (r + 0.5).toFixed(1) + "px)";
+        red.style.webkitMaskImage = m; red.style.maskImage = m;
       }
-      red.style.opacity = rise >= 1 ? "0" : "1";
-      // Formular erst, wenn das Papier den Bildschirm gefüllt hat (vorher unsichtbar)
-      var zu = fade <= 0;
-      if (zu !== formZu) { formZu = zu; docEl.classList.toggle("form-zu", zu); }
-      if (form) form.style.opacity = zu ? "" : fade.toFixed(3);
+      red.style.opacity = p >= 1 ? "0" : "1";
       if (outro) {
         var o = clamp(1 - rev * 1.6);
         outro.style.opacity = String(o);
