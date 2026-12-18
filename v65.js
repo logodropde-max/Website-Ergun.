@@ -323,7 +323,7 @@
       boot.style.visibility = bootK > 0 ? "visible" : "hidden";
 
       var flood = easeInOut(span(p, B.flood[0], B.flood[1]));
-      if (cIn >= 1 && p >= B.flood[0]) {
+      if (cIn >= 1 && p >= B.flood[0] && !window.__ergunDone) {
         var cx = wide.x + cc.x + DISC.x * cc.w, cy = wide.y + cc.y + DISC.y * cc.h;
         var r0 = DISC.r * cc.w;
         var far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy)) + 4;

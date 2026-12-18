@@ -39,6 +39,8 @@
       track.style.height = Math.round(H0 * 0.9 + PH) + "px";
       track.style.marginBottom = (-PH) + "px";
       if (finale) finale.style.marginTop = (-H0) + "px";
+      // Satz exakt auf derselben Höhe wie im Comic (Mitte der Comic-Bühne), kein Springen
+      if (outro) outro.style.top = Math.round(H0 / 2) + "px";
       // flacher Bogen: Höhe der Wölbung an die Breite gekoppelt (am Handy nicht kuppelig)
       if (paper) {
         var arc = Math.round(Math.min(H0 * 0.3 * 0.75, window.innerWidth * 1.5 * 0.16));
@@ -60,6 +62,13 @@
       if (st !== aktiv) { aktiv = st; docEl.classList.toggle("finale-aktiv", st); }
       rev = rev + (targetRev() - rev) * (1 - Math.exp(-dt / 0.05));  // direkt ab dem 1. Pixel, kein Überschwingen
       window.__ergunRev = rev;
+      // Einmalig: ist das Formular einmal frei, bleibt das Rot weg (kein Wiederholen beim Hoch-/Runterscrollen)
+      if (rev >= 0.97) window.__ergunDone = true;
+      if (window.__ergunDone) {
+        red.style.opacity = "0"; red.style.visibility = "hidden";
+        if (outro) { outro.style.opacity = "0"; outro.style.visibility = "hidden"; }
+        raf = requestAnimationFrame(frame); return;
+      }
       // Kreis-Reveal: von unten geht ein Kreis auf und schneidet das Rot auf.
       // Darunter liegt direkt das Formular. Bei 0 ist der Kreis unsichtbar (kein Rand, kein Balken).
       var p = rev < 0.92 ? rev / 0.92 : 1;
