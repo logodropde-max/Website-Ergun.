@@ -5060,7 +5060,7 @@ void main(){
 @keyframes psx-spin{from{transform:translateY(-50%) rotateY(0) rotateZ(0)}to{transform:translateY(-50%) rotateY(360deg) rotateZ(12deg)}}
 .psx-copy{position:absolute;left:clamp(20px,16vw,260px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;max-width:min(calc(100% - 40px),760px)}
 .psx-line{display:block;width:fit-content;background:var(--psx-bg);color:var(--psx-fg);font-weight:800;letter-spacing:-.02em;line-height:1.05;font-size:clamp(24px,4.6vw,64px);padding:.12em .28em .16em;clip-path:inset(0 100% 0 0)}
-.psx-note{margin:18px 0 0;font-family:var(--psx-mono);font-size:12px;line-height:1.6;color:color-mix(in srgb,var(--psx-bg) 72%,transparent);max-width:44ch;opacity:0}
+.psx-note{position:relative;margin:22px 0 0;padding:2px 0 2px 18px;font-family:var(--psx-font);font-weight:600;font-size:clamp(16px,1.5vw,20px);line-height:1.5;letter-spacing:-.005em;color:var(--psx-bg);max-width:40ch;opacity:0}.psx-note::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:3px;background:linear-gradient(180deg,#ff5e7e,#ffb84d,#5ee0a0,#4da3ff,#a77bff)}
 .psx-header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(16px,2.6vw,34px) clamp(18px,3vw,44px);z-index:5;color:var(--psx-fg);transition:color .35s ease}
 .psx-stage[data-tone="invert"] .psx-header,.psx-stage[data-tone="invert"] .psx-ticks{color:var(--psx-bg)}
 .psx-brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.04em;font-size:clamp(13px,1.5vw,20px);min-width:0}
