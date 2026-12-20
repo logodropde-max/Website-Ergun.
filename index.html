@@ -4478,6 +4478,14 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .kt-doors{--g:0;-webkit-mask-image:radial-gradient(ellipse calc(var(--g)*max(260vw,170lvh) + 1px) calc(var(--g)*190lvh + 1px) at 50% 118%,transparent 99.4%,#000 100%);mask-image:radial-gradient(ellipse calc(var(--g)*max(260vw,170lvh) + 1px) calc(var(--g)*190lvh + 1px) at 50% 118%,transparent 99.4%,#000 100%)}
 .kt-wrap,.kt-foot{transform:translate3d(0,calc((1 - var(--open))*80px),0)}
 </style>
+<style id="intro-morph">
+.intro.out{opacity:1!important;filter:none!important;background:transparent!important;transition:background-color .75s cubic-bezier(.6,0,.2,1)!important}
+.intro{transition:background-color .75s cubic-bezier(.6,0,.2,1)!important}
+.intro-word{transition:transform .88s cubic-bezier(.65,0,.15,1),opacity .38s linear .48s;transform-origin:50% 50%;will-change:transform}
+.intro.out .intro-word{transform:translate3d(0,var(--im-y,0px),0) scale(var(--im-s,2.6));opacity:0}
+.intro.out .intro-line{transition:transform .5s cubic-bezier(.6,0,.2,1),opacity .3s;transform:scaleX(2.4)!important;opacity:0!important}
+.intro.out .intro-sub,.intro.out .intro-dot{transition:opacity .25s;opacity:0!important}
+</style>
 </head>
   <body>
     <div id="root"></div>
@@ -4489,5 +4497,6 @@ function tick(){requestAnimationFrame(tick);
 requestAnimationFrame(tick)})();</script>
 <script src="js/lenis-1.1.13.min.js"></script>
 <script>(()=>{try{if(matchMedia('(prefers-reduced-motion:reduce)').matches||!window.Lenis)return;const l=new Lenis({lerp:.09,wheelMultiplier:1,anchors:true});const r=t=>{l.raf(t);requestAnimationFrame(r)};requestAnimationFrame(r)}catch(e){}})();</script>
+<script>(()=>{let done=false;const f=()=>{const i=document.querySelector('.intro');if(!i){if(done)return;requestAnimationFrame(f);return}done=true;const w=i.querySelector('.intro-word');if(w&&!i.classList.contains('out')){const r=w.getBoundingClientRect();if(r.width>40){const t=innerWidth*(innerWidth<700?.94:.9);i.style.setProperty('--im-s',(t/r.width).toFixed(3));i.style.setProperty('--im-y',(innerHeight*.5-(r.top+r.height/2)).toFixed(1)+'px')}}requestAnimationFrame(f)};requestAnimationFrame(f)})();</script>
 </body>
 </html>
