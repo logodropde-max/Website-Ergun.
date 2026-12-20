@@ -4480,44 +4480,63 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 </style>
 <style id="reel-intro">
 .intro{display:none!important}
-#ri{position:fixed;inset:0;z-index:9999;background:#07080b;overflow:hidden;font-family:"Archivo Variable","Helvetica Neue",Arial,sans-serif;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+#ri{position:fixed;inset:0;z-index:9999;background:#07080b;overflow:hidden;font-family:"Archivo Variable","Helvetica Neue",Arial,sans-serif;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 #ri.out{opacity:0;transform:scale(1.04);pointer-events:none}
-#ri .sc{position:absolute;inset:0;display:none}
-#ri .sc.on{display:block}
-#ri .w{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-weight:800;letter-spacing:-.05em;line-height:1;font-size:clamp(64px,15vw,210px);white-space:nowrap;z-index:3}
-#ri .m{position:absolute;font:500 10px/1.5 "JetBrains Mono Variable",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;z-index:3}
-#ri .light{background:#ebe6dc;color:#14130f}
+#ri .sc{position:absolute;inset:0;opacity:0;transition:opacity .14s linear;isolation:isolate}
+#ri .sc.on{opacity:1}
+#ri .sc>*{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+#ri .sc:not(.on) .f{transform:translate(-50%,-50%) scale(.92)}
+#ri .w{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-weight:800;letter-spacing:-.05em;line-height:1;font-size:clamp(64px,15vw,210px);white-space:nowrap;z-index:5;color:#fff;mix-blend-mode:difference}
+#ri .m{position:absolute;font:500 10px/1.6 "JetBrains Mono Variable",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;z-index:5;color:#fff;mix-blend-mode:difference}
+#ri .f{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1)}
+#ri .grain:after{content:"";position:absolute;inset:0;z-index:4;opacity:.08;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#ri .dark{background:#07080b}
+#ri .light{background:#ebe6dc}
 #ri .light:before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(115deg,transparent 0 9%,rgba(40,30,20,.16) 9% 15%,transparent 15% 24%);filter:blur(18px)}
-#ri .light:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(255,250,240,.7),transparent 60%)}
-#ri .dark{background:#07080b;color:#f2f2f3}
-#ri .grain:after{content:"";position:absolute;inset:0;opacity:.09;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-#ri .grid{background:#0a0b0f;color:#f2f2f3;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:25vw 25vh}
-#ri .grid i{position:absolute;background:#ffffff55}
-#ri .icon{background:#e9e8e4;color:#f2f2f3}
-#ri .icon b{position:absolute;left:50%;top:50%;width:min(62vw,62vh);height:min(62vw,62vh);transform:translate(-50%,-50%);background:#0b0c10;border-radius:22%}
-#ri .icon s{position:absolute;border:2px solid #0b0c1066;border-radius:60px;text-decoration:none}
-#ri .spot{background:radial-gradient(ellipse at 50% 45%,#3a3c42,#0b0c10 65%);color:#f2f2f3}
-#ri svg.tri{position:absolute;left:50%;top:50%;width:min(70vw,80vh);transform:translate(-50%,-46%);stroke:#f2f2f3;stroke-width:1;fill:none;opacity:.75}
-#ri .web{position:absolute;left:50%;top:50%;width:min(78vw,900px);height:min(52vh,520px);transform:translate(-50%,-50%);border:1.5px solid #14130f55;border-radius:14px;background:#f6f3ec}
-#ri .web:before{content:"";position:absolute;left:0;right:0;top:0;height:34px;border-bottom:1.5px solid #14130f33;background:radial-gradient(circle 5px at 18px 17px,#14130f44 98%,transparent),radial-gradient(circle 5px at 36px 17px,#14130f44 98%,transparent),radial-gradient(circle 5px at 54px 17px,#14130f44 98%,transparent)}
+#ri .sphere{width:min(58vw,58vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff 0,#d9dade 18%,#8d9097 45%,#2a2c31 75%,#0e0f12 100%);box-shadow:0 40px 120px -20px #000}
+#ri .arch{width:min(40vw,44vh);height:min(64vh,70vw);border-radius:999px 999px 0 0;background:linear-gradient(180deg,#e9e4da,#b9b2a4)}
+#ri .rings{width:min(90vw,90vh);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 22px,rgba(242,242,243,.4) 23px 25px);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%)}
+#ri .aura{background:#0b0c10}
+#ri .aura i{position:absolute;border-radius:50%;filter:blur(60px)}
+#ri .pill{width:min(80vw,820px);height:min(30vh,240px);border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+#ri .moon{width:min(64vw,64vh);aspect-ratio:1;border-radius:50%;background:linear-gradient(160deg,#f2f2f3 0,#c7c8cc 40%,#3b3d43 70%,#0b0c10 100%)}
+#ri svg.geo{width:min(66vw,66vh);stroke:#f2f2f3;stroke-width:1.3;fill:none;stroke-linejoin:round;overflow:visible}
+#ri svg.tri2{width:min(74vw,80vh)}
+#ri svg.ink{stroke:#14130f}
+#ri svg.geo *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s cubic-bezier(.2,.7,.2,1)}
+#ri .sc.on svg.geo *{stroke-dashoffset:0}
+#ri svg.geo circle,#ri svg.geo ellipse{stroke-dasharray:none;stroke-dashoffset:0}
+#ri svg.geo .h{stroke-dasharray:.012 .012;opacity:.45;stroke-dashoffset:0}
 @media (prefers-reduced-motion:reduce){#ri{display:none}}
+#ri .sc.on .spin{animation:rspin .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rspin{from{transform:translate(-50%,-50%) rotate(-24deg) scale(.8)}to{transform:translate(-50%,-50%) rotate(0) scale(1)}}
+#ri .sc.on .tilt{animation:rtilt .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rtilt{from{transform:translate(-50%,-50%) perspective(800px) rotateY(55deg) scale(.9)}to{transform:translate(-50%,-50%) perspective(800px) rotateY(0) scale(1)}}
+#ri .sc.on .grow{animation:rgrow .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rgrow{from{transform:translate(-50%,-50%) scale(.5);opacity:0}to{transform:translate(-50%,-50%) scale(1.06);opacity:1}}
+#ri .sc.on .rise{animation:rrise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rrise{from{transform:translate(-50%,-30%) scale(.94)}to{transform:translate(-50%,-50%) scale(1)}}
+#ri .sc.on .sphere{animation:rglint .8s ease-out both}
+@keyframes rglint{from{filter:brightness(.4);transform:translate(-50%,-50%) scale(.85)}to{filter:brightness(1);transform:translate(-50%,-50%) scale(1)}}
+#ri .sc.on .w{animation:rw .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rw{from{letter-spacing:-.02em}to{letter-spacing:-.05em}}
 </style>
 </head>
   <body><div id="ri" aria-hidden="true">
-<div class="sc dark grain"><span class="w">ERGUN.</span><span class="m" style="left:50%;top:calc(50% + 9vw);transform:translateX(-50%);text-align:center">Webdesign<br>Studio · ©2026</span></div>
-<div class="sc light"><span class="w">ERGUN.</span><span class="m" style="left:6vw;bottom:8vh">Nach Maß gebaut</span></div>
-<div class="sc grid"><i style="left:0;right:0;top:50%;height:1px"></i><i style="top:0;bottom:0;left:50%;width:1px"></i><span class="w">ERGUN.</span><span class="m" style="right:5vw;top:12vh;text-align:right">Raster<br>Typografie<br>Bewegung</span><span class="m" style="left:5vw;bottom:10vh">01 / Struktur</span></div>
-<div class="sc icon"><s style="left:-10vw;top:8vh;width:40vw;height:30vh"></s><s style="right:-12vw;bottom:6vh;width:44vw;height:34vh"></s><b></b><span class="w" style="font-size:clamp(40px,9vw,120px)">ERGUN.</span></div>
-<div class="sc dark grain"><svg class="tri" viewBox="0 0 200 180"><path d="M100 8 L188 164 L12 164 Z M100 8 L100 122 M12 164 L100 122 L188 164"/></svg><span class="w">ERGUN.</span></div>
-<div class="sc light"><div class="web"></div><span class="w">ERGUN.</span><span class="m" style="right:6vw;top:10vh;text-align:right">Websites<br>die wirken</span></div>
-<div class="sc dark"><span class="w">ERGUN.</span><span class="m" style="left:6vw;top:14vh">01<br>Type<br>Webdesign<br>Nach_Maß<br><br>Konzept<br>Design<br>Code</span><span class="m" style="right:6vw;bottom:12vh;text-align:right">Pixel<br>Perfektion<br>XIV</span></div>
-<div class="sc spot grain"><span class="w">ERGUN.</span></div>
+<div class="sc dark grain"><span class="w">ERGUN.</span><span class="m" style="left:50%;top:calc(50% + 9vw);transform:translateX(-50%);text-align:center">Webdesign · ©2026</span></div>
+<div class="sc dark grain"><svg class="f geo spin" viewBox="0 0 200 200"><path pathLength="1" d="M100 10 L178 55 L178 145 L100 190 L22 145 L22 55 Z M100 100 L22 55 M100 100 L178 55 M100 100 L100 190"/><path class="h" pathLength="1" d="M100 10 L100 100 M22 145 L100 100 M178 145 L100 100"/></svg><span class="w">ERGUN.</span></div>
+<div class="sc light"><svg class="f geo ink grow" viewBox="0 0 200 200"><circle pathLength="1" cx="100" cy="100" r="88"/></svg><span class="w">ERGUN.</span><span class="m" style="left:6vw;bottom:8vh">Nach Maß gebaut</span></div>
+<div class="sc dark grain"><svg class="f geo tilt" viewBox="0 0 200 200"><circle pathLength="1" cx="100" cy="100" r="90"/><ellipse pathLength="1" cx="100" cy="100" rx="90" ry="32"/><ellipse pathLength="1" cx="100" cy="100" rx="90" ry="64"/><ellipse pathLength="1" cx="100" cy="100" rx="32" ry="90"/><ellipse pathLength="1" cx="100" cy="100" rx="64" ry="90"/></svg><span class="w">ERGUN.</span></div>
+<div class="sc dark grain"><div class="f sphere"></div><span class="w">ERGUN.</span></div>
+<div class="sc dark grain"><svg class="f geo spin" viewBox="0 0 200 200"><path pathLength="1" d="M100 5 L15 100 L100 195 L185 100 Z M100 5 L80 122 L100 195 M15 100 L80 122 L185 100"/><path class="h" pathLength="1" d="M100 5 L122 78 L100 195 M15 100 L122 78 L185 100"/></svg><span class="w">ERGUN.</span></div>
+<div class="sc dark"><div class="f rings grow"></div><span class="w">ERGUN.</span></div>
+<div class="sc dark grain"><svg class="f geo tri2 tilt" viewBox="0 0 200 180"><path pathLength="1" d="M100 8 L188 164 L12 164 Z M100 8 L100 122 M12 164 L100 122 L188 164"/></svg><span class="w">ERGUN.</span></div>
 <div class="sc dark"><span class="w">ERGUN.</span></div>
 </div>
 <script>(()=>{const r=document.getElementById('ri');if(!r)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){r.remove();return}
-const sc=[...r.querySelectorAll('.sc')],d=[380,300,280,280,300,280,280,320,650];let i=0;const h=document.documentElement;const ov=h.style.overflow;h.style.overflow='hidden';
-const show=()=>{sc.forEach((s,k)=>s.classList.toggle('on',k===i));if(i<sc.length-1){setTimeout(()=>{i++;show()},d[i])}else setTimeout(()=>{r.classList.add('out');h.style.overflow=ov;setTimeout(()=>r.remove(),900)},d[i])};
-const go=()=>show();(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(z=>setTimeout(z,600))]):Promise.resolve()).then(go)})();</script>
+const sc=[...r.querySelectorAll('.sc')],d=[450,430,400,430,400,430,400,450,550];let i=0;const h=document.documentElement;const ov=h.style.overflow;h.style.overflow='hidden';
+const show=()=>{sc.forEach((s,k)=>s.classList.toggle('on',k===i));if(i<sc.length-1){setTimeout(()=>{i++;show()},d[i])}else setTimeout(()=>{r.classList.add('out');h.style.overflow=ov;setTimeout(()=>r.remove(),1000)},d[i])};
+(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(z=>setTimeout(z,600))]):Promise.resolve()).then(show)})();</script>
 
     <div id="root"></div>
   <script>(()=>{let st,dr,door,last=-1;
