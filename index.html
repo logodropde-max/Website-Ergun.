@@ -4479,13 +4479,15 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .kt-wrap,.kt-foot{transform:translate3d(0,calc((1 - var(--open))*80px),0)}
 </style>
 <style id="intro-morph">
-.intro.out{opacity:1!important;filter:none!important;background:transparent!important;transition:background-color .8s cubic-bezier(.6,0,.2,1)!important}
-.intro{transition:background-color .8s cubic-bezier(.6,0,.2,1)!important}
+.intro.out{opacity:1!important;filter:none!important;background:transparent!important;transition:background-color .9s cubic-bezier(.6,0,.2,1)!important}
+.intro{transition:background-color .9s cubic-bezier(.6,0,.2,1)!important}
 .intro-c{transform:translate3d(var(--im-x,0px),var(--im-y,0px),0)}
-.intro-word{transition:transform .9s cubic-bezier(.7,0,.15,1),opacity .35s linear .52s;transform-origin:50% 50%;will-change:transform}
-.intro.out .intro-word{transform:scale(var(--im-s,2.6));opacity:0}
-.intro.out .intro-line,.intro.out .intro-sub,.intro.out .intro-dot{transition:opacity .22s;opacity:0!important}
+.intro-word{transform:scale(var(--im-s,1));transform-origin:50% 50%;transition:opacity .7s cubic-bezier(.4,0,.2,1) .15s}
+.intro-line,.intro-sub{translate:0 var(--im-ly,0px)}
+.intro.out .intro-word{opacity:0}
+.intro.out .intro-line,.intro.out .intro-sub,.intro.out .intro-dot{transition:opacity .3s;opacity:0!important}
 </style>
+
 
 </head>
   <body>
@@ -4498,7 +4500,8 @@ function tick(){requestAnimationFrame(tick);
 requestAnimationFrame(tick)})();</script>
 <script src="js/lenis-1.1.13.min.js"></script>
 <script>(()=>{try{if(matchMedia('(prefers-reduced-motion:reduce)').matches||!window.Lenis)return;const l=new Lenis({lerp:.09,wheelMultiplier:1,anchors:true});const r=t=>{l.raf(t);requestAnimationFrame(r)};requestAnimationFrame(r)}catch(e){}})();</script>
-<script>(()=>{let seen=false;const f=()=>{const i=document.querySelector('.intro');if(!i){if(!seen)requestAnimationFrame(f);return}seen=true;const w=i.querySelector('.intro-word');if(w&&!i.classList.contains('out')){const c=i.querySelector('.intro-c');const W=innerWidth,H=innerHeight,ar=W/H;const ox=parseFloat(i.style.getPropertyValue('--im-x'))||0,oy=parseFloat(i.style.getPropertyValue('--im-y'))||0;const r=w.getBoundingClientRect();if(r.width>40){const cx=r.left+r.width/2-ox,cy=r.top+r.height*.5-oy,iw=r.width*.96;const tw=.9,tx=.5;i.style.setProperty('--im-x',(W*tx-cx).toFixed(1)+'px');i.style.setProperty('--im-y',(H*.5-cy).toFixed(1)+'px');i.style.setProperty('--im-s',(W*tw/iw).toFixed(3))}}requestAnimationFrame(f)};requestAnimationFrame(f)})();</script>
+<script>(()=>{let seen=false;const f=()=>{const i=document.querySelector('.intro');if(!i){if(!seen)requestAnimationFrame(f);return}seen=true;const w=i.querySelector('.intro-word');if(w&&!i.classList.contains('out')&&w.offsetWidth>40){const W=innerWidth,H=innerHeight;const ox=parseFloat(i.style.getPropertyValue('--im-x'))||0,oy=parseFloat(i.style.getPropertyValue('--im-y'))||0;const r=w.getBoundingClientRect(),cx=r.left+r.width/2-ox,cy=r.top+r.height/2-oy,sc=W*.9/(w.offsetWidth*.96);i.style.setProperty('--im-x',(W*.5-cx).toFixed(1)+'px');i.style.setProperty('--im-y',(H*.5-cy).toFixed(1)+'px');i.style.setProperty('--im-s',sc.toFixed(3));i.style.setProperty('--im-ly',(w.offsetHeight*(sc-1)/2+8).toFixed(1)+'px')}requestAnimationFrame(f)};requestAnimationFrame(f)})();</script>
+
 
 </body>
 </html>
