@@ -4470,7 +4470,7 @@ void main(){
 /*$vite$:1*/</style>
   <style id="fenster">
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
-.kt-door{transform:none!important;background:#f2f2f3 radial-gradient(circle,#07080b38 1px,#0000 1.5px) 60px 60px/120px 120px}
+.kt-door{transform:none!important;background:#f2f2f3}
 .kt-door.l{width:100%!important}
 .kt-door.r{display:none!important}
 .kt-door-in{bottom:45lvh!important}
@@ -4496,8 +4496,27 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 </style>
 <style id="pyr-bunt">
 .psx-tri path{vector-effect:none!important;stroke-width:1.1!important}
-.psx-tri{opacity:1!important;animation:none!important}
+.psx-tri{opacity:1!important;animation:none!important;overflow:visible!important}
 @media (max-width:700px){.psx-tri{opacity:.6!important}}
+</style>
+<style id="punkte-bunt">
+.psx-sheet::before,.kt-door-in:before{background:linear-gradient(120deg,#ff5e7e,#ffb84d 25%,#5ee0a0 50%,#4da3ff 75%,#a77bff)!important;-webkit-mask:radial-gradient(circle,#000 1.5px,transparent 2.1px) 60px 60px/120px 120px;mask:radial-gradient(circle,#000 1.5px,transparent 2.1px) 60px 60px/120px 120px;opacity:.8}
+</style>
+<style id="kontakt-schoen">
+.kt-h{background:linear-gradient(100deg,#f2f2f3 0 48%,#ff5e7e,#ffb84d,#5ee0a0,#4da3ff,#a77bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kt-eyebrow i{background:conic-gradient(#ff5e7e,#ffb84d,#5ee0a0,#4da3ff,#a77bff,#ff5e7e)!important}
+.kt-sub{color:#c4c6cb}
+.kt-f{position:relative}
+.kt-f>span{transition:color .3s;color:#9a9da3}
+.kt-f:nth-of-type(5n+1)>span{color:#ff8aa3}.kt-f:nth-of-type(5n+2)>span{color:#ffc97a}.kt-f:nth-of-type(5n+3)>span{color:#7eeab6}.kt-f:nth-of-type(5n+4)>span{color:#7dbaff}.kt-f:nth-of-type(5n)>span{color:#c1a6ff}
+.kt-f:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ff5e7e,#ffb84d,#5ee0a0,#4da3ff,#a77bff);transform:scaleX(0);transform-origin:0 50%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.kt-f:focus-within:after{transform:scaleX(1)}
+.kt-f input,.kt-f textarea,.kt-f select{color:#fff;font-weight:500}
+.kt-f input::placeholder,.kt-f textarea::placeholder{color:#6c7078}
+.kt-btn{background:linear-gradient(90deg,#ff5e7e,#ffb84d,#5ee0a0,#4da3ff,#a77bff,#ff5e7e)!important;background-size:200% 100%!important;color:#07080b!important;font-weight:700;box-shadow:0 10px 40px -12px rgba(167,123,255,.55);transition:background-position .8s ease,transform .2s,box-shadow .3s}
+.kt-btn:hover{background-position:100% 0!important;box-shadow:0 14px 50px -10px rgba(94,224,160,.55)}
+.kt-check input{accent-color:#5ee0a0}
+.kt-alt a{background:linear-gradient(90deg,#ff5e7e,#ffb84d,#5ee0a0,#4da3ff,#a77bff);-webkit-background-clip:text;background-clip:text;color:transparent;border-bottom-color:#a77bff66}
 </style>
 </head>
   <body>
@@ -4516,6 +4535,6 @@ requestAnimationFrame(tick)})();</script>
 
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="psxRain" gradientUnits="userSpaceOnUse" x1="12" y1="90" x2="188" y2="90"><stop offset="0" stop-color="#ff5e7e"/><stop offset=".25" stop-color="#ffb84d"/><stop offset=".5" stop-color="#5ee0a0"/><stop offset=".75" stop-color="#4da3ff"/><stop offset="1" stop-color="#a77bff"/></linearGradient></defs></svg>
-<script>(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const f=t=>{requestAnimationFrame(f);const a=(t/26000*360)%360,z=12*a/360,v='translateY(-50%) rotateY('+a.toFixed(2)+'deg) rotateZ('+z.toFixed(2)+'deg)';document.querySelectorAll('svg.psx-tri').forEach(e=>e.style.setProperty('transform',v,'important'));const gt='rotate('+((t/40)%360).toFixed(1)+' .5 .5)';document.querySelectorAll('svg.psx-tri').forEach((e,i)=>{let g=e.__g;if(!g){const id='psxR'+i+'_'+Math.random().toString(36).slice(2,6);e.insertAdjacentHTML('afterbegin','<defs><linearGradient id="'+id+'" x1="0" y1=".5" x2="1" y2=".5"><stop offset="0" stop-color="#ff5e7e"/><stop offset=".25" stop-color="#ffb84d"/><stop offset=".5" stop-color="#5ee0a0"/><stop offset=".75" stop-color="#4da3ff"/><stop offset="1" stop-color="#a77bff"/></linearGradient></defs>');g=e.__g=e.querySelector('linearGradient');e.querySelectorAll('path').forEach(p=>p.style.setProperty('stroke','url(#'+id+')','important'))}g.setAttribute('gradientTransform',gt)})};requestAnimationFrame(f)})();</script>
+<script>(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const P=[[0,-1,0],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],E=[[0,1],[0,2],[0,3],[0,4],[1,2],[2,3],[3,4],[4,1]];const f=t=>{requestAnimationFrame(f);const a=t/26000*2*Math.PI,ca=Math.cos(a),sa=Math.sin(a),tl=.42,ct=Math.cos(tl),st=Math.sin(tl);const q=P.map(([x,y,z])=>{const X=x*ca-z*sa,Z=x*sa+z*ca,Y=y*.95;const Y2=Y*ct-Z*st,Z2=Y*st+Z*ct;const k=1/(1+Z2*.12);return[100+X*60*k,86+Y2*60*k]});const d=E.map(([i,j])=>'M'+q[i][0].toFixed(1)+' '+q[i][1].toFixed(1)+'L'+q[j][0].toFixed(1)+' '+q[j][1].toFixed(1)).join('');document.querySelectorAll('svg.psx-tri').forEach(e=>{e.style.setProperty('transform','translateY(-50%)','important');const p=e.querySelector('path');p&&p.setAttribute('d',d)});const gt='rotate('+((t/40)%360).toFixed(1)+' .5 .5)';document.querySelectorAll('svg.psx-tri').forEach((e,i)=>{let g=e.__g;if(!g){const id='psxR'+i+'_'+Math.random().toString(36).slice(2,6);e.insertAdjacentHTML('afterbegin','<defs><linearGradient id="'+id+'" x1="0" y1=".5" x2="1" y2=".5"><stop offset="0" stop-color="#ff5e7e"/><stop offset=".25" stop-color="#ffb84d"/><stop offset=".5" stop-color="#5ee0a0"/><stop offset=".75" stop-color="#4da3ff"/><stop offset="1" stop-color="#a77bff"/></linearGradient></defs>');g=e.__g=e.querySelector('linearGradient');e.querySelectorAll('path').forEach(p=>p.style.setProperty('stroke','url(#'+id+')','important'))}g.setAttribute('gradientTransform',gt)})};requestAnimationFrame(f)})();</script>
 </body>
 </html>
