@@ -4573,14 +4573,11 @@ html[data-schluss="1"] #kontakt::before{bottom:auto!important;height:var(--ganz,
 @media (prefers-reduced-motion:reduce){#kontakt .kt-eyebrow i{animation:none}.psx-cta::before,.kt-btn .kt-btn-t::after,.kt-f::after{transition:none}}
 </style>
 <style id="mehr-farbe">
-/* Knoepfe wieder etwas bunter: feiner Rahmen im Markenverlauf, bei "Termin anfragen" leuchtet auch die Schrift. Flaechen bleiben ruhig. */
+/* Farbe nur in der Schrift von "Termin anfragen". Alles andere schwarz (auf dunklem Grund weiss) und ohne Umrandung. */
 html .psx-cta,html[data-kt-cover="1"] .psx-cta,html[data-kt-cover="1"] .psx-cta:hover{border-color:transparent!important}
-.psx-cta::before,#kontakt .kt-btn::before{content:"";position:absolute;inset:-1px;left:-1px;right:-1px;bottom:-1px;height:auto;padding:1.75px;border-radius:inherit;background:var(--verlauf);transform:none!important;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#kontakt#kontakt .kt-btn{position:relative;border-color:transparent!important;background-clip:padding-box!important}
-#kontakt .kt-btn::before{padding:2.5px}
+.psx-cta::before,.kt-btn .kt-btn-t::after{display:none}
 html #kontakt#kontakt .kt-btn .kt-btn-t{background:linear-gradient(90deg,#ff7a94,#ffc266 27%,#6ee8ac 52%,#6cb4ff 77%,#b795ff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
-.kt-btn .kt-btn-t::after{display:none}
-#kontakt .kt-eyebrow i{width:7px;height:7px}
+#kontakt#kontakt .kt-eyebrow i{background:#07080b!important;animation:none}
 </style>
 </head>
   <body>
