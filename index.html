@@ -4513,19 +4513,15 @@ const senden=()=>{for(let i=2;i<6;i++){const f=pruefe(i);if(f){if(i<5)geh(i,{aen
  const[j,m,t]=w.datum.split(`-`),f={name:w.name.trim(),email:w.email.trim(),telefon:w.telefon.trim(),nachricht:[`Wunschtermin: ${t}.${m}.${j}${w.zeit?`, `+w.zeit+` Uhr`:``}`,w.was.length?`Interesse: `+w.was.join(`, `):``].filter(Boolean).join(`\n\n`),datenschutz:!0,website:``};
  setSendet(!0);setKaputt(!1);fetch(`https://mindprime.de/api/ergun-kontakt`,{method:`POST`,headers:{"Content-Type":`application/json`},body:JSON.stringify(f)}).then(e=>{if(!e.ok)throw Error(String(e.status))}).then(()=>{setDank(vorname);geh(6)}).catch(()=>setKaputt(!0)).finally(()=>setSendet(!1))};
 const ab=e=>{e.preventDefault();if(s>5||sendet||performance.now()-wann.current<320)return;if(s===5)return senden();const f=pruefe(s);if(f){setFehler(f);ziel(f[0])}else weiter()};
-/* offene Tastatur: Frage, Feld und Weiter ruecken in den sichtbaren Rest */
-const tipp=Rf(null);tipp.current=()=>{const k=form.current&&form.current.closest(`#kontakt`),v=window.visualViewport,a=document.activeElement;if(!k||!v)return;
- if(!(a&&a.matches(`#kontakt input`)&&v.height<innerHeight*.8)){if(k.dataset.tipp){delete k.dataset.tipp;einpassen()}return}
- const p=k.querySelector(`.kt-wrap`),t=[...p.children];k.dataset.eng=0;t.forEach(e=>e.style.zoom=``);k.style.setProperty(`--vh`,v.height+`px`);k.style.setProperty(`--vo`,v.offsetTop+`px`);
- let r=1;for(let i=1;i<4;i++){k.dataset.tipp=i;const g=getComputedStyle(p),h=t.reduce((n,e)=>n+e.offsetHeight,0),d=t.filter(e=>e.offsetHeight).length-1,f=v.height-parseFloat(g.paddingTop)-parseFloat(g.paddingBottom)-parseFloat(g.rowGap)*d;r=f/h;if(r>=1)return}
- t.forEach(e=>e.style.zoom=Math.max(.6,r).toFixed(3))};
+/* offene Tastatur: das Formular bleibt stehen */
+const tipp=Rf(null);tipp.current=()=>{};
 Ef(()=>{const f=()=>tipp.current(),v=window.visualViewport,g=()=>setTimeout(f,0);if(!v)return;v.addEventListener(`resize`,f);v.addEventListener(`scroll`,f);document.addEventListener(`focusin`,f);document.addEventListener(`focusout`,g);return()=>{v.removeEventListener(`resize`,f);v.removeEventListener(`scroll`,f);document.removeEventListener(`focusin`,f);document.removeEventListener(`focusout`,g)}},[]);
 /* Ankunft einer Frage: Fokus und ein ruhiges Ueberblenden */
 Le(()=>{const x=weg.current;if(!x)return;weg.current=null;const h=halt.current,g=geist.current,f=h.querySelector(`.ge-q`),feld=s===3&&!grob()&&h.querySelector(`input`);
  (feld||f).focus({preventScroll:!0});if(feld)try{feld.setSelectionRange(feld.value.length,feld.value.length)}catch{}
  einpassen();tipp.current();if(ruhig()){h.animate([{opacity:0},{opacity:1}],{duration:160});return}
  const alt=g.firstChild;if(alt){const a=alt.animate([{opacity:1},{opacity:0}],{duration:110,easing:`ease-out`,fill:`forwards`});a.onfinish=()=>alt.remove()}
- const a=h.animate([{opacity:0,transform:`translateX(${x.r*10}px)`},{opacity:1,transform:`none`}],{duration:240,delay:70,easing:`cubic-bezier(.2,.7,.3,1)`,fill:`backwards`});return()=>a.cancel()},[s]);
+ const a=h.animate([{opacity:0},{opacity:1}],{duration:200,delay:60,easing:`cubic-bezier(.2,.7,.3,1)`,fill:`backwards`});return()=>a.cancel()},[s]);
 Le(()=>{einpassen();tipp.current()},[fehler,kaputt]);
 /* lange Namen und Adressen werden kleiner statt abgeschnitten */
 Le(()=>{const e=halt.current.querySelector(`.ge-gross`);if(!e)return;const f=()=>{e.style.fontSize=``;if(e.value&&e.scrollWidth>e.clientWidth+1)e.style.fontSize=Math.max(20,parseFloat(getComputedStyle(e).fontSize)*e.clientWidth/e.scrollWidth*.97).toFixed(1)+`px`};f();addEventListener(`resize`,f);return()=>removeEventListener(`resize`,f)},[s,w.name,w.email]);
@@ -4830,7 +4826,7 @@ addEventListener('touchmove',e=>{if(!T||e.touches.length>1)return;const p=e.touc
  if(T.art!=='auf'&&T.art!=='zu')return;
  if(betr(dx)>betr(dy)&&betr(dx)>6){T.art='frei';return}
  const vor=T.art==='auf'?-dy:dy;
- if(vor>0){halt(e);if(vor>=6){T.fest=true;T.ext=y;T.art==='auf'?los():geh(0)}}else if(vor<-3)T.art='frei'},{capture:true,passive:false});
+ if(vor>0){halt(e);if(vor>=(T.art==='zu'?70:6)){T.fest=true;T.ext=y;T.art==='auf'?los():geh(0)}}else if(vor<-3)T.art='frei'},{capture:true,passive:false});
 const weg=e=>{if(e.touches.length)return;finger=false;T=null;letzter=Math.max(letzter,jetzt()-60);schmutz=true};
 addEventListener('touchend',weg,{capture:true,passive:true});addEventListener('touchcancel',weg,{capture:true,passive:true});
 /* Mausrad und Trackpad: der auslaufende Schwung zaehlt nicht als neuer Zug */
@@ -5027,6 +5023,19 @@ html:has(#kontakt[data-tipp="3"]) .psx-header{opacity:0;pointer-events:none}
 #kontakt#kontakt#kontakt#kontakt .ge .ge-zurueck{width:44px;height:44px;margin-left:-12px}#kontakt#kontakt#kontakt#kontakt .ge-zurueck svg{width:21px;height:21px;stroke-width:1.6}
 #kontakt#kontakt#kontakt#kontakt .ge .ge-weissnicht{min-height:44px;margin-left:14px;order:2;font-size:14px;font-weight:400;color:var(--ti2)}
 #kontakt#kontakt#kontakt#kontakt .ge-brief{margin:4px 0 0!important;font-size:13px;color:var(--ti2)}#kontakt#kontakt#kontakt#kontakt .ge-brief a{font-weight:400;padding:10px 0}
+
+/* Fester Platz: jeder Schritt gleich hoch, Knopf immer an derselben Stelle, Fehler schieben nichts */
+#kontakt#kontakt#kontakt#kontakt .ge-buehne{height:400px}
+#kontakt#kontakt#kontakt#kontakt .ge-schritt{position:absolute;inset:0;will-change:opacity}
+#kontakt#kontakt#kontakt#kontakt .ge-nav{min-height:92px}
+#kontakt#kontakt#kontakt#kontakt .ge-nav .kt-btn{order:0;width:172px;min-width:0;padding:8px 12px}
+#kontakt#kontakt#kontakt#kontakt .ge .ge-zurueck{order:1;margin:0 0 0 2px}
+#kontakt#kontakt#kontakt#kontakt .ge .ge-felder>div,#kontakt#kontakt#kontakt#kontakt .ge .ge-feld{position:relative}
+#kontakt#kontakt#kontakt#kontakt .ge-fehler{position:absolute;right:0;top:0;margin:0;max-width:78%;font-size:13px;line-height:1.3;text-align:right}
+#kontakt#kontakt#kontakt#kontakt .ge-feld .ge-fehler{top:auto;bottom:6px;max-width:70%}
+#kontakt#kontakt#kontakt#kontakt .ge-ok .ge-fehler{top:calc(100% + 74px);right:auto;left:0;max-width:100%;text-align:left}
+#kontakt#kontakt#kontakt#kontakt .ge-zeile{padding:9px 2px}
+#kontakt#kontakt#kontakt#kontakt .ge-zeile span{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 </style>
 <style id="form-licht">
 /* Variante B, dunkel: zurueck in den Raum */
@@ -5274,7 +5283,7 @@ function eintritt(){const Q=window.__schluss||{z:0},z=red?1:c1(window.__ktI||0);
    [['lkB','.psx-brand'],['lkN','.psx-nav'],['lkC','.psx-cta']].forEach(([n,w])=>{const v=String(drin(document.querySelector(w)));if(R.dataset[n]!==v)R.dataset[n]=v});kopf=R.dataset.lkB==='1'}
  kt.style.setProperty('--pk',(1-w3(z/.5)).toFixed(3));glas=DUNKEL?1:w3((z-.45)/.5);return Q}
 function bild(t){lauf=0;if(R.dataset.ktCover!=='1'||document.hidden||!haenge()){steh();return}lauf=requestAnimationFrame(bild);
- const roh=(t-alt)/1e3,dt=Math.min(.05,Math.max(0,roh));alt=t;const neu=!lage||kt.clientWidth!==W||kt.clientHeight!==H||t-mal>400;if(neu){mal=t;messe()}gleite(red?1:1-Math.exp(-dt*6));
+ const roh=(t-alt)/1e3,dt=Math.min(.05,Math.max(0,roh));alt=t;const neu=!lage||kt.clientWidth!==W||kt.clientHeight!==H||t-mal>3000;if(neu){mal=t;messe()}gleite(red?1:1-Math.exp(-dt*6));
  const Q=eintritt();box.style.transform=kt.scrollTop?'translateY('+kt.scrollTop+'px)':'';if(!gl)return;
  const da=Q.ziel===1&&Q.z>=1,n=voll(),fertig=!!kt.querySelector('.kt-done');
  if(red){an=1;breit=n;drehIst=n*.8;const k=[W,H,n,px].join();if(k!==ruhend||neu){ruhend=k;zeichne()}return}
@@ -5282,7 +5291,7 @@ function bild(t){lauf=0;if(R.dataset.ktCover!=='1'||document.hidden||!haenge()){
  const f=k=>1-Math.exp(-dt*k);breit+=(n-breit)*f(2.6);drehZiel=n*.8;drehIst+=(drehZiel-drehIst)*f(2.4);neigY+=(mx*.3-neigY)*f(3.2);neigX+=(my*.17-neigX)*f(3.2);
  zeit+=dt;dreh+=dt*.17*(1+puls*3);
  /* Ruhelage am Handy: jedes zweite Bild genuegt */
- takt^=1;if(grob&&takt&&an>=1&&!puls&&Math.abs(n-breit)<.02)return;
+ if(an>=1&&!puls){const a=document.activeElement;if(grob&&a&&a.matches('#kontakt input:not([type=checkbox])'))return;if(t-takt<(grob?100:50))return}takt=t;
  zeichne();
  /* zu langsam: Aufloesung stufenweise senken */
  if(roh>0&&roh<.25){langs+=roh;if(++zahl>=45){if(langs/zahl>.0235&&fak>.5){fak=Math.max(.5,fak*.8);groesse()}langs=zahl=0}}}
