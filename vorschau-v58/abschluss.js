@@ -1,8 +1,8 @@
 /* v49o: Nach der Erde: Galerie „Unsere Arbeiten“ (10 Platzhalter, die 21st-Vorlagen kommen später) als waagrechte Reihe beim Scrollen,
    dann Kontakt „Lassen Sie uns reden.“ mit zwei klaren Wegen: Nachricht schreiben oder Termin vereinbaren (Tag + Uhrzeit, Mo–Fr 16–19 Uhr).
-   Beides öffnet das Mailprogramm mit fertigem Text an ergun.eu@gmail.com (keine automatische Buchung). Text bei der Erde: „Für Betriebe überall.“ */
+   Beides öffnet das Mailprogramm mit fertigem Text an hallo@ergun-webdesign.de (keine automatische Buchung). Text bei der Erde: „Für Betriebe überall.“ */
 (function(){
-var MAIL="ergun.eu@gmail.com",ANZ=10,ZEITEN=["16:00","16:30","17:00","17:30","18:00","18:30"];
+var MAIL="hallo@ergun-webdesign.de",ANZ=10,ZEITEN=["16:00","16:30","17:00","17:30","18:00","18:30"];
 function $(s,r){return(r||document).querySelector(s)}
 function pfeil(){return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function erdeText(){var n=0;document.querySelectorAll("section.ic-hero .ic-layer").forEach(function(l){var h=l.querySelector("h2");if(!h)return;n++;

@@ -44,7 +44,7 @@ edit("lets-work-section.tsx",[
  ("Let's work", "Lassen Sie uns"),
  ('<span className="text-muted-foreground/60">together</span>', '<span className="text-muted-foreground/60">reden.</span>'),
  ("Have a project in mind? I'd love to hear about it. Let's create something exceptional together.", "Sie brauchen eine Website oder haben eine Idee? Erzählen Sie uns davon. Das Erstgespräch ist kostenlos, wo Sie wollen."),
- ("hello@example.com", "ergun.eu@gmail.com"),
+ ("hello@example.com", "hallo@ergun-webdesign.de"),
  ('<section className="flex min-h-screen items-center justify-center px-6">', '<section className="flex min-h-[80vh] items-center justify-center px-6 py-24">'),
 ])
 edit("halftone-wordmark-footer.tsx",[("Back to top ↑","Nach oben ↑")])

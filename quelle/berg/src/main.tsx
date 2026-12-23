@@ -35,7 +35,7 @@ function Intro() {
 
 
 const WA = "4915906344961"
-const MAIL = "ergun.eu@gmail.com"
+const MAIL = "hallo@ergun-webdesign.de"
 const BILD = "bilder/berg/"
 
 function Anfrage({ offen, zu }: { offen: boolean; zu: () => void }) {

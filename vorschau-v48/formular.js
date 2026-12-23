@@ -1,6 +1,6 @@
 /* Formular in der geöffneten Erde (auf dem hellen Schwarz-Weiß-Verlauf). Öffnet das Mailprogramm mit der fertigen Anfrage. */
 (function(){
-var MAIL="ergun.eu@gmail.com";
+var MAIL="hallo@ergun-webdesign.de";
 function bau(){var w=document.querySelector(".ic-welle3"),hero=document.querySelector("section.ic-hero");if(!w||!hero)return false;
  w.removeAttribute("aria-hidden");var karte=document.createElement("div");karte.className="kf";
  karte.innerHTML='<p class="kf-k">Kostenloses Erstgespräch</p><h3>Lassen Sie uns reden.</h3>'+

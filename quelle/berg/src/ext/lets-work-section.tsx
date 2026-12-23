@@ -256,7 +256,7 @@ export function LetsWorkTogether() {
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
             Sie brauchen eine Website oder haben eine Idee? Erzählen Sie uns davon. Das Erstgespräch ist kostenlos, wo Sie wollen.
           </p>
-          <span className="text-xs tracking-widest uppercase text-muted-foreground/60">ergun.eu@gmail.com</span>
+          <span className="text-xs tracking-widest uppercase text-muted-foreground/60">hallo@ergun-webdesign.de</span>
         </div>
       </div>
     </section>

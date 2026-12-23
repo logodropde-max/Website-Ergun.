@@ -1,7 +1,7 @@
 /* „Lassen Sie uns reden.“: nach der Erde scrollt man durch den Punkt von „reden.“ hindurch (Vorlage „Glyph Portal“, 21st).
    Die Buchstaben von „reden.“ sind Fenster in den nächsten Raum (Weltall mit Sternenflug), der Punkt wird zum Tor; dahinter das Formular. */
 (function(){
-var MAIL="ergun.eu@gmail.com",NS="http://www.w3.org/2000/svg";
+var MAIL="hallo@ergun-webdesign.de",NS="http://www.w3.org/2000/svg";
 function k(v){return v<0?0:v>1?1:v}
 function sm(a,b,v){var t=k((v-a)/(b-a));return t*t*(3-2*t)}
 var hero,track,em,box,feld,cv,cx,karte,svg,clipT,txt,F=null,N=600,S=[],letzt=0,schub=0,altY=scrollY,mx=.5,my=.5;
